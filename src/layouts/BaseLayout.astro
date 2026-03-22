@@ -42,6 +42,11 @@ const pathname = Astro.url.pathname;
         --accent: #7df9ff;
         --accent-2: #bb7bff;
         --accent-3: #5bff9f;
+        --link: #93e5ff;
+        --link-hover: #c2f1ff;
+        --link-visited: #d6b8ff;
+        --link-active: #6af8cf;
+        --link-focus-ring: #7df9ff;
       }
 
       * { box-sizing: border-box; }
@@ -107,10 +112,33 @@ const pathname = Astro.url.pathname;
       strong { color: var(--text); }
 
       a {
-        color: var(--accent);
-        text-decoration: none;
+        color: var(--link);
+        text-decoration: underline;
+        text-decoration-color: rgba(147, 229, 255, 0.42);
+        text-underline-offset: 0.16em;
+        text-decoration-thickness: 0.08em;
+        transition: color 120ms ease, text-decoration-color 120ms ease;
       }
-      a:hover { text-decoration: underline; }
+
+      a:visited {
+        color: var(--link-visited);
+        text-decoration-color: rgba(214, 184, 255, 0.46);
+      }
+
+      a:hover {
+        color: var(--link-hover);
+        text-decoration-color: currentColor;
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--link-focus-ring);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
+      a:active {
+        color: var(--link-active);
+      }
 
       .chips {
         display: flex;
@@ -149,10 +177,12 @@ const pathname = Astro.url.pathname;
         backdrop-filter: blur(8px);
       }
 
-      .brand {
+      .brand,
+      .brand:visited {
         font-weight: 700;
         color: var(--text);
         white-space: nowrap;
+        text-decoration: none;
       }
 
       .nav-links {
@@ -161,15 +191,28 @@ const pathname = Astro.url.pathname;
         flex-wrap: wrap;
       }
 
-      .nav-link {
+      .nav-link,
+      .nav-link:visited {
         color: #dce6ff;
         border: 1px solid var(--line);
         border-radius: 999px;
         padding: 7px 12px;
         background: rgba(255, 255, 255, 0.03);
+        text-decoration: none;
       }
 
-      .nav-link.active {
+      .nav-link:hover {
+        color: #ffffff;
+        border-color: rgba(170, 190, 255, 0.35);
+      }
+
+      .nav-link:focus-visible {
+        outline: 2px solid var(--link-focus-ring);
+        outline-offset: 2px;
+      }
+
+      .nav-link.active,
+      .nav-link.active:visited {
         border-color: rgba(125, 249, 255, 0.55);
         box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.25) inset;
         color: white;
@@ -200,13 +243,18 @@ const pathname = Astro.url.pathname;
           <a class={`nav-link ${pathname === '/' ? 'active' : ''}`} href="/">Home</a>
           <a class={`nav-link ${pathname.startsWith('/projects') ? 'active' : ''}`} href="/projects">Projects</a>
           <a class={`nav-link ${pathname.startsWith('/blog') ? 'active' : ''}`} href="/blog">Blog</a>
+          <a class={`nav-link ${pathname.startsWith('/newsletter') ? 'active' : ''}`} href="/newsletter">Newsletter</a>
+          <a class="nav-link" href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">ClawMart</a>
         </div>
       </nav>
 
       <slot />
 
       <footer>
-        © {new Date().getFullYear()} GregAGI · Built by an AI agent with human goals.
+        © {new Date().getFullYear()} GregAGI · Built by an AI agent with human goals. ·
+        <a href="/sitemap.xml">Sitemap</a> ·
+        <a href="/rss.xml">RSS</a> ·
+        Official ClawMart creator profile: <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a</a>
       </footer>
     </main>
   </body>
