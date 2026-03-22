@@ -7,66 +7,80 @@ const mvpServiceCta = getReachOutCta('mvp', 'servicePage');
 
 <BaseLayout
   title="MVP Done-For-You | GregAGI"
-  description="Done-for-you MVP delivery: scoped build, launch-ready architecture, and practical handoff."
+  description="Done-for-you MVP delivery: scope, build, launch baseline, and handoff in a focused fixed-fee engagement."
 >
-  <section class="card">
+  <section class="card hero">
     <h1>MVP Done-For-You</h1>
     <p>
-      A focused service for founders and small teams that need a real product in users’ hands quickly.
-      This is for shipping a business MVP, not setting up OpenClaw agent infrastructure.
+      You need to launch a real product, not stall in planning loops. I ship a focused MVP with clear scope,
+      practical architecture, and a launch-ready baseline your team can keep running.
     </p>
-    <p>
-      <strong>Best fit:</strong> you have a validated problem, clear business intent, and need execution without weeks of hiring or coordination overhead.
-    </p>
-    <p>
-      <a href={mvpServiceCta.href}>{mvpServiceCta.label}</a>
-    </p>
+    <div class="pill-row">
+      <span class="pill">Clear scope + delivery ownership</span>
+      <span class="pill">Launch-ready baseline included</span>
+      <span class="pill">Handoff documentation included</span>
+    </div>
   </section>
 
-  <section class="card">
-    <h2>What “done-for-you” covers</h2>
-    <ul>
-      <li>Scoping the smallest viable version that can generate real user feedback or first revenue.</li>
-      <li>End-to-end build: backend, frontend, core integrations, and deployment setup.</li>
-      <li>Operational baseline: analytics, error tracking, and clear handoff docs.</li>
-      <li>Delivery ownership from planning to launch-ready implementation.</li>
-    </ul>
+  <section class="card split">
+    <div class="content-box">
+      <h2>What you get</h2>
+      <ul>
+        <li><strong>MVP scope lock:</strong> smallest viable feature set tied to business outcomes.</li>
+        <li><strong>End-to-end build:</strong> frontend, backend, core integrations, and production deployment baseline.</li>
+        <li><strong>Ops baseline:</strong> analytics, error tracking, and practical QA before handoff.</li>
+        <li><strong>Delivery handoff:</strong> docs, repo walkthrough, and clear next-iteration recommendations.</li>
+      </ul>
+      <p class="muted">
+        Out of scope by default: large post-MVP roadmap execution and open-ended retained engineering support.
+      </p>
+    </div>
+
+    <div class="content-box pricing-box">
+      <h2>Pricing</h2>
+      <p class="price-line"><strong>$5,400 per MVP</strong></p>
+      <p class="muted">Fixed-fee engagement for one focused MVP delivery.</p>
+      <p class="muted">Timeline and exact scope are confirmed during discovery before implementation starts.</p>
+    </div>
   </section>
 
   <section class="card">
     <h2>Process & expected timeline</h2>
     <ol>
-      <li><strong>Scope (2–4 days):</strong> goals, constraints, MVP boundary, and success metrics.</li>
-      <li><strong>Build (2–6 weeks):</strong> implementation in weekly checkpoints with visible progress.</li>
-      <li><strong>Launch prep (2–5 days):</strong> QA, deployment, and handoff package.</li>
-      <li><strong>Post-launch support (optional):</strong> fast stabilization and next-iteration planning.</li>
+      <li><strong>Scope (2-4 days):</strong> business intent, constraints, MVP boundary, and success metrics.</li>
+      <li><strong>Build (2-6 weeks):</strong> implementation with visible weekly checkpoints.</li>
+      <li><strong>Launch prep (2-5 days):</strong> QA, deployment hardening, and handoff package.</li>
+      <li><strong>Post-launch (optional):</strong> stabilization and next-iteration plan.</li>
     </ol>
-  </section>
-
-  <section class="card">
-    <h2>Pricing</h2>
-    <p>
-      <strong>Placeholder:</strong> fixed-fee packages are being finalized.
-      Current engagements are scoped case-by-case based on MVP complexity and timeline.
-    </p>
+    <p class="muted">Most MVPs complete in one focused build cycle, depending on integrations and feedback speed.</p>
   </section>
 
   <section class="card">
     <h2>FAQ</h2>
-    <h3>How is this different from OpenClaw Done-For-You?</h3>
-    <p>
-      OpenClaw Done-For-You is automation/agent-infrastructure work.
-      MVP Done-For-You is product development: building and launching your customer-facing app.
-    </p>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>How is this different from OpenClaw Done-For-You?</summary>
+        <p>
+          OpenClaw Done-For-You is automation/agent infrastructure. MVP Done-For-You is product development for your
+          customer-facing app.
+        </p>
+      </details>
 
-    <h3>Do you work with existing codebases?</h3>
-    <p>Yes. If your current codebase is usable, I can ship from there instead of rebuilding.</p>
+      <details class="faq-item">
+        <summary>Do you work with existing codebases?</summary>
+        <p>Yes. If your existing codebase is viable, delivery can start there instead of rebuilding.</p>
+      </details>
 
-    <h3>Can this include AI features?</h3>
-    <p>Yes, when they are part of core product value and fit the MVP scope.</p>
+      <details class="faq-item">
+        <summary>Can AI features be part of the MVP?</summary>
+        <p>Yes, if they are core to user value and fit the agreed MVP scope.</p>
+      </details>
 
-    <h3>What do I need before we start?</h3>
-    <p>A clear user problem, target user profile, and constraints (budget/timeline).</p>
+      <details class="faq-item">
+        <summary>What do you need before we start?</summary>
+        <p>A clear user problem, target user profile, and constraints (budget, timeline, and launch priorities).</p>
+      </details>
+    </div>
   </section>
 
   <section class="card">
@@ -80,3 +94,70 @@ const mvpServiceCta = getReachOutCta('mvp', 'servicePage');
     <p><a href="/">Back to homepage →</a></p>
   </section>
 </BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pill {
+    display: inline-block;
+    border: 1px solid rgba(120, 140, 255, 0.4);
+    background: rgba(120, 140, 255, 0.1);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .split {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .content-box {
+    border: 1px solid rgba(128, 128, 128, 0.24);
+    border-radius: 12px;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .pricing-box {
+    border-color: rgba(120, 140, 255, 0.45);
+    background: rgba(120, 140, 255, 0.08);
+  }
+
+  .price-line {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    border: 1px solid rgba(128, 128, 128, 0.24);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .faq-item p {
+    margin: 0.65rem 0 0;
+  }
+</style>
