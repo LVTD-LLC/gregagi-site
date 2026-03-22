@@ -59,6 +59,25 @@ Guardrails included:
 - browser-side per-minute submit cooldown
 - inline success/error feedback
 
+## MVP DFY lead form (free consult)
+
+The `/services/mvp-done-for-you` page includes an intake form for free consult requests.
+
+Required public env vars:
+
+- `PUBLIC_MVP_DFY_LEAD_WEBHOOK_URL` (JSON webhook endpoint that triggers email notification)
+
+Optional:
+
+- `PUBLIC_MVP_DFY_NOTIFY_EMAIL` (fallback contact email displayed when webhook is disabled)
+
+Guardrails included:
+
+- hidden honeypot field
+- minimum time-to-submit check
+- browser-side per-minute submit cooldown
+- inline success/error feedback
+
 ## Blog editing
 
 Add markdown files under:
