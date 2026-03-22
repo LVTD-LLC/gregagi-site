@@ -133,12 +133,13 @@ const posts = (await getCollection('blog'))
       margin-bottom: 8px;
       padding: 5px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(170, 190, 255, 0.28);
+      border: 1px solid var(--line);
       font-size: 0.75rem;
       letter-spacing: 0.08em;
-      color: #d4deff;
+      color: var(--text);
       text-transform: uppercase;
       font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .lead {
@@ -161,8 +162,13 @@ const posts = (await getCollection('blog'))
       gap: 12px;
       border-radius: 18px;
       border-width: 1px;
-      background: linear-gradient(165deg, rgba(10, 18, 44, 0.84), rgba(8, 14, 34, 0.92));
+      background: linear-gradient(165deg, rgba(10, 18, 44, 0.72), rgba(8, 14, 34, 0.82));
       box-shadow: 0 14px 30px rgba(5, 9, 24, 0.24);
+    }
+
+    :global(:root[data-theme='light']) .service-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.95), rgba(244, 249, 255, 0.86));
+      box-shadow: 0 10px 26px rgba(42, 66, 112, 0.12);
     }
 
     .service-card--openclaw {
@@ -183,9 +189,9 @@ const posts = (await getCollection('blog'))
       letter-spacing: 0.06em;
       text-transform: uppercase;
       font-weight: 600;
-      color: #deecff;
+      color: var(--text);
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--line);
     }
 
     .service-card p {
@@ -197,7 +203,7 @@ const posts = (await getCollection('blog'))
       padding-left: 18px;
       display: grid;
       gap: 6px;
-      color: #dce8ff;
+      color: var(--muted);
     }
 
     .service-cta-row {

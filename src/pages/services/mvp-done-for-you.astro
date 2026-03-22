@@ -14,20 +14,21 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
   description="Done-for-you MVP delivery: scope, build, launch baseline, and handoff in a focused fixed-fee engagement."
 >
   <section class="card hero">
+    <p class="eyebrow">Product delivery</p>
     <h1>MVP Done-For-You</h1>
-    <p>
-      You need to launch a real product, not stall in planning loops. I ship a focused MVP with clear scope,
-      practical architecture, and a launch-ready baseline your team can keep running.
+    <p class="measure">
+      You need to launch a real product, not get stuck in planning loops.
+      I ship focused MVPs with clear scope, practical architecture, and a launch-ready baseline.
     </p>
-    <div class="pill-row">
+    <div class="pill-row" aria-label="MVP package highlights">
       <span class="pill">Clear scope + delivery ownership</span>
       <span class="pill">Launch-ready baseline included</span>
-      <span class="pill">Handoff documentation included</span>
+      <span class="pill">Handoff docs included</span>
     </div>
   </section>
 
-  <section class="card split">
-    <div class="content-box">
+  <section class="split">
+    <article class="card pane">
       <h2>What you get</h2>
       <ul>
         <li><strong>MVP scope lock:</strong> smallest viable feature set tied to business outcomes.</li>
@@ -38,14 +39,18 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
       <p class="muted">
         Out of scope by default: large post-MVP roadmap execution and open-ended retained engineering support.
       </p>
-    </div>
+    </article>
 
-    <div class="content-box pricing-box">
+    <article class="card pane pane-accent">
       <h2>Pricing</h2>
       <p class="price-line"><strong>$5,400 per MVP</strong></p>
       <p class="muted">Fixed-fee engagement for one focused MVP delivery.</p>
       <p class="muted">Timeline and exact scope are confirmed during discovery before implementation starts.</p>
-    </div>
+      <div class="button-row">
+        <a class="button-link primary" href="#free-consult">Request free consult</a>
+        <a class="button-link" href="/services/openclaw-done-for-you">See OpenClaw service →</a>
+      </div>
+    </article>
   </section>
 
   <section class="card">
@@ -89,8 +94,8 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
 
   <section class="card" id="free-consult">
     <h2>Request free consult</h2>
-    <p>
-      Share your product context and constraints. I’ll review and reply with go/no-go signal,
+    <p class="measure">
+      Share your product context and constraints. I’ll reply with go/no-go signal,
       practical scope recommendations, and next-step options.
     </p>
 
@@ -302,87 +307,100 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
 <style>
   .hero {
     display: grid;
-    gap: 0.9rem;
+    gap: 10px;
+  }
+
+  .eyebrow {
+    width: fit-content;
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
   }
 
   .pill-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
   .pill {
-    display: inline-block;
-    border: 1px solid rgba(120, 140, 255, 0.4);
-    background: rgba(120, 140, 255, 0.1);
+    border: 1px solid var(--line);
+    background: rgba(183, 156, 255, 0.1);
     border-radius: 999px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.85rem;
+    padding: 0.36rem 0.75rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    color: var(--text);
   }
 
   .split {
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
 
-  .content-box {
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 12px;
-    padding: 1rem;
-    background: rgba(255, 255, 255, 0.02);
+  .pane {
+    height: 100%;
   }
 
-  .pricing-box {
-    border-color: rgba(120, 140, 255, 0.45);
-    background: rgba(120, 140, 255, 0.08);
+  .pane-accent {
+    border-color: rgba(183, 156, 255, 0.38);
+    background: linear-gradient(170deg, rgba(183, 156, 255, 0.11), rgba(183, 156, 255, 0.03));
   }
 
   .price-line {
-    font-size: 1.15rem;
-    margin-bottom: 0.5rem;
+    font-size: 1.12rem;
+    margin-bottom: 0;
   }
 
   .faq-list {
     display: grid;
-    gap: 0.75rem;
+    gap: 10px;
   }
 
   .faq-item {
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 10px;
-    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.8rem 0.95rem;
     background: rgba(255, 255, 255, 0.02);
   }
 
   .faq-item summary {
     cursor: pointer;
     font-weight: 600;
+    color: var(--text);
   }
 
   .faq-item p {
-    margin: 0.65rem 0 0;
+    margin: 0.7rem 0 0;
   }
 
   .lead-form {
     display: grid;
-    gap: 12px;
-    max-width: 720px;
-    margin-top: 16px;
+    gap: 13px;
+    max-width: 760px;
+    margin-top: 2px;
   }
 
   .lead-form label {
     display: grid;
     gap: 6px;
     font-weight: 600;
+    color: var(--text);
   }
 
   .lead-form input,
   .lead-form textarea,
   .lead-form select {
     width: 100%;
-    border-radius: 10px;
+    border-radius: 11px;
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.03);
     color: var(--text);
@@ -418,7 +436,7 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
 
   .lead-form button:hover:enabled {
     border-color: rgba(170, 190, 255, 0.35);
-    color: #fff;
+    color: var(--text);
   }
 
   .lead-form button:disabled {

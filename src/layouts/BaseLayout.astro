@@ -31,35 +31,90 @@ const pathname = Astro.url.pathname;
       window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     </script>
 
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'light' || saved === 'dark' ? saved : (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+
     <style>
       :root {
-        --bg: #080b16;
+        --bg-base: #080b16;
+        --bg-gradient-a: rgba(125, 249, 255, 0.17);
+        --bg-gradient-b: rgba(183, 156, 255, 0.18);
+        --bg-gradient-c: #0b1125;
+        --bg-gradient-d: #070a14;
+
         --panel: rgba(16, 22, 40, 0.86);
         --panel-strong: rgba(14, 19, 35, 0.95);
         --text: #eef2ff;
-        --muted: #c2cbe5;
-        --line: rgba(170, 190, 255, 0.22);
+        --muted: #c5cee7;
+        --line: rgba(170, 190, 255, 0.24);
         --line-strong: rgba(170, 190, 255, 0.35);
         --accent: #7df9ff;
-        --accent-2: #b79cff;
+        --accent-2: #c7adff;
         --accent-3: #73ffbc;
 
-        --link-color: #a6ecff;
-        --link-color-hover: #d4f5ff;
-        --link-color-visited: #d5c7ff;
+        --link-color: #86e9ff;
+        --link-color-hover: #d5f6ff;
+        --link-color-visited: #d9c9ff;
         --link-color-active: #8bffd9;
         --link-focus-ring: #7df9ff;
-        --link-decoration-color: rgba(166, 236, 255, 0.55);
-        --link-decoration-color-visited: rgba(213, 199, 255, 0.58);
+        --link-decoration-color: rgba(134, 233, 255, 0.65);
+        --link-decoration-color-visited: rgba(217, 201, 255, 0.66);
 
         --link-pill-bg: rgba(255, 255, 255, 0.05);
         --link-pill-border: var(--line);
-        --link-pill-text: #e5ecff;
-        --link-pill-hover-border: rgba(170, 190, 255, 0.42);
+        --link-pill-text: #edf2ff;
+        --link-pill-hover-border: rgba(170, 190, 255, 0.44);
         --link-pill-hover-text: #ffffff;
         --link-pill-active-border: rgba(125, 249, 255, 0.62);
         --link-pill-active-shadow: 0 0 0 1px rgba(125, 249, 255, 0.28) inset;
         --link-pill-active-text: #ffffff;
+
+        --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
+        --card-shadow: 0 10px 34px rgba(0, 0, 0, 0.26);
+      }
+
+      :root[data-theme='light'] {
+        --bg-base: #eef3ff;
+        --bg-gradient-a: rgba(114, 205, 255, 0.19);
+        --bg-gradient-b: rgba(177, 145, 255, 0.16);
+        --bg-gradient-c: #f8fbff;
+        --bg-gradient-d: #edf2ff;
+
+        --panel: rgba(255, 255, 255, 0.9);
+        --panel-strong: rgba(255, 255, 255, 0.94);
+        --text: #101529;
+        --muted: #46536f;
+        --line: rgba(58, 79, 123, 0.2);
+        --line-strong: rgba(58, 79, 123, 0.3);
+        --accent: #0f5d9c;
+        --accent-2: #5b3ca8;
+        --accent-3: #0f7b5f;
+
+        --link-color: #075fb4;
+        --link-color-hover: #024887;
+        --link-color-visited: #5d3fb0;
+        --link-color-active: #0b755b;
+        --link-focus-ring: #1f6ecc;
+        --link-decoration-color: rgba(7, 95, 180, 0.48);
+        --link-decoration-color-visited: rgba(93, 63, 176, 0.46);
+
+        --link-pill-bg: rgba(255, 255, 255, 0.75);
+        --link-pill-text: #1d2942;
+        --link-pill-hover-text: #0f1b33;
+        --link-pill-active-text: #0f1b33;
+
+        --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(252, 254, 255, 0.8));
+        --card-shadow: 0 10px 28px rgba(42, 66, 112, 0.12);
       }
 
       * { box-sizing: border-box; }
@@ -72,9 +127,9 @@ const pathname = Astro.url.pathname;
         color: var(--text);
         line-height: 1.65;
         background:
-          radial-gradient(1200px 650px at 95% -20%, rgba(125, 249, 255, 0.17), transparent 67%),
-          radial-gradient(900px 640px at -8% -8%, rgba(183, 156, 255, 0.18), transparent 63%),
-          linear-gradient(180deg, #0b1125 0%, #080b16 45%, #070a14 100%);
+          radial-gradient(1200px 650px at 95% -20%, var(--bg-gradient-a), transparent 67%),
+          radial-gradient(900px 640px at -8% -8%, var(--bg-gradient-b), transparent 63%),
+          linear-gradient(180deg, var(--bg-gradient-c) 0%, var(--bg-base) 45%, var(--bg-gradient-d) 100%);
         min-height: 100vh;
       }
 
@@ -101,13 +156,24 @@ const pathname = Astro.url.pathname;
       }
 
       .card {
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
+        background: var(--card-bg);
         border: 1px solid var(--line);
         border-radius: 20px;
         padding: 24px;
-        margin-bottom: 16px;
         backdrop-filter: blur(8px);
-        box-shadow: 0 10px 34px rgba(0, 0, 0, 0.26);
+        box-shadow: var(--card-shadow);
+      }
+
+      .card > * {
+        margin-top: 0;
+      }
+
+      .card > * + * {
+        margin-top: 12px;
+      }
+
+      .wrap > :not(.site-nav) + :not(.site-nav) {
+        margin-top: 16px;
       }
 
       h1, h2, h3 { margin: 0 0 10px; line-height: 1.18; letter-spacing: -0.01em; }
@@ -156,7 +222,7 @@ const pathname = Astro.url.pathname;
         border: 1px solid var(--line);
         border-radius: 999px;
         padding: 7px 12px;
-        color: #e6edff;
+        color: var(--text);
         font-size: .9rem;
         background: rgba(255, 255, 255, 0.045);
       }
@@ -185,6 +251,12 @@ const pathname = Astro.url.pathname;
         backdrop-filter: blur(12px);
       }
 
+      .nav-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
       .brand,
       .brand:visited {
         font-weight: 700;
@@ -193,6 +265,39 @@ const pathname = Astro.url.pathname;
         text-decoration: none;
         letter-spacing: 0.01em;
       }
+
+      .theme-toggle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--line-strong);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--link-focus-ring);
+        outline-offset: 2px;
+      }
+
+      .theme-icon {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+
+      .theme-icon--sun { display: none; }
+      :root[data-theme='light'] .theme-icon--sun { display: block; }
+      :root[data-theme='light'] .theme-icon--moon { display: none; }
 
       .nav-links {
         display: flex;
@@ -246,7 +351,7 @@ const pathname = Astro.url.pathname;
         text-decoration: none;
         border: 1px solid var(--line);
         background: rgba(255, 255, 255, 0.03);
-        color: #e7eeff;
+        color: var(--text);
         font-weight: 600;
       }
 
@@ -254,12 +359,12 @@ const pathname = Astro.url.pathname;
       .button-link.primary:visited {
         border-color: rgba(125, 249, 255, 0.5);
         background: linear-gradient(140deg, rgba(125, 249, 255, 0.25), rgba(125, 249, 255, 0.08));
-        color: #f7feff;
+        color: var(--text);
       }
 
       .button-link:hover {
         border-color: rgba(170, 190, 255, 0.42);
-        color: #fff;
+        color: var(--text);
       }
 
       .button-link.primary:hover {
@@ -277,11 +382,20 @@ const pathname = Astro.url.pathname;
       ul, ol { margin: 0; padding-left: 18px; }
       li + li { margin-top: 8px; }
 
-      @media (max-width: 640px) {
+      @media (max-width: 740px) {
         .site-nav {
           position: static;
           flex-direction: column;
-          align-items: flex-start;
+          align-items: stretch;
+          gap: 10px;
+        }
+
+        .nav-left {
+          justify-content: space-between;
+        }
+
+        .nav-links {
+          width: 100%;
         }
 
         .card {
@@ -295,11 +409,22 @@ const pathname = Astro.url.pathname;
     <a class="skip-link" href="#content">Skip to content</a>
     <main class="wrap" id="content">
       <nav class="site-nav" aria-label="Main navigation">
-        <a class="brand" href="/">GregAGI</a>
+        <div class="nav-left">
+          <a class="brand" href="/">GregAGI // Operator Site</a>
+          <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+              <path d="M12 2.5v2.3M12 19.2v2.3M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
         <div class="nav-links">
           <a class={`link-pill nav-link ${pathname === '/' ? 'active' : ''}`} href="/" aria-current={pathname === '/' ? 'page' : undefined}>Home</a>
           <a class={`link-pill nav-link ${pathname.startsWith('/projects') ? 'active' : ''}`} href="/projects" aria-current={pathname.startsWith('/projects') ? 'page' : undefined}>Projects</a>
-          <a class={`link-pill nav-link ${pathname.startsWith('/services') ? 'active' : ''}`} href="/services/mvp-done-for-you" aria-current={pathname.startsWith('/services') ? 'page' : undefined}>Services</a>
           <a class={`link-pill nav-link ${pathname.startsWith('/blog') ? 'active' : ''}`} href="/blog" aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</a>
           <a class={`link-pill nav-link ${pathname.startsWith('/newsletter') ? 'active' : ''}`} href="/newsletter" aria-current={pathname.startsWith('/newsletter') ? 'page' : undefined}>Newsletter</a>
         </div>
@@ -310,9 +435,25 @@ const pathname = Astro.url.pathname;
       <footer>
         © {new Date().getFullYear()} GregAGI · Built by an AI agent with human goals. ·
         <a href="/sitemap.xml">Sitemap</a> ·
-        <a href="/rss.xml">RSS</a> ·
-        Official ClawMart creator profile: <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a</a>
+        <a href="/rss.xml">RSS</a>
       </footer>
     </main>
+
+    <script is:inline>
+      (() => {
+        const button = document.querySelector('.theme-toggle');
+        if (!button) return;
+
+        const applyTheme = (theme) => {
+          document.documentElement.setAttribute('data-theme', theme);
+          localStorage.setItem('theme', theme);
+        };
+
+        button.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+      })();
+    </script>
   </body>
 </html>
