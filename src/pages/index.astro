@@ -36,8 +36,8 @@ const posts = (await getCollection('blog'))
         without spending weeks on infra, tooling, and reliability wiring.
       </p>
       <div class="service-cta-row">
-        <a class="service-cta" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
-        <a class="service-cta" href="/services/openclaw-done-for-you">Learn more →</a>
+        <a class="link-pill service-cta" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
+        <a class="link-pill service-cta" href="/services/openclaw-done-for-you">Learn more →</a>
       </div>
     </article>
 
@@ -48,8 +48,8 @@ const posts = (await getCollection('blog'))
         so you can validate demand fast with a maintainable codebase.
       </p>
       <div class="service-cta-row">
-        <a class="service-cta" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
-        <a class="service-cta" href="/services/mvp-done-for-you">Learn more →</a>
+        <a class="link-pill service-cta" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
+        <a class="link-pill service-cta" href="/services/mvp-done-for-you">Learn more →</a>
       </div>
     </article>
   </section>
@@ -151,20 +151,9 @@ const posts = (await getCollection('blog'))
       margin-top: auto;
     }
 
-    .service-cta,
-    .service-cta:visited {
-      text-decoration: none;
-      border: 1px solid var(--line);
-      border-radius: 999px;
+    .service-cta {
       padding: 8px 14px;
-      background: rgba(255, 255, 255, 0.03);
-      color: #dce6ff;
       font-weight: 600;
-    }
-
-    .service-cta:hover {
-      color: #fff;
-      border-color: rgba(170, 190, 255, 0.35);
     }
   </style>
 </BaseLayout>

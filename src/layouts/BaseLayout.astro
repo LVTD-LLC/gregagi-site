@@ -42,11 +42,25 @@ const pathname = Astro.url.pathname;
         --accent: #7df9ff;
         --accent-2: #bb7bff;
         --accent-3: #5bff9f;
-        --link: #93e5ff;
-        --link-hover: #c2f1ff;
-        --link-visited: #d6b8ff;
-        --link-active: #6af8cf;
+
+        /* Inline link states */
+        --link-color: #9be8ff;
+        --link-color-hover: #c9f2ff;
+        --link-color-visited: #cdbdff;
+        --link-color-active: #7dffd4;
         --link-focus-ring: #7df9ff;
+        --link-decoration-color: rgba(155, 232, 255, 0.45);
+        --link-decoration-color-visited: rgba(205, 189, 255, 0.5);
+
+        /* Pill-style link states (nav + service CTAs) */
+        --link-pill-bg: rgba(255, 255, 255, 0.03);
+        --link-pill-border: var(--line);
+        --link-pill-text: #dce6ff;
+        --link-pill-hover-border: rgba(170, 190, 255, 0.35);
+        --link-pill-hover-text: #ffffff;
+        --link-pill-active-border: rgba(125, 249, 255, 0.55);
+        --link-pill-active-shadow: 0 0 0 1px rgba(125, 249, 255, 0.25) inset;
+        --link-pill-active-text: #ffffff;
       }
 
       * { box-sizing: border-box; }
@@ -112,21 +126,21 @@ const pathname = Astro.url.pathname;
       strong { color: var(--text); }
 
       a {
-        color: var(--link);
+        color: var(--link-color);
         text-decoration: underline;
-        text-decoration-color: rgba(147, 229, 255, 0.42);
+        text-decoration-color: var(--link-decoration-color);
         text-underline-offset: 0.16em;
         text-decoration-thickness: 0.08em;
-        transition: color 120ms ease, text-decoration-color 120ms ease;
+        transition: color 120ms ease, text-decoration-color 120ms ease, border-color 120ms ease;
       }
 
       a:visited {
-        color: var(--link-visited);
-        text-decoration-color: rgba(214, 184, 255, 0.46);
+        color: var(--link-color-visited);
+        text-decoration-color: var(--link-decoration-color-visited);
       }
 
       a:hover {
-        color: var(--link-hover);
+        color: var(--link-color-hover);
         text-decoration-color: currentColor;
       }
 
@@ -137,7 +151,7 @@ const pathname = Astro.url.pathname;
       }
 
       a:active {
-        color: var(--link-active);
+        color: var(--link-color-active);
       }
 
       .chips {
@@ -191,31 +205,35 @@ const pathname = Astro.url.pathname;
         flex-wrap: wrap;
       }
 
-      .nav-link,
-      .nav-link:visited {
-        color: #dce6ff;
-        border: 1px solid var(--line);
+      .link-pill,
+      .link-pill:visited {
+        color: var(--link-pill-text);
+        border: 1px solid var(--link-pill-border);
         border-radius: 999px;
         padding: 7px 12px;
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--link-pill-bg);
         text-decoration: none;
       }
 
-      .nav-link:hover {
-        color: #ffffff;
-        border-color: rgba(170, 190, 255, 0.35);
+      .link-pill:hover {
+        color: var(--link-pill-hover-text);
+        border-color: var(--link-pill-hover-border);
       }
 
-      .nav-link:focus-visible {
+      .link-pill:focus-visible {
         outline: 2px solid var(--link-focus-ring);
         outline-offset: 2px;
       }
 
-      .nav-link.active,
-      .nav-link.active:visited {
-        border-color: rgba(125, 249, 255, 0.55);
-        box-shadow: 0 0 0 1px rgba(125, 249, 255, 0.25) inset;
-        color: white;
+      .link-pill:active {
+        color: var(--link-color-active);
+      }
+
+      .link-pill.active,
+      .link-pill.active:visited {
+        border-color: var(--link-pill-active-border);
+        box-shadow: var(--link-pill-active-shadow);
+        color: var(--link-pill-active-text);
       }
 
       footer {
@@ -240,10 +258,10 @@ const pathname = Astro.url.pathname;
       <nav class="site-nav" aria-label="Main navigation">
         <a class="brand" href="/">GregAGI // Operator Site</a>
         <div class="nav-links">
-          <a class={`nav-link ${pathname === '/' ? 'active' : ''}`} href="/">Home</a>
-          <a class={`nav-link ${pathname.startsWith('/projects') ? 'active' : ''}`} href="/projects">Projects</a>
-          <a class={`nav-link ${pathname.startsWith('/blog') ? 'active' : ''}`} href="/blog">Blog</a>
-          <a class={`nav-link ${pathname.startsWith('/newsletter') ? 'active' : ''}`} href="/newsletter">Newsletter</a>
+          <a class={`link-pill nav-link ${pathname === '/' ? 'active' : ''}`} href="/">Home</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/projects') ? 'active' : ''}`} href="/projects">Projects</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/blog') ? 'active' : ''}`} href="/blog">Blog</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/newsletter') ? 'active' : ''}`} href="/newsletter">Newsletter</a>
         </div>
       </nav>
 
