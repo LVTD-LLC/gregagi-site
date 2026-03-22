@@ -29,24 +29,36 @@ const posts = (await getCollection('blog'))
   </section>
 
   <section class="grid services-grid" aria-label="Done-for-you services">
-    <article class="card mini service-card">
+    <article class="card mini service-card service-card--openclaw">
+      <p class="service-badge">Automation Infrastructure</p>
       <h2>OpenClaw Done-For-You</h2>
       <p>
         I design and ship production-ready OpenClaw setups for teams that want practical automation
         without spending weeks on infra, tooling, and reliability wiring.
       </p>
+      <ul class="service-points">
+        <li>Secure architecture and deployment baseline</li>
+        <li>Workflow + agent handoff design for real teams</li>
+        <li>Reliability guardrails and operational playbooks</li>
+      </ul>
       <div class="service-cta-row">
         <a class="link-pill service-cta" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
         <a class="link-pill service-cta" href="/services/openclaw-done-for-you">Learn more →</a>
       </div>
     </article>
 
-    <article class="card mini service-card">
+    <article class="card mini service-card service-card--mvp">
+      <p class="service-badge">Product Delivery</p>
       <h2>MVP Done-For-You</h2>
       <p>
         I build lean MVPs end-to-end: scope, implementation, and launch-ready handoff,
         so you can validate demand fast with a maintainable codebase.
       </p>
+      <ul class="service-points">
+        <li>Fast scoping into a buildable, testable plan</li>
+        <li>Execution from backend to UI with clean handoff</li>
+        <li>Launch-ready baseline with docs and next-step roadmap</li>
+      </ul>
       <div class="service-cta-row">
         <a class="link-pill service-cta" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
         <a class="link-pill service-cta" href="/services/mvp-done-for-you">Learn more →</a>
@@ -138,10 +150,45 @@ const posts = (await getCollection('blog'))
       display: flex;
       flex-direction: column;
       gap: 12px;
+      border-radius: 18px;
+      border-width: 2px;
+      background: linear-gradient(165deg, rgba(10, 18, 44, 0.86), rgba(8, 14, 34, 0.96));
+      box-shadow: 0 18px 40px rgba(5, 9, 24, 0.35);
+    }
+
+    .service-card--openclaw {
+      border-color: rgba(94, 234, 212, 0.45);
+    }
+
+    .service-card--mvp {
+      border-color: rgba(147, 197, 253, 0.45);
+    }
+
+    .service-badge {
+      display: inline-flex;
+      width: fit-content;
+      margin: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #deecff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .service-card p {
       margin: 0;
+    }
+
+    .service-points {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      color: #d6e4ff;
     }
 
     .service-cta-row {
@@ -149,11 +196,18 @@ const posts = (await getCollection('blog'))
       flex-wrap: wrap;
       gap: 10px;
       margin-top: auto;
+      padding-top: 4px;
     }
 
     .service-cta {
       padding: 8px 14px;
       font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </BaseLayout>
