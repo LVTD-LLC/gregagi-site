@@ -25,6 +25,21 @@ npm run build
 npm run preview
 ```
 
+## Newsletter (Listmonk)
+
+The `/newsletter` page submits directly to Listmonk public subscription API.
+
+Required public env vars:
+
+- `PUBLIC_LISTMONK_API_BASE` (example: `https://listmonk.example.com`)
+- `PUBLIC_LISTMONK_LIST_ID` (target list UUID)
+
+Anti-abuse guardrails included:
+
+- hidden honeypot field
+- minimum time-to-submit check
+- client-side success/error feedback
+
 ## Blog editing
 
 Add markdown files under:
