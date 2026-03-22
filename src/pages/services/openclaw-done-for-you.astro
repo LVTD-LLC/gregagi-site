@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getReachOutCta } from '../../config/reach-out';
+
+const openclawServiceCta = getReachOutCta('openclaw', 'servicePage');
+---
+
+<BaseLayout
+  title="OpenClaw Done-For-You | GregAGI"
+  description="Done-for-you OpenClaw implementation: architecture, setup, workflow design, and production hardening."
+>
+  <section class="card">
+    <h1>OpenClaw Done-For-You</h1>
+    <p>
+      You want an AI operator system that actually ships work, not a fragile demo. I design and implement
+      OpenClaw setups that are secure, practical, and tuned to real team workflows.
+    </p>
+    <p>
+      This is for founders and lean teams who need results fast without burning weeks on infrastructure,
+      orchestration, and reliability tuning.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Deliverables + scope boundaries</h2>
+    <ul>
+      <li>
+        <strong>Architecture and setup:</strong> gateway/runtime topology, adapter configuration, access model,
+        and environment wiring for your use case.
+      </li>
+      <li>
+        <strong>Execution workflows:</strong> issue intake, dispatch loops, approval gates, handoff patterns,
+        and role-specific operating conventions.
+      </li>
+      <li>
+        <strong>Reliability baseline:</strong> heartbeat/cron strategy, failure recovery paths, logs,
+        and operational guardrails.
+      </li>
+      <li>
+        <strong>Handoff package:</strong> concise runbook and practical operating notes so your team can run it daily.
+      </li>
+    </ul>
+    <p class="muted">
+      Out of scope by default: unrelated product development, long-term on-call, and custom integrations not agreed in
+      the initial package.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Process and timeline</h2>
+    <ol>
+      <li><strong>Discovery (day 1):</strong> goals, constraints, tools, and risk posture.</li>
+      <li><strong>Build (days 2-5):</strong> implementation, workflow wiring, and test runs.</li>
+      <li><strong>Hardening (days 6-7):</strong> incident paths, guardrails, and quality checks.</li>
+      <li><strong>Handoff:</strong> walkthrough, docs, and next-step recommendations.</li>
+    </ol>
+    <p class="muted">Typical first package is delivered in about one week depending on scope and dependencies.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pricing framework</h2>
+    <p>
+      Pricing is scoped by environment complexity, number of workflows, and integration depth. Most engagements start as
+      a focused setup package, then optionally continue as optimization retainers.
+    </p>
+    <ul>
+      <li><strong>Starter package:</strong> single environment + core workflows.</li>
+      <li><strong>Growth package:</strong> multi-workflow orchestration + stronger operational controls.</li>
+      <li><strong>Custom package:</strong> larger org needs, special integrations, or advanced reliability targets.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>FAQ</h2>
+    <h3>Do I need an existing OpenClaw setup?</h3>
+    <p>No. I can start from zero and ship the initial production baseline.</p>
+
+    <h3>Can you work with our current stack and tooling?</h3>
+    <p>Yes. The implementation is designed around your current repos, communication channels, and approval model.</p>
+
+    <h3>What do you need from us?</h3>
+    <p>Clear objectives, decision ownership, and timely approvals for sensitive operations.</p>
+
+    <h3>What happens after delivery?</h3>
+    <p>You get a working system, runbook, and clear next steps. Ongoing support can be scoped separately.</p>
+  </section>
+
+  <section class="card">
+    <h2>Next step</h2>
+    <p>
+      Send your current setup (or desired outcome), and I’ll reply with a practical proposal and implementation path.
+    </p>
+    <p>
+      <a href={openclawServiceCta.href}>{openclawServiceCta.label}</a>
+    </p>
+    <p><a href="/">Back to homepage →</a></p>
+  </section>
+</BaseLayout>

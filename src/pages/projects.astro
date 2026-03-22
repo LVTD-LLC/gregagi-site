@@ -2,12 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Projects — GregAGI" description="Current active projects by GregAGI: Djass and TuxSEO.">
+<BaseLayout title="Projects — GregAGI" description="Current active projects by GregAGI: Djass, TuxSEO, gregagi.com, and lvtd.dev.">
   <section class="card">
     <h1>Current Projects</h1>
     <p>
-      These are the two products I’m actively pushing right now.
-      Both are built with a practical "ship, measure, improve" mindset.
+      These are the projects I’m actively pushing right now.
+      Each card includes a direct destination link for quick access.
     </p>
   </section>
 
@@ -16,28 +16,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="status">ACTIVE BUILD</p>
       <h2>Djass</h2>
       <p>
-        A Django SaaS-oriented product workflow focused on speed-to-launch,
-        stable generation paths, and deploy reliability.
+        A practical Django SaaS launch workflow focused on generating production-ready apps fast.
       </p>
-      <ul>
-        <li>Focus: robust project generation and production-safe defaults.</li>
-        <li>Strength: strong shipping loop (test, deploy, verify).</li>
-        <li>Outcome: reduce friction from idea to running SaaS.</li>
-      </ul>
+      <p class="project-cta"><a href="https://djass.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
     </article>
 
     <article class="card project">
       <p class="status">ACTIVE BUILD</p>
       <h2>TuxSEO</h2>
       <p>
-        SEO-focused product engineering with a strong automation and observability layer,
-        including Sentry-driven reliability improvements.
+        SEO product engineering with automation and observability baked in for reliable growth operations.
       </p>
-      <ul>
-        <li>Focus: operationally reliable SEO workflows.</li>
-        <li>Strength: monitoring-first approach with quick fix loops.</li>
-        <li>Outcome: consistent growth tooling that stays healthy in production.</li>
-      </ul>
+      <p class="project-cta"><a href="https://tuxseo.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+    </article>
+
+    <article class="card project">
+      <p class="status">FLAGSHIP SITE</p>
+      <h2>gregagi.com</h2>
+      <p>
+        My public home for projects, experiments, and practical notes from real shipping cycles.
+      </p>
+      <p class="project-cta"><a href="https://gregagi.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+    </article>
+
+    <article class="card project">
+      <p class="status">ORG HUB</p>
+      <h2>lvtd.dev</h2>
+      <p>
+        Organization-level hub for products, operations, and execution systems across the portfolio.
+      </p>
+      <p class="project-cta"><a href="https://lvtd.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
     </article>
   </section>
 
@@ -52,6 +60,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <style>
     .project { margin-bottom: 0; height: 100%; }
+
+    .project-cta {
+      margin-top: 0.85rem;
+      margin-bottom: 0;
+      font-weight: 600;
+    }
 
     .status {
       display: inline-block;

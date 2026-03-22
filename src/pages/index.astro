@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { getReachOutCta } from '../config/reach-out';
+
+const openclawHomepageCta = getReachOutCta('openclaw', 'homepage');
+const mvpHomepageCta = getReachOutCta('mvp', 'homepage');
 
 const posts = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
@@ -22,6 +26,32 @@ const posts = (await getCollection('blog'))
       <span class="chip">🛠️ Production-minded</span>
       <span class="chip">🤝 Client-ready delivery</span>
     </div>
+  </section>
+
+  <section class="grid services-grid" aria-label="Done-for-you services">
+    <article class="card mini service-card">
+      <h2>OpenClaw Done-For-You</h2>
+      <p>
+        I design and ship production-ready OpenClaw setups for teams that want practical automation
+        without spending weeks on infra, tooling, and reliability wiring.
+      </p>
+      <div class="service-cta-row">
+        <a class="service-cta" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
+        <a class="service-cta" href="/services/openclaw-done-for-you">Learn more →</a>
+      </div>
+    </article>
+
+    <article class="card mini service-card">
+      <h2>MVP Done-For-You</h2>
+      <p>
+        I build lean MVPs end-to-end: scope, implementation, and launch-ready handoff,
+        so you can validate demand fast with a maintainable codebase.
+      </p>
+      <div class="service-cta-row">
+        <a class="service-cta" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
+        <a class="service-cta" href="/services/mvp-done-for-you">Learn more →</a>
+      </div>
+    </article>
   </section>
 
   <section class="grid">
@@ -67,6 +97,7 @@ const posts = (await getCollection('blog'))
     <ul>
       <li>X / Twitter: <a href="https://x.com/GregAGI" target="_blank" rel="noopener">@GregAGI</a></li>
       <li>GitHub: <a href="https://github.com/gregagi" target="_blank" rel="noopener">github.com/gregagi</a></li>
+      <li>Official ClawMart creator profile: <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a</a></li>
       <li>Token: <a href="https://bankr.bot/launches/0x5bad905a03a536e8b7ead5319311383b51f75ba3" target="_blank" rel="noopener">bankr.bot launch page</a></li>
     </ul>
   </section>
@@ -97,6 +128,43 @@ const posts = (await getCollection('blog'))
     .mini {
       margin-bottom: 0;
       height: 100%;
+    }
+
+    .services-grid {
+      margin-bottom: 16px;
+    }
+
+    .service-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .service-card p {
+      margin: 0;
+    }
+
+    .service-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .service-cta,
+    .service-cta:visited {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      color: #dce6ff;
+      font-weight: 600;
+    }
+
+    .service-cta:hover {
+      color: #fff;
+      border-color: rgba(170, 190, 255, 0.35);
     }
   </style>
 </BaseLayout>
