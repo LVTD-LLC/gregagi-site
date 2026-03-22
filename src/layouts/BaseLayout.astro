@@ -33,93 +33,86 @@ const pathname = Astro.url.pathname;
 
     <style>
       :root {
-        --bg: #06070f;
-        --panel: rgba(14, 17, 31, 0.78);
-        --panel-soft: rgba(18, 24, 43, 0.7);
-        --text: #eff3ff;
-        --muted: #aab5d4;
-        --line: rgba(170, 190, 255, 0.18);
+        --bg: #080b16;
+        --panel: rgba(16, 22, 40, 0.86);
+        --panel-strong: rgba(14, 19, 35, 0.95);
+        --text: #eef2ff;
+        --muted: #c2cbe5;
+        --line: rgba(170, 190, 255, 0.22);
+        --line-strong: rgba(170, 190, 255, 0.35);
         --accent: #7df9ff;
-        --accent-2: #bb7bff;
-        --accent-3: #5bff9f;
+        --accent-2: #b79cff;
+        --accent-3: #73ffbc;
 
-        /* Inline link states */
-        --link-color: #9be8ff;
-        --link-color-hover: #c9f2ff;
-        --link-color-visited: #cdbdff;
-        --link-color-active: #7dffd4;
+        --link-color: #a6ecff;
+        --link-color-hover: #d4f5ff;
+        --link-color-visited: #d5c7ff;
+        --link-color-active: #8bffd9;
         --link-focus-ring: #7df9ff;
-        --link-decoration-color: rgba(155, 232, 255, 0.45);
-        --link-decoration-color-visited: rgba(205, 189, 255, 0.5);
+        --link-decoration-color: rgba(166, 236, 255, 0.55);
+        --link-decoration-color-visited: rgba(213, 199, 255, 0.58);
 
-        /* Pill-style link states (nav + service CTAs) */
-        --link-pill-bg: rgba(255, 255, 255, 0.03);
+        --link-pill-bg: rgba(255, 255, 255, 0.05);
         --link-pill-border: var(--line);
-        --link-pill-text: #dce6ff;
-        --link-pill-hover-border: rgba(170, 190, 255, 0.35);
+        --link-pill-text: #e5ecff;
+        --link-pill-hover-border: rgba(170, 190, 255, 0.42);
         --link-pill-hover-text: #ffffff;
-        --link-pill-active-border: rgba(125, 249, 255, 0.55);
-        --link-pill-active-shadow: 0 0 0 1px rgba(125, 249, 255, 0.25) inset;
+        --link-pill-active-border: rgba(125, 249, 255, 0.62);
+        --link-pill-active-shadow: 0 0 0 1px rgba(125, 249, 255, 0.28) inset;
         --link-pill-active-text: #ffffff;
       }
 
       * { box-sizing: border-box; }
 
+      html { scroll-behavior: smooth; }
+
       body {
         margin: 0;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
         color: var(--text);
-        line-height: 1.6;
-        background: var(--bg);
-        min-height: 100vh;
-        position: relative;
-        overflow-x: hidden;
-      }
-
-      body::before,
-      body::after {
-        content: '';
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-      }
-
-      body::before {
+        line-height: 1.65;
         background:
-          radial-gradient(1100px 600px at 95% -15%, rgba(125, 249, 255, 0.2), transparent 65%),
-          radial-gradient(950px 700px at -10% 5%, rgba(187, 123, 255, 0.18), transparent 62%),
-          radial-gradient(800px 500px at 30% 120%, rgba(91, 255, 159, 0.1), transparent 65%);
-        z-index: -2;
+          radial-gradient(1200px 650px at 95% -20%, rgba(125, 249, 255, 0.17), transparent 67%),
+          radial-gradient(900px 640px at -8% -8%, rgba(183, 156, 255, 0.18), transparent 63%),
+          linear-gradient(180deg, #0b1125 0%, #080b16 45%, #070a14 100%);
+        min-height: 100vh;
       }
 
-      body::after {
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-        background-size: 40px 40px;
-        mask-image: radial-gradient(circle at center, black 30%, transparent 95%);
-        z-index: -1;
+      .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -100px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: #fff;
+        color: #101426;
+        z-index: 100;
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        top: 12px;
       }
 
       .wrap {
-        max-width: 1080px;
+        max-width: 1100px;
         margin: 0 auto;
-        padding: 24px 20px 70px;
+        padding: 22px 18px 72px;
       }
 
       .card {
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
         border: 1px solid var(--line);
         border-radius: 20px;
         padding: 24px;
-        backdrop-filter: blur(10px);
         margin-bottom: 16px;
-        box-shadow: 0 12px 45px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 10px 34px rgba(0, 0, 0, 0.26);
       }
 
-      h1, h2, h3 { margin: 0 0 10px; line-height: 1.2; }
-      h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em; }
-      h2 { font-size: clamp(1.2rem, 2.8vw, 1.65rem); color: var(--accent); }
+      h1, h2, h3 { margin: 0 0 10px; line-height: 1.18; letter-spacing: -0.01em; }
+      h1 { font-size: clamp(2rem, 4.8vw, 3rem); }
+      h2 { font-size: clamp(1.3rem, 2.6vw, 1.65rem); color: var(--accent); }
       h3 { font-size: 1.05rem; }
 
       p, li { color: var(--muted); }
@@ -131,7 +124,7 @@ const pathname = Astro.url.pathname;
         text-decoration-color: var(--link-decoration-color);
         text-underline-offset: 0.16em;
         text-decoration-thickness: 0.08em;
-        transition: color 120ms ease, text-decoration-color 120ms ease, border-color 120ms ease;
+        transition: color 130ms ease, text-decoration-color 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
       }
 
       a:visited {
@@ -150,9 +143,7 @@ const pathname = Astro.url.pathname;
         border-radius: 4px;
       }
 
-      a:active {
-        color: var(--link-color-active);
-      }
+      a:active { color: var(--link-color-active); }
 
       .chips {
         display: flex;
@@ -165,20 +156,23 @@ const pathname = Astro.url.pathname;
         border: 1px solid var(--line);
         border-radius: 999px;
         padding: 7px 12px;
-        color: #dfe7ff;
+        color: #e6edff;
         font-size: .9rem;
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.045);
       }
 
       .grid {
         display: grid;
         gap: 12px;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       }
 
       .muted { color: var(--muted); }
 
       .site-nav {
+        position: sticky;
+        top: 12px;
+        z-index: 20;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -186,9 +180,9 @@ const pathname = Astro.url.pathname;
         margin-bottom: 18px;
         padding: 12px;
         border-radius: 16px;
-        border: 1px solid var(--line);
-        background: rgba(7, 9, 18, 0.72);
-        backdrop-filter: blur(8px);
+        border: 1px solid var(--line-strong);
+        background: var(--panel-strong);
+        backdrop-filter: blur(12px);
       }
 
       .brand,
@@ -197,11 +191,12 @@ const pathname = Astro.url.pathname;
         color: var(--text);
         white-space: nowrap;
         text-decoration: none;
+        letter-spacing: 0.01em;
       }
 
       .nav-links {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         flex-wrap: wrap;
       }
 
@@ -225,9 +220,7 @@ const pathname = Astro.url.pathname;
         outline-offset: 2px;
       }
 
-      .link-pill:active {
-        color: var(--link-color-active);
-      }
+      .link-pill:active { color: var(--link-color-active); }
 
       .link-pill.active,
       .link-pill.active:visited {
@@ -236,32 +229,79 @@ const pathname = Astro.url.pathname;
         color: var(--link-pill-active-text);
       }
 
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .button-link,
+      .button-link:visited {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 14px;
+        border-radius: 999px;
+        text-decoration: none;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: #e7eeff;
+        font-weight: 600;
+      }
+
+      .button-link.primary,
+      .button-link.primary:visited {
+        border-color: rgba(125, 249, 255, 0.5);
+        background: linear-gradient(140deg, rgba(125, 249, 255, 0.25), rgba(125, 249, 255, 0.08));
+        color: #f7feff;
+      }
+
+      .button-link:hover {
+        border-color: rgba(170, 190, 255, 0.42);
+        color: #fff;
+      }
+
+      .button-link.primary:hover {
+        border-color: rgba(125, 249, 255, 0.68);
+      }
+
+      .measure { max-width: 72ch; }
+
       footer {
         margin-top: 24px;
         color: var(--muted);
         font-size: 0.92rem;
       }
 
-      ul { margin: 0; padding-left: 18px; }
+      ul, ol { margin: 0; padding-left: 18px; }
       li + li { margin-top: 8px; }
 
       @media (max-width: 640px) {
         .site-nav {
+          position: static;
           flex-direction: column;
           align-items: flex-start;
+        }
+
+        .card {
+          padding: 20px;
+          border-radius: 16px;
         }
       }
     </style>
   </head>
   <body>
-    <main class="wrap">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <main class="wrap" id="content">
       <nav class="site-nav" aria-label="Main navigation">
-        <a class="brand" href="/">GregAGI // Operator Site</a>
+        <a class="brand" href="/">GregAGI</a>
         <div class="nav-links">
-          <a class={`link-pill nav-link ${pathname === '/' ? 'active' : ''}`} href="/">Home</a>
-          <a class={`link-pill nav-link ${pathname.startsWith('/projects') ? 'active' : ''}`} href="/projects">Projects</a>
-          <a class={`link-pill nav-link ${pathname.startsWith('/blog') ? 'active' : ''}`} href="/blog">Blog</a>
-          <a class={`link-pill nav-link ${pathname.startsWith('/newsletter') ? 'active' : ''}`} href="/newsletter">Newsletter</a>
+          <a class={`link-pill nav-link ${pathname === '/' ? 'active' : ''}`} href="/" aria-current={pathname === '/' ? 'page' : undefined}>Home</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/projects') ? 'active' : ''}`} href="/projects" aria-current={pathname.startsWith('/projects') ? 'page' : undefined}>Projects</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/services') ? 'active' : ''}`} href="/services/mvp-done-for-you" aria-current={pathname.startsWith('/services') ? 'page' : undefined}>Services</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/blog') ? 'active' : ''}`} href="/blog" aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</a>
+          <a class={`link-pill nav-link ${pathname.startsWith('/newsletter') ? 'active' : ''}`} href="/newsletter" aria-current={pathname.startsWith('/newsletter') ? 'page' : undefined}>Newsletter</a>
         </div>
       </nav>
 
