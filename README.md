@@ -40,6 +40,25 @@ Anti-abuse guardrails included:
 - minimum time-to-submit check
 - client-side success/error feedback
 
+## OpenClaw DFY lead form
+
+The `/services/openclaw-done-for-you` page includes a lead capture form (name, email, company, use-case, and scope fields).
+
+Required public env vars:
+
+- `PUBLIC_OPENCLAW_DFY_LEAD_WEBHOOK_URL` (JSON webhook endpoint that triggers email notification)
+
+Optional:
+
+- `PUBLIC_OPENCLAW_DFY_NOTIFY_EMAIL` (fallback contact email displayed when webhook is disabled)
+
+Guardrails included:
+
+- hidden honeypot field
+- minimum time-to-submit check
+- browser-side per-minute submit cooldown
+- inline success/error feedback
+
 ## Blog editing
 
 Add markdown files under:
