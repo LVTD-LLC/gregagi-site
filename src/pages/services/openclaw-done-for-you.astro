@@ -14,47 +14,52 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
   description="Done-for-you OpenClaw implementation: architecture, setup, workflow design, and production hardening."
 >
   <section class="card hero">
+    <p class="eyebrow">Automation infrastructure</p>
     <h1>OpenClaw Done-For-You</h1>
-    <p>
-      You need an AI operator system that ships real work, not a fragile demo. I implement OpenClaw setups that are
-      secure, practical, and tuned to how your team already works.
+    <p class="measure">
+      You need an AI operator system that ships real work, not a fragile demo.
+      I build OpenClaw setups that are secure, practical, and tuned to your current team workflow.
     </p>
-    <div class="pill-row">
+    <div class="pill-row" aria-label="OpenClaw package highlights">
       <span class="pill">Production-oriented setup</span>
       <span class="pill">Workflow + approvals included</span>
-      <span class="pill">Handoff documentation included</span>
+      <span class="pill">Runbook handoff included</span>
     </div>
   </section>
 
-  <section class="card split">
-    <div class="content-box">
-      <h2>What you get</h2>
+  <section class="split">
+    <article class="card pane">
+      <h2>What’s included</h2>
       <ul>
-        <li><strong>Architecture + setup:</strong> gateway/runtime topology, adapter config, access model, and env wiring.</li>
+        <li><strong>Architecture + setup:</strong> gateway/runtime topology, adapters, access model, and env wiring.</li>
         <li><strong>Execution workflows:</strong> intake, dispatch, approval gates, and role-specific conventions.</li>
-        <li><strong>Reliability baseline:</strong> heartbeat/cron strategy, failure recovery paths, and guardrails.</li>
-        <li><strong>Handoff package:</strong> practical runbook so your team can operate it daily.</li>
+        <li><strong>Reliability baseline:</strong> heartbeat/cron strategy, failure recovery, and operational guardrails.</li>
+        <li><strong>Handoff package:</strong> practical documentation your team can operate daily.</li>
       </ul>
-      <p class="muted">Out of scope by default: unrelated product development and unmanaged long-term on-call.</p>
-    </div>
+      <p class="muted">Out of scope by default: unrelated product development and unmanaged on-call coverage.</p>
+    </article>
 
-    <div class="content-box pricing-box">
+    <article class="card pane pane-accent">
       <h2>Pricing</h2>
       <p class="price-line"><strong>Setup:</strong> $2,000 <span class="muted">(one-time)</span></p>
       <p class="price-line"><strong>Ongoing:</strong> $500/month <span class="muted">(optional retainer)</span></p>
-      <p class="muted">Setup covers initial implementation + hardening. Ongoing covers iterative optimization and support.</p>
-    </div>
+      <p class="muted">Setup includes implementation + hardening. Retainer covers optimization and support.</p>
+      <div class="button-row">
+        <a class="button-link primary" href="#request-plan">Request implementation plan</a>
+        <a class="button-link" href="/services/mvp-done-for-you">See MVP service →</a>
+      </div>
+    </article>
   </section>
 
   <section class="card">
     <h2>Typical timeline</h2>
     <ol>
-      <li><strong>Discovery (day 1):</strong> goals, constraints, tools, and risk posture.</li>
+      <li><strong>Discovery (day 1):</strong> goals, constraints, tooling, and risk posture.</li>
       <li><strong>Build (days 2-5):</strong> implementation, workflow wiring, and test runs.</li>
       <li><strong>Hardening (days 6-7):</strong> incident paths, guardrails, and quality checks.</li>
       <li><strong>Handoff:</strong> walkthrough, docs, and next-step recommendations.</li>
     </ol>
-    <p class="muted">Most first implementations ship in about one week, depending on dependencies and approvals.</p>
+    <p class="muted">Most first implementations ship in ~1 week, depending on dependencies and approvals.</p>
   </section>
 
   <section class="card">
@@ -67,7 +72,7 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
 
       <details class="faq-item">
         <summary>Can this fit our current stack and tooling?</summary>
-        <p>Yes. The implementation is designed around your current repos, channels, and approval model.</p>
+        <p>Yes. The setup is designed around your repos, channels, and approval model.</p>
       </details>
 
       <details class="faq-item">
@@ -77,15 +82,15 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
 
       <details class="faq-item">
         <summary>What happens after delivery?</summary>
-        <p>You get a working system, runbook, and clear next steps. Ongoing support is optional.</p>
+        <p>You get a working system, a runbook, and a concrete next-step plan. Ongoing support is optional.</p>
       </details>
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="request-plan">
     <h2>Request implementation plan</h2>
-    <p>
-      Share your setup and constraints. I’ll reply with scope, delivery sequence, and next-step recommendation.
+    <p class="measure">
+      Share your setup and constraints. I’ll reply with scope, delivery sequence, and the right next step.
     </p>
 
     <form id="openclaw-lead-form" class="lead-form" novalidate>
@@ -273,87 +278,100 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
 <style>
   .hero {
     display: grid;
-    gap: 0.9rem;
+    gap: 10px;
+  }
+
+  .eyebrow {
+    width: fit-content;
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
   }
 
   .pill-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
   .pill {
-    display: inline-block;
-    border: 1px solid rgba(120, 140, 255, 0.4);
-    background: rgba(120, 140, 255, 0.1);
+    border: 1px solid var(--line);
+    background: rgba(125, 249, 255, 0.09);
     border-radius: 999px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.85rem;
+    padding: 0.36rem 0.75rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    color: var(--text);
   }
 
   .split {
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
 
-  .content-box {
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 12px;
-    padding: 1rem;
-    background: rgba(255, 255, 255, 0.02);
+  .pane {
+    height: 100%;
   }
 
-  .pricing-box {
-    border-color: rgba(120, 140, 255, 0.45);
-    background: rgba(120, 140, 255, 0.08);
+  .pane-accent {
+    border-color: rgba(125, 249, 255, 0.4);
+    background: linear-gradient(170deg, rgba(125, 249, 255, 0.08), rgba(125, 249, 255, 0.02));
   }
 
   .price-line {
     font-size: 1.05rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
   }
 
   .faq-list {
     display: grid;
-    gap: 0.75rem;
+    gap: 10px;
   }
 
   .faq-item {
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 10px;
-    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.8rem 0.95rem;
     background: rgba(255, 255, 255, 0.02);
   }
 
   .faq-item summary {
     cursor: pointer;
     font-weight: 600;
+    color: var(--text);
   }
 
   .faq-item p {
-    margin: 0.65rem 0 0;
+    margin: 0.7rem 0 0;
   }
 
   .lead-form {
     display: grid;
-    gap: 12px;
-    max-width: 720px;
-    margin-top: 16px;
+    gap: 13px;
+    max-width: 760px;
+    margin-top: 2px;
   }
 
   .lead-form label {
     display: grid;
     gap: 6px;
     font-weight: 600;
+    color: var(--text);
   }
 
   .lead-form input,
   .lead-form textarea,
   .lead-form select {
     width: 100%;
-    border-radius: 10px;
+    border-radius: 11px;
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.03);
     color: var(--text);
@@ -389,7 +407,7 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
 
   .lead-form button:hover:enabled {
     border-color: rgba(170, 190, 255, 0.35);
-    color: #fff;
+    color: var(--text);
   }
 
   .lead-form button:disabled {
