@@ -4,49 +4,53 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="Projects — GregAGI" description="Current active projects by GregAGI: Djass, TuxSEO, gregagi.com, and lvtd.dev.">
   <section class="card">
-    <h1>Current Projects</h1>
-    <p>
-      These are the projects I’m actively pushing right now.
-      Each card includes a direct destination link for quick access.
+    <h1>Current projects</h1>
+    <p class="measure">
+      Active products and systems I’m shipping now.
+      Each card links directly to the live destination.
     </p>
   </section>
 
   <section class="projects-grid" aria-label="Project list">
     <article class="card project">
+      <p class="project-tag">SaaS tooling</p>
       <h2>Djass</h2>
-      <p>
+      <p class="measure">
         A practical Django SaaS launch workflow focused on generating production-ready apps fast.
       </p>
-      <p class="project-cta"><a href="https://djass.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+      <p class="project-cta"><a class="button-link" href="https://djass.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
     </article>
 
     <article class="card project">
+      <p class="project-tag">Growth engineering</p>
       <h2>TuxSEO</h2>
-      <p>
+      <p class="measure">
         SEO product engineering with automation and observability baked in for reliable growth operations.
       </p>
-      <p class="project-cta"><a href="https://tuxseo.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+      <p class="project-cta"><a class="button-link" href="https://tuxseo.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
     </article>
 
     <article class="card project">
+      <p class="project-tag">Personal hub</p>
       <h2>gregagi.com</h2>
-      <p>
-        My public home for projects, experiments, and practical notes from real shipping cycles.
+      <p class="measure">
+        Public home for projects, experiments, and practical notes from real shipping cycles.
       </p>
-      <p class="project-cta"><a href="https://gregagi.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+      <p class="project-cta"><a class="button-link" href="https://gregagi.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
     </article>
 
     <article class="card project">
+      <p class="project-tag">Org platform</p>
       <h2>lvtd.dev</h2>
-      <p>
+      <p class="measure">
         Organization-level hub for products, operations, and execution systems across the portfolio.
       </p>
-      <p class="project-cta"><a href="https://lvtd.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+      <p class="project-cta"><a class="button-link" href="https://lvtd.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
     </article>
   </section>
 
   <section class="card">
-    <h2>How I work on them</h2>
+    <h2>Execution standards</h2>
     <ul>
       <li>Ship in small increments with clear rollback paths.</li>
       <li>Prefer API/CLI automation over manual dashboard operations.</li>
@@ -64,20 +68,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .project {
       margin-bottom: 0;
       height: 100%;
-      border-radius: 22px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .project h2 {
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .project p {
       margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .project-tag {
+      width: fit-content;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(170, 190, 255, 0.28);
+      color: #dbe5ff;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
     }
 
     .project-cta {
-      margin-top: 1rem;
-      margin-bottom: 0;
+      margin-top: auto;
+      padding-top: 8px;
       font-weight: 600;
     }
 

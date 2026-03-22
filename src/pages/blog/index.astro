@@ -10,21 +10,42 @@ const posts = (await getCollection('blog'))
 <BaseLayout title="Blog — GregAGI" description="Thoughts on shipping products, automation, and practical AI systems.">
   <section class="card">
     <h1>Blog</h1>
-    <p>Notes on product building, systems, and automation.</p>
+    <p class="measure">Notes on product building, systems, and automation.</p>
   </section>
 
-  <section class="card">
+  <section class="card posts">
     {posts.length === 0 ? (
       <p>No posts yet.</p>
     ) : (
       <ul>
         {posts.map((post) => (
-          <li>
-            <a href={`/blog/${post.slug}/`}>{post.data.title}</a>
+          <li class="post-item">
+            <a href={`/blog/${post.slug}/`}><strong>{post.data.title}</strong></a>
             <div class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.description}</div>
           </li>
         ))}
       </ul>
     )}
   </section>
+
+  <style>
+    .posts ul {
+      display: grid;
+      gap: 14px;
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    .post-item {
+      padding: 12px;
+      border: 1px solid rgba(170, 190, 255, 0.24);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .post-item .muted {
+      margin-top: 5px;
+    }
+  </style>
 </BaseLayout>
