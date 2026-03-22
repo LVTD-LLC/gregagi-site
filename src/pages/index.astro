@@ -4,7 +4,10 @@ import { getCollection } from 'astro:content';
 import { getReachOutCta } from '../config/reach-out';
 
 const openclawHomepageCta = getReachOutCta('openclaw', 'homepage');
-const mvpHomepageCta = getReachOutCta('mvp', 'homepage');
+const mvpHomepageCta = {
+  href: '/services/mvp-done-for-you#free-consult',
+  label: 'Request free consult →',
+};
 
 const posts = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
