@@ -26,6 +26,7 @@
 - Updated code-fence UX: removed top toolbar row, kept copy button inside top-right of fenced block, and enforced dark code-fence theme in both light/dark site modes.
 - Added reusable inline blog newsletter signup component to all blog post pages.
 - Added reusable sticky H2-only table-of-contents navigation component beside blog posts.
+- Polished TOC container styling (rounded/padded card treatment) and increased spacing from article content so borders no longer touch visually.
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22
