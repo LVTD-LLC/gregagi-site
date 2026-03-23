@@ -34,39 +34,32 @@
     padding: 7px 9px;
     border-radius: 10px;
     text-decoration: none;
-    color: #b8ccff;
+    color: var(--link-color);
     border: 1px solid transparent;
     line-height: 1.35;
-  }
-
-  :root[data-theme='light'] .blog-toc-list a,
-  :root[data-theme='light'] .blog-toc-list a:visited {
-    color: #38527b;
   }
 
   .blog-toc-list a:hover,
   .blog-toc-list a:visited:hover {
     border-color: var(--line);
-    color: #e6efff;
+    color: var(--link-color-hover);
     background: rgba(255, 255, 255, 0.05);
   }
 
   :root[data-theme='light'] .blog-toc-list a:hover,
   :root[data-theme='light'] .blog-toc-list a:visited:hover {
-    color: #1a365f;
     background: rgba(47, 102, 183, 0.08);
   }
 
   .blog-toc-list a.active,
   .blog-toc-list a.active:visited {
-    color: #ffffff;
+    color: var(--text);
     border-color: var(--line-strong);
     background: rgba(157, 210, 255, 0.16);
   }
 
   :root[data-theme='light'] .blog-toc-list a.active,
   :root[data-theme='light'] .blog-toc-list a.active:visited {
-    color: #10284b;
     background: rgba(47, 102, 183, 0.14);
   }
 
