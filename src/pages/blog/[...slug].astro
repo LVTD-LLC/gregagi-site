@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogReadActions from '../../components/BlogReadActions.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -20,6 +21,7 @@ const { Content } = await post.render();
       <h1>{post.data.title}</h1>
       <p class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}</p>
     </header>
+    <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
     <div class="post-content">
       <Content />
     </div>
