@@ -225,6 +225,17 @@ const pathname = Astro.url.pathname;
 
       a:active { color: var(--link-color-active); }
 
+      :root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link),
+      :root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link):visited {
+        color: #dbe7ff !important;
+        text-decoration-color: rgba(219, 231, 255, 0.78) !important;
+      }
+
+      :root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link):hover {
+        color: #f3f7ff !important;
+        text-decoration-color: rgba(243, 247, 255, 0.9) !important;
+      }
+
       .chips {
         display: flex;
         flex-wrap: wrap;
