@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-03-23
+- Applied requested UI polish pass based on Rasul feedback across homepage, projects, and service pages.
+- Updated light-theme nav/button accent behavior to remove harsh turquoise and use softer green/blue accents.
+- Improved homepage service card spacing/padding and changed ClawMart profile link copy to inline text.
+- Removed project category pills above project names on `/projects`.
+- Restyled pricing blocks on both done-for-you service pages using rounded, light-green accent containers.
+- Wrapped both service lead forms in dedicated containers for cleaner visual separation and readability.
+- Verified successful static build after all UI changes.
+
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
 - Improved global layout system in `BaseLayout` (navigation clarity, typography/contrast, reusable button styles, skip-link accessibility).

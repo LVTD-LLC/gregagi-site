@@ -117,7 +117,7 @@ const posts = (await getCollection('blog'))
     <ul>
       <li>X / Twitter: <a href="https://x.com/GregAGI" target="_blank" rel="noopener">@GregAGI</a></li>
       <li>GitHub: <a href="https://github.com/gregagi" target="_blank" rel="noopener">github.com/gregagi</a></li>
-      <li>Official ClawMart creator profile: <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a</a></li>
+      <li>Official <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">ClawMart creator profile</a></li>
       <li>Token: <a href="https://bankr.bot/launches/0x5bad905a03a536e8b7ead5319311383b51f75ba3" target="_blank" rel="noopener">bankr.bot launch page</a></li>
     </ul>
   </section>
@@ -159,7 +159,8 @@ const posts = (await getCollection('blog'))
     .service-card {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      padding: 22px;
       border-radius: 18px;
       border-width: 1px;
       background: linear-gradient(165deg, rgba(10, 18, 44, 0.72), rgba(8, 14, 34, 0.82));
@@ -194,6 +195,7 @@ const posts = (await getCollection('blog'))
       border: 1px solid var(--line);
     }
 
+    .service-card h2,
     .service-card p {
       margin: 0;
     }
@@ -202,7 +204,7 @@ const posts = (await getCollection('blog'))
       margin: 0;
       padding-left: 18px;
       display: grid;
-      gap: 6px;
+      gap: 7px;
       color: var(--muted);
     }
 
@@ -217,6 +219,10 @@ const posts = (await getCollection('blog'))
     @media (max-width: 900px) {
       .services-grid {
         grid-template-columns: 1fr;
+      }
+
+      .service-card {
+        padding: 20px;
       }
     }
   </style>

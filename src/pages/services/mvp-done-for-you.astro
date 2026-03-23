@@ -43,8 +43,10 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
 
     <article class="card pane pane-accent">
       <h2>Pricing</h2>
-      <p class="price-line"><strong>$5,400 per MVP</strong></p>
-      <p class="muted">Fixed-fee engagement for one focused MVP delivery.</p>
+      <div class="pricing-box">
+        <p class="price-line"><strong>$5,400 per MVP</strong></p>
+        <p class="muted">Fixed-fee engagement for one focused MVP delivery.</p>
+      </div>
       <p class="muted">Timeline and exact scope are confirmed during discovery before implementation starts.</p>
       <div class="button-row">
         <a class="button-link primary" href="#free-consult">Request free consult</a>
@@ -99,103 +101,105 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
       practical scope recommendations, and next-step options.
     </p>
 
-    <form id="mvp-lead-form" class="lead-form" novalidate>
-      <label>
-        Name
-        <input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name" />
-      </label>
-
-      <label>
-        Work email
-        <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
-      </label>
-
-      <label>
-        Company or project
-        <input type="text" name="company" autocomplete="organization" required maxlength="160" placeholder="Company or product name" />
-      </label>
-
-      <label>
-        What problem are you solving?
-        <textarea
-          name="problem"
-          rows="4"
-          required
-          maxlength="3000"
-          placeholder="Who has the pain, what is broken today, and why now?"
-        ></textarea>
-      </label>
-
-      <label>
-        MVP scope in one pass
-        <textarea
-          name="scope"
-          rows="5"
-          required
-          maxlength="3000"
-          placeholder="Must-have features only. Keep it narrow."
-        ></textarea>
-      </label>
-
-      <div class="scope-grid">
+    <div class="form-shell">
+      <form id="mvp-lead-form" class="lead-form" novalidate>
         <label>
-          Target timeline
-          <select name="timeline" required>
+          Name
+          <input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name" />
+        </label>
+
+        <label>
+          Work email
+          <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
+        </label>
+
+        <label>
+          Company or project
+          <input type="text" name="company" autocomplete="organization" required maxlength="160" placeholder="Company or product name" />
+        </label>
+
+        <label>
+          What problem are you solving?
+          <textarea
+            name="problem"
+            rows="4"
+            required
+            maxlength="3000"
+            placeholder="Who has the pain, what is broken today, and why now?"
+          ></textarea>
+        </label>
+
+        <label>
+          MVP scope in one pass
+          <textarea
+            name="scope"
+            rows="5"
+            required
+            maxlength="3000"
+            placeholder="Must-have features only. Keep it narrow."
+          ></textarea>
+        </label>
+
+        <div class="scope-grid">
+          <label>
+            Target timeline
+            <select name="timeline" required>
+              <option value="" selected disabled>Select...</option>
+              <option value="asap">ASAP (this week)</option>
+              <option value="2-4_weeks">2-4 weeks</option>
+              <option value="1-2_months">1-2 months</option>
+              <option value="exploring">Just exploring</option>
+            </select>
+          </label>
+
+          <label>
+            Budget range
+            <select name="budget" required>
+              <option value="" selected disabled>Select...</option>
+              <option value="under_3k">Under $3k</option>
+              <option value="3k_6k">$3k-$6k</option>
+              <option value="6k_12k">$6k-$12k</option>
+              <option value="12k_plus">$12k+</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Free consult preference
+          <select name="consultWindow" required>
             <option value="" selected disabled>Select...</option>
-            <option value="asap">ASAP (this week)</option>
-            <option value="2-4_weeks">2-4 weeks</option>
-            <option value="1-2_months">1-2 months</option>
-            <option value="exploring">Just exploring</option>
+            <option value="yes_this_week">Yes — this week</option>
+            <option value="yes_next_week">Yes — next week</option>
+            <option value="async_only">Async only for now</option>
           </select>
         </label>
 
         <label>
-          Budget range
-          <select name="budget" required>
-            <option value="" selected disabled>Select...</option>
-            <option value="under_3k">Under $3k</option>
-            <option value="3k_6k">$3k-$6k</option>
-            <option value="6k_12k">$6k-$12k</option>
-            <option value="12k_plus">$12k+</option>
-          </select>
+          Anything else (optional)
+          <textarea
+            name="notes"
+            rows="3"
+            maxlength="3000"
+            placeholder="Tech stack, constraints, links, or deadlines."
+          ></textarea>
         </label>
-      </div>
 
-      <label>
-        Free consult preference
-        <select name="consultWindow" required>
-          <option value="" selected disabled>Select...</option>
-          <option value="yes_this_week">Yes — this week</option>
-          <option value="yes_next_week">Yes — next week</option>
-          <option value="async_only">Async only for now</option>
-        </select>
-      </label>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+        <input type="hidden" name="renderedAt" value={Date.now().toString()} />
 
-      <label>
-        Anything else (optional)
-        <textarea
-          name="notes"
-          rows="3"
-          maxlength="3000"
-          placeholder="Tech stack, constraints, links, or deadlines."
-        ></textarea>
-      </label>
+        <button type="submit">Send consult request</button>
+      </form>
 
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-      <input type="hidden" name="renderedAt" value={Date.now().toString()} />
+      <p class="status" id="mvp-lead-status" role="status" aria-live="polite"></p>
 
-      <button type="submit">Send consult request</button>
-    </form>
-
-    <p class="status" id="mvp-lead-status" role="status" aria-live="polite"></p>
-
-    {!mvpLeadFormEnabled && (
-      <p class="fallback">
-        Form is temporarily unavailable. You can still
-        <a href={mvpServiceCta.href}>{mvpServiceCta.label.toLowerCase()}</a>
-        or email <a href={`mailto:${mvpNotifyEmail}`}>{mvpNotifyEmail}</a> directly.
-      </p>
-    )}
+      {!mvpLeadFormEnabled && (
+        <p class="fallback">
+          Form is temporarily unavailable. You can still
+          <a href={mvpServiceCta.href}>{mvpServiceCta.label.toLowerCase()}</a>
+          or email <a href={`mailto:${mvpNotifyEmail}`}>{mvpNotifyEmail}</a> directly.
+        </p>
+      )}
+    </div>
 
     <p class="muted compact">This form is for intake + free consult qualification (not checkout/payment).</p>
     <p><a href="/">Back to homepage →</a></p>
@@ -355,9 +359,23 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
     background: linear-gradient(170deg, rgba(183, 156, 255, 0.11), rgba(183, 156, 255, 0.03));
   }
 
+  .pricing-box {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(96, 196, 133, 0.45);
+    background: rgba(108, 214, 146, 0.16);
+  }
+
   .price-line {
     font-size: 1.12rem;
-    margin-bottom: 0;
+    margin: 0;
+  }
+
+  :global(:root[data-theme='light']) .pricing-box {
+    border-color: rgba(67, 148, 95, 0.42);
+    background: rgba(98, 197, 128, 0.18);
   }
 
   .faq-list {
@@ -380,6 +398,18 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
 
   .faq-item p {
     margin: 0.7rem 0 0;
+  }
+
+  .form-shell {
+    margin-top: 10px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  :global(:root[data-theme='light']) .form-shell {
+    background: rgba(255, 255, 255, 0.78);
   }
 
   .lead-form {
