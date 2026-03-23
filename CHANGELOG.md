@@ -9,6 +9,7 @@
 - Wrapped both service lead forms in dedicated containers for cleaner visual separation and readability.
 - Verified successful static build after all UI changes.
 - Refined homepage hero + done-for-you section visual hierarchy (pill CTAs/chips, structured service intro, stronger card composition and checklist styling) to address readability/appeal feedback.
+- Forced both done-for-you offer cards into a consistent side-by-side single row layout.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
