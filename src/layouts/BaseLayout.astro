@@ -198,7 +198,7 @@ const pathname = Astro.url.pathname;
       p, li { color: var(--muted); }
       strong { color: var(--text); }
 
-      a {
+      :global(a) {
         color: var(--link-color);
         text-decoration: underline;
         text-decoration-color: var(--link-decoration-color);
@@ -207,31 +207,31 @@ const pathname = Astro.url.pathname;
         transition: color 130ms ease, text-decoration-color 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
       }
 
-      a:visited {
+      :global(a:visited) {
         color: var(--link-color-visited);
         text-decoration-color: var(--link-decoration-color-visited);
       }
 
-      a:hover {
+      :global(a:hover) {
         color: var(--link-color-hover);
         text-decoration-color: currentColor;
       }
 
-      a:focus-visible {
+      :global(a:focus-visible) {
         outline: 2px solid var(--link-focus-ring);
         outline-offset: 3px;
         border-radius: 4px;
       }
 
-      a:active { color: var(--link-color-active); }
+      :global(a:active) { color: var(--link-color-active); }
 
-      :root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link),
-      :root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link):visited {
+      :global(:root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link)),
+      :global(:root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link):visited) {
         color: #dbe7ff !important;
         text-decoration-color: rgba(219, 231, 255, 0.78) !important;
       }
 
-      :root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link):hover {
+      :global(:root:not([data-theme='light']) a:not(.brand):not(.link-pill):not(.button-link):hover) {
         color: #f3f7ff !important;
         text-decoration-color: rgba(243, 247, 255, 0.9) !important;
       }
