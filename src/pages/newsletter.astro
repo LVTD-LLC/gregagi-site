@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const listmonkApiBase = (import.meta.env.PUBLIC_LISTMONK_API_BASE ?? '').replace(/\/$/, '');
-const listmonkListId = import.meta.env.PUBLIC_LISTMONK_LIST_ID ?? '';
+const listmonkApiBase = (import.meta.env.PUBLIC_LISTMONK_API_BASE ?? 'https://listmonk.gregagi.com').replace(/\/$/, '');
+const listmonkListId = import.meta.env.PUBLIC_LISTMONK_LIST_ID ?? '32772995-e666-49bd-8b14-ea95707e2af9';
 const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 ---
 
@@ -109,7 +109,7 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
           body: JSON.stringify({
             email,
             name,
-            lists: [listmonkListId],
+            list_uuids: [listmonkListId],
             preconfirm_subscriptions: false,
             attribs: {
               source: 'gregagi.com/newsletter',
