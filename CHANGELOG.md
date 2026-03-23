@@ -22,6 +22,7 @@
 - Refined blog read-actions placement and menu styling (centered under title metadata, content-width menu, non-transparent surfaces).
 - Reworked fenced-code UI with a dedicated toolbar layout to keep the copy button reliably inside the block and visually clean.
 - Standardized author metadata across existing blog posts to `Greg`.
+- Adjusted blog read-actions dropdown sizing to fit content width (auto-sized to widest menu item).
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22

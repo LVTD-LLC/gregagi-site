@@ -61,9 +61,9 @@ const urlJson = JSON.stringify(url);
     top: calc(100% + 8px);
     left: 50%;
     transform: translateX(-50%);
-    width: max-content;
-    min-width: max-content;
-    max-width: min(92vw, 420px);
+    width: auto;
+    min-width: 0;
+    max-width: calc(100vw - 24px);
     padding: 8px;
     border-radius: 14px;
     border: 1px solid var(--line-strong);
@@ -77,7 +77,8 @@ const urlJson = JSON.stringify(url);
   }
 
   .read-actions-menu button {
-    width: 100%;
+    display: block;
+    width: auto;
     text-align: left;
     border: 0;
     border-radius: 10px;
@@ -140,11 +141,19 @@ const urlJson = JSON.stringify(url);
 
     const closeMenu = () => {
       menu.hidden = true;
+      menu.style.width = '';
       trigger.setAttribute('aria-expanded', 'false');
     };
 
     const openMenu = () => {
       menu.hidden = false;
+
+      const items = Array.from(menu.querySelectorAll('button[data-action]'));
+      const widest = items.reduce((max, el) => Math.max(max, el.scrollWidth), 0);
+      if (widest > 0) {
+        menu.style.width = `${Math.ceil(widest + 24)}px`;
+      }
+
       trigger.setAttribute('aria-expanded', 'true');
     };
 
