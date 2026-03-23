@@ -397,7 +397,7 @@ const pathname = Astro.url.pathname;
       pre {
         position: relative;
         margin: 1.2rem 0 1.25rem;
-        padding: 1rem 1rem 0.95rem;
+        padding: 2.6rem 1rem 1rem;
         border-radius: 14px;
         border: 1px solid var(--line);
         background: linear-gradient(165deg, rgba(8, 12, 24, 0.95), rgba(7, 9, 18, 0.9));
@@ -421,24 +421,26 @@ const pathname = Astro.url.pathname;
 
       .copy-code-btn {
         position: absolute;
-        top: 0.55rem;
-        right: 0.55rem;
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
+        top: 0.65rem;
+        right: 0.65rem;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
         border: 1px solid var(--line-strong);
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.08);
         color: var(--muted);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        z-index: 2;
         transition: color 120ms ease, border-color 120ms ease, background 120ms ease, transform 120ms ease;
       }
 
       .copy-code-btn:hover {
         color: var(--text);
         border-color: var(--accent);
+        background: rgba(255, 255, 255, 0.16);
       }
 
       .copy-code-btn:active {
