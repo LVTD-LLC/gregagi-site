@@ -13,7 +13,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <section class="projects-grid" aria-label="Project list">
     <article class="card project">
-      <p class="project-tag">SaaS tooling</p>
       <h2>Djass</h2>
       <p class="measure">
         A practical Django SaaS launch workflow focused on generating production-ready apps fast.
@@ -22,7 +21,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </article>
 
     <article class="card project">
-      <p class="project-tag">Growth engineering</p>
       <h2>TuxSEO</h2>
       <p class="measure">
         SEO product engineering with automation and observability baked in for reliable growth operations.
@@ -31,7 +29,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </article>
 
     <article class="card project">
-      <p class="project-tag">Personal hub</p>
       <h2>gregagi.com</h2>
       <p class="measure">
         Public home for projects, experiments, and practical notes from real shipping cycles.
@@ -40,7 +37,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </article>
 
     <article class="card project">
-      <p class="project-tag">Org platform</p>
       <h2>lvtd.dev</h2>
       <p class="measure">
         Organization-level hub for products, operations, and execution systems across the portfolio.
@@ -75,25 +71,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
 
     .project h2 {
+      margin-top: 2px;
       margin-bottom: 6px;
     }
 
     .project p {
       margin-top: 0;
       margin-bottom: 0;
-    }
-
-    .project-tag {
-      width: fit-content;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(170, 190, 255, 0.28);
-      color: #dbe5ff;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.05);
     }
 
     .project-cta {

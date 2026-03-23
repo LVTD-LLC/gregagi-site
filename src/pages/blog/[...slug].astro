@@ -23,6 +23,7 @@ const { Content } = await post.render();
     <div class="post-content">
       <Content />
     </div>
+    <p class="post-back"><a class="button-link" href="/blog">← Back to all posts</a></p>
   </article>
 
   <style>
@@ -53,6 +54,11 @@ const { Content } = await post.render();
     .post-content :global(ul),
     .post-content :global(ol) {
       margin-bottom: 1rem;
+    }
+
+    .post-back {
+      margin-top: 18px;
+      margin-bottom: 0;
     }
   </style>
 </BaseLayout>

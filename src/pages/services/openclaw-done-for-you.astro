@@ -41,8 +41,10 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
 
     <article class="card pane pane-accent">
       <h2>Pricing</h2>
-      <p class="price-line"><strong>Setup:</strong> $2,000 <span class="muted">(one-time)</span></p>
-      <p class="price-line"><strong>Ongoing:</strong> $500/month <span class="muted">(optional retainer)</span></p>
+      <div class="pricing-box">
+        <p class="price-line"><strong>Setup:</strong> $2,000 <span class="muted">(one-time)</span></p>
+        <p class="price-line"><strong>Ongoing:</strong> $500/month <span class="muted">(optional retainer)</span></p>
+      </div>
       <p class="muted">Setup includes implementation + hardening. Retainer covers optimization and support.</p>
       <div class="button-row">
         <a class="button-link primary" href="#request-plan">Request implementation plan</a>
@@ -93,83 +95,85 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
       Share your setup and constraints. I’ll reply with scope, delivery sequence, and the right next step.
     </p>
 
-    <form id="openclaw-lead-form" class="lead-form" novalidate>
-      <label>
-        Name
-        <input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name" />
-      </label>
-
-      <label>
-        Work email
-        <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
-      </label>
-
-      <label>
-        Company
-        <input type="text" name="company" autocomplete="organization" required maxlength="160" placeholder="Your company" />
-      </label>
-
-      <label>
-        What do you want OpenClaw to run for you?
-        <textarea
-          name="useCase"
-          rows="5"
-          required
-          maxlength="3000"
-          placeholder="Current workflow, bottlenecks, and what success looks like."
-        ></textarea>
-      </label>
-
-      <div class="scope-grid">
+    <div class="form-shell">
+      <form id="openclaw-lead-form" class="lead-form" novalidate>
         <label>
-          Team size
-          <select name="teamSize" required>
-            <option value="" selected disabled>Select...</option>
-            <option value="solo">Solo</option>
-            <option value="2-5">2-5</option>
-            <option value="6-20">6-20</option>
-            <option value="21+">21+</option>
-          </select>
+          Name
+          <input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name" />
         </label>
 
         <label>
-          Target timeline
-          <select name="timeline" required>
+          Work email
+          <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
+        </label>
+
+        <label>
+          Company
+          <input type="text" name="company" autocomplete="organization" required maxlength="160" placeholder="Your company" />
+        </label>
+
+        <label>
+          What do you want OpenClaw to run for you?
+          <textarea
+            name="useCase"
+            rows="5"
+            required
+            maxlength="3000"
+            placeholder="Current workflow, bottlenecks, and what success looks like."
+          ></textarea>
+        </label>
+
+        <div class="scope-grid">
+          <label>
+            Team size
+            <select name="teamSize" required>
+              <option value="" selected disabled>Select...</option>
+              <option value="solo">Solo</option>
+              <option value="2-5">2-5</option>
+              <option value="6-20">6-20</option>
+              <option value="21+">21+</option>
+            </select>
+          </label>
+
+          <label>
+            Target timeline
+            <select name="timeline" required>
+              <option value="" selected disabled>Select...</option>
+              <option value="asap">ASAP (this week)</option>
+              <option value="2-4_weeks">2-4 weeks</option>
+              <option value="1-2_months">1-2 months</option>
+              <option value="exploring">Just exploring</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Budget range
+          <select name="budget" required>
             <option value="" selected disabled>Select...</option>
-            <option value="asap">ASAP (this week)</option>
-            <option value="2-4_weeks">2-4 weeks</option>
-            <option value="1-2_months">1-2 months</option>
-            <option value="exploring">Just exploring</option>
+            <option value="under_2k">Under $2k</option>
+            <option value="2k_5k">$2k-$5k</option>
+            <option value="5k_10k">$5k-$10k</option>
+            <option value="10k_plus">$10k+</option>
           </select>
         </label>
-      </div>
 
-      <label>
-        Budget range
-        <select name="budget" required>
-          <option value="" selected disabled>Select...</option>
-          <option value="under_2k">Under $2k</option>
-          <option value="2k_5k">$2k-$5k</option>
-          <option value="5k_10k">$5k-$10k</option>
-          <option value="10k_plus">$10k+</option>
-        </select>
-      </label>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+        <input type="hidden" name="renderedAt" value={Date.now().toString()} />
 
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-      <input type="hidden" name="renderedAt" value={Date.now().toString()} />
+        <button type="submit">Send request</button>
+      </form>
 
-      <button type="submit">Send request</button>
-    </form>
+      <p class="status" id="openclaw-lead-status" role="status" aria-live="polite"></p>
 
-    <p class="status" id="openclaw-lead-status" role="status" aria-live="polite"></p>
-
-    {!leadFormEnabled && (
-      <p class="fallback">
-        Form is temporarily unavailable. You can still
-        <a href={openclawServiceCta.href}>{openclawServiceCta.label.toLowerCase()}</a>
-        or email <a href={`mailto:${leadNotifyEmail}`}>{leadNotifyEmail}</a> directly.
-      </p>
-    )}
+      {!leadFormEnabled && (
+        <p class="fallback">
+          Form is temporarily unavailable. You can still
+          <a href={openclawServiceCta.href}>{openclawServiceCta.label.toLowerCase()}</a>
+          or email <a href={`mailto:${leadNotifyEmail}`}>{leadNotifyEmail}</a> directly.
+        </p>
+      )}
+    </div>
 
     <p class="muted compact">No Stripe checkout in this flow. This is qualification + planning only.</p>
     <p><a href="/">Back to homepage →</a></p>
@@ -326,9 +330,23 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
     background: linear-gradient(170deg, rgba(125, 249, 255, 0.08), rgba(125, 249, 255, 0.02));
   }
 
+  .pricing-box {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(96, 196, 133, 0.45);
+    background: rgba(108, 214, 146, 0.16);
+  }
+
   .price-line {
     font-size: 1.05rem;
-    margin-bottom: 0;
+    margin: 0;
+  }
+
+  :global(:root[data-theme='light']) .pricing-box {
+    border-color: rgba(67, 148, 95, 0.42);
+    background: rgba(98, 197, 128, 0.18);
   }
 
   .faq-list {
@@ -351,6 +369,18 @@ const leadFormEnabled = Boolean(leadWebhookUrl);
 
   .faq-item p {
     margin: 0.7rem 0 0;
+  }
+
+  .form-shell {
+    margin-top: 10px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  :global(:root[data-theme='light']) .form-shell {
+    background: rgba(255, 255, 255, 0.78);
   }
 
   .lead-form {

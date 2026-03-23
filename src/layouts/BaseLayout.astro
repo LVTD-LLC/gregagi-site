@@ -79,6 +79,11 @@ const pathname = Astro.url.pathname;
         --link-pill-active-shadow: 0 0 0 1px rgba(125, 249, 255, 0.28) inset;
         --link-pill-active-text: #ffffff;
 
+        --cta-border: rgba(125, 249, 255, 0.5);
+        --cta-bg-start: rgba(125, 249, 255, 0.25);
+        --cta-bg-end: rgba(125, 249, 255, 0.08);
+        --cta-hover-border: rgba(125, 249, 255, 0.68);
+
         --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
         --card-shadow: 0 10px 34px rgba(0, 0, 0, 0.26);
       }
@@ -111,7 +116,14 @@ const pathname = Astro.url.pathname;
         --link-pill-bg: rgba(255, 255, 255, 0.75);
         --link-pill-text: #1d2942;
         --link-pill-hover-text: #0f1b33;
+        --link-pill-active-border: rgba(49, 103, 183, 0.54);
+        --link-pill-active-shadow: 0 0 0 1px rgba(49, 103, 183, 0.2) inset;
         --link-pill-active-text: #0f1b33;
+
+        --cta-border: rgba(46, 134, 96, 0.52);
+        --cta-bg-start: rgba(64, 186, 127, 0.22);
+        --cta-bg-end: rgba(64, 186, 127, 0.08);
+        --cta-hover-border: rgba(46, 134, 96, 0.72);
 
         --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(252, 254, 255, 0.8));
         --card-shadow: 0 10px 28px rgba(42, 66, 112, 0.12);
@@ -357,8 +369,8 @@ const pathname = Astro.url.pathname;
 
       .button-link.primary,
       .button-link.primary:visited {
-        border-color: rgba(125, 249, 255, 0.5);
-        background: linear-gradient(140deg, rgba(125, 249, 255, 0.25), rgba(125, 249, 255, 0.08));
+        border-color: var(--cta-border);
+        background: linear-gradient(140deg, var(--cta-bg-start), var(--cta-bg-end));
         color: var(--text);
       }
 
@@ -368,7 +380,7 @@ const pathname = Astro.url.pathname;
       }
 
       .button-link.primary:hover {
-        border-color: rgba(125, 249, 255, 0.68);
+        border-color: var(--cta-hover-border);
       }
 
       .measure { max-width: 72ch; }
