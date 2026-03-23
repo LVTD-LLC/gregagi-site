@@ -394,20 +394,24 @@ const pathname = Astro.url.pathname;
       ul, ol { margin: 0; padding-left: 18px; }
       li + li { margin-top: 8px; }
 
-      pre {
+      .code-block-wrap {
         position: relative;
         margin: 1.2rem 0 1.25rem;
-        padding: 2.6rem 1rem 1rem;
+      }
+
+      pre {
+        margin: 0;
+        padding: 1.15rem 1rem 1.05rem;
         border-radius: 14px;
         border: 1px solid var(--line);
-        background: linear-gradient(165deg, rgba(8, 12, 24, 0.95), rgba(7, 9, 18, 0.9));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        background: linear-gradient(165deg, rgba(8, 12, 24, 0.96), rgba(6, 10, 21, 0.92));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 20px rgba(4, 7, 17, 0.18);
         overflow: auto;
       }
 
       :root[data-theme='light'] pre {
-        background: linear-gradient(165deg, rgba(244, 248, 255, 0.96), rgba(236, 242, 255, 0.92));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        background: linear-gradient(165deg, rgba(244, 248, 255, 0.98), rgba(236, 242, 255, 0.94));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 6px 16px rgba(48, 70, 112, 0.1);
       }
 
       pre code {
@@ -415,32 +419,42 @@ const pathname = Astro.url.pathname;
         margin: 0;
         color: var(--text);
         font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Monaco, Consolas, Liberation Mono, monospace;
-        font-size: 0.93rem;
-        line-height: 1.65;
+        font-size: 0.92rem;
+        line-height: 1.68;
       }
 
       .copy-code-btn {
         position: absolute;
-        top: 0.65rem;
-        right: 0.65rem;
-        width: 32px;
-        height: 32px;
+        top: 0.62rem;
+        right: 0.62rem;
+        width: 34px;
+        height: 34px;
         border-radius: 9px;
         border: 1px solid var(--line-strong);
-        background: rgba(255, 255, 255, 0.08);
-        color: var(--muted);
+        background: rgba(14, 20, 36, 0.84);
+        color: #d8e3ff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        z-index: 2;
+        z-index: 3;
+        backdrop-filter: blur(6px);
         transition: color 120ms ease, border-color 120ms ease, background 120ms ease, transform 120ms ease;
+      }
+
+      :root[data-theme='light'] .copy-code-btn {
+        background: rgba(255, 255, 255, 0.9);
+        color: #23406a;
       }
 
       .copy-code-btn:hover {
         color: var(--text);
         border-color: var(--accent);
-        background: rgba(255, 255, 255, 0.16);
+        background: rgba(30, 42, 72, 0.92);
+      }
+
+      :root[data-theme='light'] .copy-code-btn:hover {
+        background: rgba(241, 248, 255, 0.98);
       }
 
       .copy-code-btn:active {
@@ -459,8 +473,8 @@ const pathname = Astro.url.pathname;
 
       .copy-code-btn.copied {
         color: #1fa95d;
-        border-color: rgba(31, 169, 93, 0.58);
-        background: rgba(31, 169, 93, 0.12);
+        border-color: rgba(31, 169, 93, 0.62);
+        background: rgba(31, 169, 93, 0.18);
       }
 
       @media (max-width: 740px) {
@@ -589,6 +603,14 @@ const pathname = Astro.url.pathname;
 
             pre.dataset.copyReady = '1';
 
+            let wrap = pre.parentElement;
+            if (!wrap || !wrap.classList.contains('code-block-wrap')) {
+              wrap = document.createElement('div');
+              wrap.className = 'code-block-wrap';
+              pre.parentNode?.insertBefore(wrap, pre);
+              wrap.appendChild(pre);
+            }
+
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'copy-code-btn';
@@ -607,7 +629,7 @@ const pathname = Astro.url.pathname;
               }, 1500);
             });
 
-            pre.appendChild(button);
+            wrap.appendChild(button);
           });
         };
 
