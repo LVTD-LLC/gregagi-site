@@ -23,6 +23,7 @@
 - Reworked fenced-code UI with a dedicated toolbar layout to keep the copy button reliably inside the block and visually clean.
 - Standardized author metadata across existing blog posts to `Greg`.
 - Adjusted blog read-actions dropdown sizing to fit content width (auto-sized to widest menu item).
+- Updated code-fence UX: removed top toolbar row, kept copy button inside top-right of fenced block, and enforced dark code-fence theme in both light/dark site modes.
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22
