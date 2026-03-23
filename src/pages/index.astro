@@ -36,6 +36,11 @@ const posts = (await getCollection('blog'))
     </div>
   </section>
 
+  <section class="card services-intro">
+    <h2>Done-for-you services</h2>
+    <p class="measure">Two focused offers with clear scope, clean delivery, and practical handoff.</p>
+  </section>
+
   <section class="grid services-grid" aria-label="Done-for-you services">
     <article class="card mini service-card service-card--openclaw">
       <p class="service-badge">Automation Infrastructure</p>
@@ -147,9 +152,66 @@ const posts = (await getCollection('blog'))
       margin-bottom: 0;
     }
 
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .button-link,
+    .button-link:visited {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .button-link.primary,
+    .button-link.primary:visited {
+      border-color: var(--cta-border);
+      background: linear-gradient(140deg, var(--cta-bg-start), var(--cta-bg-end));
+      color: var(--text);
+    }
+
+    .button-link:hover {
+      border-color: rgba(170, 190, 255, 0.42);
+      color: var(--text);
+    }
+
+    .button-link.primary:hover {
+      border-color: var(--cta-hover-border);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
     .mini {
       margin-bottom: 0;
       height: 100%;
+    }
+
+    .services-intro p {
+      margin-bottom: 0;
     }
 
     .services-grid {
@@ -157,27 +219,38 @@ const posts = (await getCollection('blog'))
     }
 
     .service-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding: 22px;
+      padding: 24px;
       border-radius: 18px;
-      border-width: 1px;
-      background: linear-gradient(165deg, rgba(10, 18, 44, 0.72), rgba(8, 14, 34, 0.82));
-      box-shadow: 0 14px 30px rgba(5, 9, 24, 0.24);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 12px 28px rgba(5, 9, 24, 0.2);
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 4px;
     }
 
     :global(:root[data-theme='light']) .service-card {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.95), rgba(244, 249, 255, 0.86));
-      box-shadow: 0 10px 26px rgba(42, 66, 112, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 24px rgba(42, 66, 112, 0.12);
     }
 
-    .service-card--openclaw {
-      border-color: rgba(94, 234, 212, 0.42);
+    .service-card--openclaw::before {
+      background: linear-gradient(90deg, rgba(38, 183, 130, 0.95), rgba(95, 228, 180, 0.8));
     }
 
-    .service-card--mvp {
-      border-color: rgba(147, 197, 253, 0.42);
+    .service-card--mvp::before {
+      background: linear-gradient(90deg, rgba(70, 124, 222, 0.95), rgba(110, 157, 236, 0.82));
     }
 
     .service-badge {
@@ -201,11 +274,26 @@ const posts = (await getCollection('blog'))
     }
 
     .service-points {
+      list-style: none;
       margin: 0;
-      padding-left: 18px;
+      padding: 0;
       display: grid;
-      gap: 7px;
+      gap: 8px;
       color: var(--muted);
+    }
+
+    .service-points li {
+      position: relative;
+      padding-left: 1.2rem;
+    }
+
+    .service-points li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-3);
+      font-weight: 700;
     }
 
     .service-cta-row {
@@ -213,7 +301,7 @@ const posts = (await getCollection('blog'))
       flex-wrap: wrap;
       gap: 10px;
       margin-top: auto;
-      padding-top: 6px;
+      padding-top: 8px;
     }
 
     @media (max-width: 900px) {
