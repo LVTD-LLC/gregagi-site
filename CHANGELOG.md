@@ -15,6 +15,8 @@
 - Simplified homepage done-for-you cards by removing the top accent strip and fixed section stacking/spacing so cards no longer overlap the "What I build" section.
 - Increased post-services vertical separation and softened card shadow/CTA anchoring to eliminate visual collision under the done-for-you cards.
 - Refined blog fenced code blocks with a cleaner visual style and moved the copy button into a stable top-right overlay container with improved interaction states.
+- Extracted fenced-code enhancement into reusable `CodeFenceEnhancer` component and applied it via `BaseLayout`.
+- Increased homepage separation between done-for-you cards and the section below to eliminate persistent margin collision.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
