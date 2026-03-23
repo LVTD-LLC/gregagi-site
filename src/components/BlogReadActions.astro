@@ -1,0 +1,202 @@
+---
+interface Props {
+  title: string;
+  url: string;
+  markdown: string;
+}
+
+const { title, url, markdown } = Astro.props;
+const markdownJson = JSON.stringify(markdown);
+const titleJson = JSON.stringify(title);
+const urlJson = JSON.stringify(url);
+---
+
+<div class="blog-read-actions" data-blog-read-actions>
+  <button type="button" class="read-actions-trigger" aria-haspopup="menu" aria-expanded="false">
+    ✨ Read with…
+    <span class="caret" aria-hidden="true">▾</span>
+  </button>
+
+  <div class="read-actions-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-action="claw">✨ Read with your Claw</button>
+    <button type="button" role="menuitem" data-action="claude">✹ Read with Claude</button>
+    <button type="button" role="menuitem" data-action="chatgpt">◌ Read with ChatGPT</button>
+    <hr />
+    <button type="button" role="menuitem" data-action="copy-text">📄 Copy text</button>
+    <button type="button" role="menuitem" data-action="copy-markdown">📝 Copy markdown</button>
+  </div>
+
+  <p class="read-actions-status" aria-live="polite"></p>
+</div>
+
+<style>
+  .blog-read-actions {
+    position: relative;
+    margin: 10px 0 8px;
+  }
+
+  .read-actions-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-strong);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+
+  .read-actions-trigger:hover {
+    border-color: var(--accent);
+  }
+
+  .caret { font-size: 0.85rem; }
+
+  .read-actions-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 250px;
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-strong);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+    z-index: 40;
+  }
+
+  .read-actions-menu button {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    padding: 9px 10px;
+    cursor: pointer;
+  }
+
+  .read-actions-menu button:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .read-actions-menu hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 6px 2px;
+  }
+
+  .read-actions-status {
+    margin-top: 8px;
+    min-height: 1.25rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+</style>
+
+<script is:inline define:vars={{ markdownJson, titleJson, urlJson }}>
+  (() => {
+    const root = document.querySelector('[data-blog-read-actions]:not([data-initialized="1"])');
+    if (!root || !(root instanceof HTMLElement)) return;
+    root.dataset.initialized = '1';
+
+    const trigger = root.querySelector('.read-actions-trigger');
+    const menu = root.querySelector('.read-actions-menu');
+    const status = root.querySelector('.read-actions-status');
+
+    if (!(trigger instanceof HTMLButtonElement) || !(menu instanceof HTMLElement) || !(status instanceof HTMLElement)) return;
+
+    const markdown = JSON.parse(markdownJson);
+    const title = JSON.parse(titleJson);
+    const url = JSON.parse(urlJson);
+
+    const setStatus = (msg) => {
+      status.textContent = msg;
+      window.setTimeout(() => {
+        if (status.textContent === msg) status.textContent = '';
+      }, 2200);
+    };
+
+    const closeMenu = () => {
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    const openMenu = () => {
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+
+    const fallbackCopy = (text) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', 'true');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return copied;
+      } catch {
+        return false;
+      }
+    };
+
+    const copyText = async (text) => {
+      if (!text) return false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          return fallbackCopy(text);
+        }
+      }
+      return fallbackCopy(text);
+    };
+
+    const prompt = `Please read and summarize this article:\n${title}\n${url}`;
+
+    trigger.addEventListener('click', () => {
+      if (menu.hidden) openMenu(); else closeMenu();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!root.contains(event.target)) closeMenu();
+    });
+
+    menu.querySelectorAll('button[data-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'copy-markdown') {
+          await copyText(markdown);
+          setStatus('Markdown copied');
+        } else if (action === 'copy-text') {
+          const articleText = document.querySelector('.post-content')?.textContent?.trim() || '';
+          await copyText(articleText);
+          setStatus('Text copied');
+        } else if (action === 'claw') {
+          await copyText(prompt);
+          setStatus('Prompt copied for OpenClaw');
+        } else if (action === 'claude') {
+          await copyText(prompt);
+          window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener');
+          setStatus('Opened Claude + copied prompt');
+        } else if (action === 'chatgpt') {
+          await copyText(prompt);
+          window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener');
+          setStatus('Opened ChatGPT + copied prompt');
+        }
+
+        closeMenu();
+      });
+    });
+  })();
+</script>

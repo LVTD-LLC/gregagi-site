@@ -18,6 +18,7 @@
 - Extracted fenced-code enhancement into reusable `CodeFenceEnhancer` component and applied it via `BaseLayout`.
 - Increased homepage separation between done-for-you cards and the section below to eliminate persistent margin collision.
 - Hardened code-fence rendering by switching enhancer styles to global scope and wrapping each `pre.astro-code` in a dedicated shell for reliable top-right copy-button positioning.
+- Added reusable `BlogReadActions` component on blog post pages with a dropdown (`Read with your Claw`, `Read with Claude`, `Read with ChatGPT`, `Copy text`, `Copy markdown`).
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
