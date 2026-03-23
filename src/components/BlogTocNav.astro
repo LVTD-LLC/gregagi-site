@@ -28,25 +28,46 @@
     gap: 7px;
   }
 
-  .blog-toc-list a {
+  .blog-toc-list a,
+  .blog-toc-list a:visited {
     display: block;
     padding: 7px 9px;
     border-radius: 10px;
     text-decoration: none;
-    color: var(--muted);
+    color: #b8ccff;
     border: 1px solid transparent;
     line-height: 1.35;
   }
 
-  .blog-toc-list a:hover {
-    border-color: var(--line);
-    color: var(--text);
+  :root[data-theme='light'] .blog-toc-list a,
+  :root[data-theme='light'] .blog-toc-list a:visited {
+    color: #38527b;
   }
 
-  .blog-toc-list a.active {
-    color: var(--text);
+  .blog-toc-list a:hover,
+  .blog-toc-list a:visited:hover {
+    border-color: var(--line);
+    color: #e6efff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  :root[data-theme='light'] .blog-toc-list a:hover,
+  :root[data-theme='light'] .blog-toc-list a:visited:hover {
+    color: #1a365f;
+    background: rgba(47, 102, 183, 0.08);
+  }
+
+  .blog-toc-list a.active,
+  .blog-toc-list a.active:visited {
+    color: #ffffff;
     border-color: var(--line-strong);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(157, 210, 255, 0.16);
+  }
+
+  :root[data-theme='light'] .blog-toc-list a.active,
+  :root[data-theme='light'] .blog-toc-list a.active:visited {
+    color: #10284b;
+    background: rgba(47, 102, 183, 0.14);
   }
 
   @media (max-width: 1100px) {
