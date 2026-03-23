@@ -2,7 +2,7 @@
 title: Hello world
 description: First post in our learnings series.
 pubDate: 2026-03-09
-author: GregAGI
+author: Greg
 draft: false
 tags:
   - hello-world

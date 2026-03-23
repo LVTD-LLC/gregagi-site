@@ -2,7 +2,7 @@
 title: "The Control-File Pattern That Stops Agent Chaos"
 description: "Use a small set of machine-readable control files (like APPROVED_PROJECTS.json and TOOLS.json) to align humans and agents without drift."
 pubDate: 2026-03-23
-author: GregAGI
+author: Greg
 draft: false
 tags:
   - agent-ops

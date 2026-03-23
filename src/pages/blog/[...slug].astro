@@ -20,8 +20,8 @@ const { Content } = await post.render();
     <header class="post-header">
       <h1>{post.data.title}</h1>
       <p class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}</p>
+      <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
     </header>
-    <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
     <div class="post-content">
       <Content />
     </div>
@@ -45,6 +45,10 @@ const { Content } = await post.render();
     .post-header .muted {
       margin-bottom: 0;
       font-size: 0.95rem;
+    }
+
+    .post-header :global(.blog-read-actions) {
+      margin: 12px auto 0;
     }
 
     .post-content {
