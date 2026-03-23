@@ -220,14 +220,15 @@ const posts = (await getCollection('blog'))
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 46px;
-      align-items: stretch;
+      margin-bottom: 56px;
+      align-items: start;
     }
 
     .post-services-grid {
       position: relative;
-      z-index: 1;
-      margin-top: 0;
+      z-index: 2;
+      margin-top: 12px;
+      clear: both;
     }
 
     .service-card {
