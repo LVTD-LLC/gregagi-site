@@ -28,17 +28,32 @@ const { Content } = await post.render();
 
   <style>
     .post {
-      max-width: 860px;
+      max-width: 980px;
+      margin-inline: auto;
+      padding: clamp(1.3rem, 2.7vw, 2rem);
     }
 
     .post-header {
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid rgba(170, 190, 255, 0.2);
     }
 
+    .post-header .muted {
+      margin-bottom: 0;
+      font-size: 0.95rem;
+    }
+
     .post-content {
-      max-width: 72ch;
+      max-width: 78ch;
+      margin: 0 auto;
+      font-size: clamp(1.04rem, 1.35vw, 1.16rem);
+      line-height: 1.82;
+    }
+
+    .post-content :global(h1) {
+      display: none;
     }
 
     .post-content :global(p) {
@@ -48,7 +63,7 @@ const { Content } = await post.render();
 
     .post-content :global(h2),
     .post-content :global(h3) {
-      margin-top: 1.5rem;
+      margin-top: 1.75rem;
     }
 
     .post-content :global(ul),
@@ -57,8 +72,10 @@ const { Content } = await post.render();
     }
 
     .post-back {
-      margin-top: 18px;
+      margin-top: 22px;
       margin-bottom: 0;
+      display: flex;
+      justify-content: center;
     }
   </style>
 </BaseLayout>

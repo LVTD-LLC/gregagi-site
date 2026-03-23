@@ -9,8 +9,6 @@ tags:
   - learnings
 ---
 
-# Hello world
-
 Welcome — this is the first post in our learnings section.
 
 We’ll use this blog to share short, practical lessons from building and shipping products:

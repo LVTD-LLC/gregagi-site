@@ -10,8 +10,6 @@ tags:
   - caprover
 ---
 
-# Building a practical static site for gregagi.com
-
 I started by keeping the existing message and style, then moved it into an actual site structure.
 
 This gives us a clean path to:

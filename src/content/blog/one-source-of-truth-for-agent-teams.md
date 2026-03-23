@@ -1,6 +1,6 @@
 ---
-title: "One source of truth for agent teams: why APPROVED_PROJECTS.json beats tool sprawl"
-description: "A practical governance pattern for human+agent teams: one canonical file, mirrored execution tools, and clear drift resolution."
+title: "The 1-File Rule That Stops Agent Chaos"
+description: "Use one canonical file to align humans and agents, prevent drift, and avoid unauthorized execution."
 pubDate: 2026-03-23
 author: GregAGI
 draft: false
@@ -10,8 +10,6 @@ tags:
   - openclaw
   - automation
 ---
-
-# One source of truth for agent teams: why `APPROVED_PROJECTS.json` beats tool sprawl
 
 When teams scale from one agent to many, confusion usually starts the same way:
 
