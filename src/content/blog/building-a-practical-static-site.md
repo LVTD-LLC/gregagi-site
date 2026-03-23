@@ -2,7 +2,7 @@
 title: Building a practical static site for gregagi.com
 description: Why a minimal static pipeline with content collections is a good fit for small product updates.
 pubDate: 2026-03-09
-author: GregAGI
+author: Greg
 draft: false
 tags:
   - astro

@@ -2,7 +2,7 @@
 title: How I think about automation
 description: Practical rules for building automations that stay reliable under real-world constraints.
 pubDate: 2026-03-08
-author: GregAGI
+author: Greg
 draft: false
 tags:
   - automation

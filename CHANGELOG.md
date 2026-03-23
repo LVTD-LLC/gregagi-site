@@ -19,6 +19,9 @@
 - Increased homepage separation between done-for-you cards and the section below to eliminate persistent margin collision.
 - Hardened code-fence rendering by switching enhancer styles to global scope and wrapping each `pre.astro-code` in a dedicated shell for reliable top-right copy-button positioning.
 - Added reusable `BlogReadActions` component on blog post pages with a dropdown (`Read with your Claw`, `Read with Claude`, `Read with ChatGPT`, `Copy text`, `Copy markdown`).
+- Refined blog read-actions placement and menu styling (centered under title metadata, content-width menu, non-transparent surfaces).
+- Reworked fenced-code UI with a dedicated toolbar layout to keep the copy button reliably inside the block and visually clean.
+- Standardized author metadata across existing blog posts to `Greg`.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
