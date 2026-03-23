@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReadActions from '../../components/BlogReadActions.astro';
+import BlogNewsletterInline from '../../components/BlogNewsletterInline.astro';
+import BlogTocNav from '../../components/BlogTocNav.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -16,21 +18,36 @@ const { Content } = await post.render();
 ---
 
 <BaseLayout title={`${post.data.title} — GregAGI`} description={post.data.description}>
-  <article class="card post">
-    <header class="post-header">
-      <h1>{post.data.title}</h1>
-      <p class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}</p>
-      <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
-    </header>
-    <div class="post-content">
-      <Content />
-    </div>
-    <p class="post-back"><a class="button-link" href="/blog">← Back to all posts</a></p>
-  </article>
+  <section class="blog-layout">
+    <article class="card post">
+      <header class="post-header">
+        <h1>{post.data.title}</h1>
+        <p class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}</p>
+        <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
+      </header>
+      <div class="post-content">
+        <Content />
+      </div>
+      <BlogNewsletterInline />
+      <p class="post-back"><a class="button-link" href="/blog">← Back to all posts</a></p>
+    </article>
+
+    <BlogTocNav />
+  </section>
 
   <style>
+    .blog-layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 18px;
+      align-items: start;
+    }
+
     .post {
       max-width: 980px;
+      width: 100%;
       margin-inline: auto;
       padding: clamp(1.3rem, 2.7vw, 2rem);
     }
@@ -82,6 +99,12 @@ const { Content } = await post.render();
       margin-bottom: 0;
       display: flex;
       justify-content: center;
+    }
+
+    @media (max-width: 1100px) {
+      .blog-layout {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </BaseLayout>

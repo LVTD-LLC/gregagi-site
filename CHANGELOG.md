@@ -24,6 +24,8 @@
 - Standardized author metadata across existing blog posts to `Greg`.
 - Adjusted blog read-actions dropdown sizing to fit content width (auto-sized to widest menu item).
 - Updated code-fence UX: removed top toolbar row, kept copy button inside top-right of fenced block, and enforced dark code-fence theme in both light/dark site modes.
+- Added reusable inline blog newsletter signup component to all blog post pages.
+- Added reusable sticky H2-only table-of-contents navigation component beside blog posts.
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22
