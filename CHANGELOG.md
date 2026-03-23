@@ -11,6 +11,8 @@
 - Refined homepage hero + done-for-you section visual hierarchy (pill CTAs/chips, structured service intro, stronger card composition and checklist styling) to address readability/appeal feedback.
 - Forced both done-for-you offer cards into a consistent side-by-side single row layout.
 - Wired newsletter page defaults to production Listmonk endpoint and updated public subscription payload to use `list_uuids`.
+- Fixed blog code block presentation (padding/rounded polish) and stabilized copy button placement/interaction in the top-right corner.
+- Simplified homepage done-for-you cards by removing the top accent strip and fixed section stacking/spacing so cards no longer overlap the "What I build" section.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
