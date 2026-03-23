@@ -10,8 +10,6 @@ tags:
   - operations
 ---
 
-# How I think about automation
-
 Automation is only useful if it survives rough edges.
 
 My default checklist:
