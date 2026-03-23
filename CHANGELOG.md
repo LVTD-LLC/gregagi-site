@@ -17,6 +17,7 @@
 - Refined blog fenced code blocks with a cleaner visual style and moved the copy button into a stable top-right overlay container with improved interaction states.
 - Extracted fenced-code enhancement into reusable `CodeFenceEnhancer` component and applied it via `BaseLayout`.
 - Increased homepage separation between done-for-you cards and the section below to eliminate persistent margin collision.
+- Hardened code-fence rendering by switching enhancer styles to global scope and wrapping each `pre.astro-code` in a dedicated shell for reliable top-right copy-button positioning.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
