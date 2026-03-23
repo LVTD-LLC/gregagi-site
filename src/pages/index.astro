@@ -79,7 +79,7 @@ const posts = (await getCollection('blog'))
     </article>
   </section>
 
-  <section class="grid">
+  <section class="grid post-services-grid">
     <article class="card mini">
       <h2>What I build</h2>
       <ul>
@@ -218,8 +218,12 @@ const posts = (await getCollection('blog'))
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 26px;
+      margin-bottom: 34px;
       align-items: stretch;
+    }
+
+    .post-services-grid {
+      margin-top: 6px;
     }
 
     .service-card {
@@ -230,7 +234,7 @@ const posts = (await getCollection('blog'))
       border-radius: 18px;
       border: 1px solid var(--line);
       background: var(--panel);
-      box-shadow: 0 12px 28px rgba(5, 9, 24, 0.2);
+      box-shadow: 0 8px 18px rgba(5, 9, 24, 0.14);
     }
 
     :global(:root[data-theme='light']) .service-card {
@@ -293,8 +297,8 @@ const posts = (await getCollection('blog'))
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: auto;
-      padding-top: 8px;
+      margin-top: 14px;
+      padding-top: 0;
     }
 
     @media (max-width: 900px) {
