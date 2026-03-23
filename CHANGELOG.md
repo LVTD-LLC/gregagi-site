@@ -13,6 +13,7 @@
 - Wired newsletter page defaults to production Listmonk endpoint and updated public subscription payload to use `list_uuids`.
 - Fixed blog code block presentation (padding/rounded polish) and stabilized copy button placement/interaction in the top-right corner.
 - Simplified homepage done-for-you cards by removing the top accent strip and fixed section stacking/spacing so cards no longer overlap the "What I build" section.
+- Increased post-services vertical separation and softened card shadow/CTA anchoring to eliminate visual collision under the done-for-you cards.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
