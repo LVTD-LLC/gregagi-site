@@ -36,6 +36,7 @@
 - Updated global dark-theme link palette to match the clearer footer-style treatment (higher-contrast default + visited links across the site).
 - Added explicit dark-mode content-link override (excluding nav/button pills) to guarantee high readability even for visited links.
 - Fixed root-cause link styling scope issue in Astro layout by switching core anchor rules to global selectors so slotted page links inherit the intended theme styles.
+- Aligned TOC link styling with global link tokens (default/visited/hover/active) to avoid darker per-component overrides.
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22
