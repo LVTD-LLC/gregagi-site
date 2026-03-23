@@ -27,6 +27,9 @@
 - Added reusable inline blog newsletter signup component to all blog post pages.
 - Added reusable sticky H2-only table-of-contents navigation component beside blog posts.
 - Polished TOC container styling (rounded/padded card treatment) and increased spacing from article content so borders no longer touch visually.
+- Increased blog post ↔ TOC column gap for clearer separation.
+- Brightened dark-theme link colors for improved readability.
+- Updated navbar sticky behavior to stay pinned at top while scrolling across viewport sizes.
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22
