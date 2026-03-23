@@ -29,7 +29,9 @@
 - Polished TOC container styling (rounded/padded card treatment) and increased spacing from article content so borders no longer touch visually.
 - Increased blog post ↔ TOC column gap for clearer separation.
 - Brightened dark-theme link colors for improved readability.
-- Updated navbar sticky behavior to stay pinned at top while scrolling across viewport sizes.
+- Updated navbar behavior to be fixed at the top of viewport during scroll.
+- Increased blog article ↔ TOC spacing and shifted TOC sticky start lower to align with where article content begins.
+- Further brightened dark-theme link colors based on accessibility best-practice contrast guidance.
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22

@@ -64,13 +64,13 @@ const pathname = Astro.url.pathname;
         --accent-2: #c7adff;
         --accent-3: #73ffbc;
 
-        --link-color: #9defff;
-        --link-color-hover: #e4f9ff;
-        --link-color-visited: #e4d6ff;
-        --link-color-active: #9dffdf;
-        --link-focus-ring: #9defff;
-        --link-decoration-color: rgba(157, 239, 255, 0.72);
-        --link-decoration-color-visited: rgba(228, 214, 255, 0.72);
+        --link-color: #a8d2ff;
+        --link-color-hover: #e8f2ff;
+        --link-color-visited: #d8c5ff;
+        --link-color-active: #adffe4;
+        --link-focus-ring: #a8d2ff;
+        --link-decoration-color: rgba(168, 210, 255, 0.78);
+        --link-decoration-color-visited: rgba(216, 197, 255, 0.76);
 
         --link-pill-bg: rgba(255, 255, 255, 0.05);
         --link-pill-border: var(--line);
@@ -166,7 +166,7 @@ const pathname = Astro.url.pathname;
       .wrap {
         max-width: 1100px;
         margin: 0 auto;
-        padding: 22px 18px 72px;
+        padding: 86px 18px 72px;
       }
 
       .card {
@@ -250,14 +250,18 @@ const pathname = Astro.url.pathname;
       .muted { color: var(--muted); }
 
       .site-nav {
-        position: sticky;
+        position: fixed;
         top: 0;
-        z-index: 20;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(calc(100% - 20px), 1100px);
+        z-index: 30;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 14px;
         margin-bottom: 18px;
+        margin-top: 8px;
         padding: 12px;
         border-radius: 16px;
         border: 1px solid var(--line-strong);
