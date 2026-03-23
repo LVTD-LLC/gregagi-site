@@ -8,6 +8,7 @@
 - Restyled pricing blocks on both done-for-you service pages using rounded, light-green accent containers.
 - Wrapped both service lead forms in dedicated containers for cleaner visual separation and readability.
 - Verified successful static build after all UI changes.
+- Refined homepage hero + done-for-you section visual hierarchy (pill CTAs/chips, structured service intro, stronger card composition and checklist styling) to address readability/appeal feedback.
 
 ## 2026-03-22
 - Performed a UI/design audit pass and shipped a visual refresh across the site.
