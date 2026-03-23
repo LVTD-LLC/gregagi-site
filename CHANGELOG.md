@@ -33,6 +33,7 @@
 - Increased blog article ↔ TOC spacing and shifted TOC sticky start lower to align with where article content begins.
 - Further brightened dark-theme link colors based on accessibility best-practice contrast guidance.
 - Fixed TOC-specific link readability by overriding default/visited/hover/active colors with dedicated high-contrast values.
+- Updated global dark-theme link palette to match the clearer footer-style treatment (higher-contrast default + visited links across the site).
 - Pruned blog catalog to keep only `hello-world` and `one-source-of-truth-for-agent-teams` posts.
 
 ## 2026-03-22
