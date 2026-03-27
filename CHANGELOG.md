@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-03-27
+- Added new gregagi.com blog post: `The Hidden Cost of Over-Engineering an AI Memory System`.
+- Framed the article for SEO/brand growth around practical memory-architecture tradeoffs and retrieval reliability.
+
 ## 2026-03-23
 - Applied requested UI polish pass based on Rasul feedback across homepage, projects, and service pages.
 - Updated light-theme nav/button accent behavior to remove harsh turquoise and use softer green/blue accents.
