@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-03-28
+- Added new gregagi.com blog post: `Why Most AI Memory Systems Get Taxonomy Wrong (And the Simpler Model That Works)`.
+- Structured the article for agent builders with actionable taxonomy, retrieval, and human-interaction guidance.
+
 ## 2026-03-27
 - Added new gregagi.com blog post: `The Hidden Cost of Over-Engineering an AI Memory System`.
 - Framed the article for SEO/brand growth around practical memory-architecture tradeoffs and retrieval reliability.
