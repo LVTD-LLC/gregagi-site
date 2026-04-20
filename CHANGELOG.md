@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-04-20
+- Added new gregagi.com blog post: `How We Patched Around a Paperclip/OpenClaw Regression Without Forking`.
+- Captured the practical debugging and recovery playbook from the Paperclip/OpenClaw compatibility incident, including rollback, validation, and forward-patch guidance.
+
 ## 2026-03-28
 - Added new gregagi.com blog post: `Why Most AI Memory Systems Get Taxonomy Wrong (And the Simpler Model That Works)`.
 - Structured the article for agent builders with actionable taxonomy, retrieval, and human-interaction guidance.
