@@ -4,6 +4,7 @@
 - Re-enabled the OpenClaw Done-For-You lead form by moving submissions to a same-origin Astro API endpoint instead of a missing public webhook URL.
 - Added server-side Mailgun delivery for OpenClaw lead submissions with configurable recipients and Reply-To set to the submitter.
 - Switched the site runtime from static Nginx hosting to Astro's standalone Node server so server endpoints can run in production.
+- Bound the production Astro server to `0.0.0.0:80` so CapRover can reach the app after the runtime change.
 
 ## 2026-04-20
 - Added new gregagi.com blog post: `How We Patched Around a Paperclip/OpenClaw Regression Without Forking`.
