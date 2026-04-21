@@ -5,6 +5,7 @@
 - Added server-side Mailgun delivery for OpenClaw lead submissions with configurable recipients and Reply-To set to the submitter.
 - Switched the site runtime from static Nginx hosting to Astro's standalone Node server so server endpoints can run in production.
 - Bound the production Astro server to `0.0.0.0:80` so CapRover can reach the app after the runtime change.
+- Switched lead-email configuration reads to `process.env` so Mailgun secrets come from CapRover runtime env instead of build-time env.
 
 ## 2026-04-20
 - Added new gregagi.com blog post: `How We Patched Around a Paperclip/OpenClaw Regression Without Forking`.

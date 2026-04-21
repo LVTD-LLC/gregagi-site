@@ -65,11 +65,11 @@ export const POST: APIRoute = async ({ request }) => {
     return badRequest('Please enter a valid email address.');
   }
 
-  const mailgunApiKey = import.meta.env.MAILGUN_API_KEY;
-  const mailgunDomain = import.meta.env.MAILGUN_DOMAIN || 'mg.gregagi.com';
-  const mailgunFromEmail = import.meta.env.MAILGUN_FROM_EMAIL || 'GregAGI Leads <forms@mg.gregagi.com>';
+  const mailgunApiKey = process.env.MAILGUN_API_KEY;
+  const mailgunDomain = process.env.MAILGUN_DOMAIN || 'mg.gregagi.com';
+  const mailgunFromEmail = process.env.MAILGUN_FROM_EMAIL || 'GregAGI Leads <forms@mg.gregagi.com>';
   const notifyEmails = normalizeEmailList(
-    import.meta.env.OPENCLAW_DFY_NOTIFY_EMAILS || 'kireevr1996@gmail.com,greg@gregagi.com'
+    process.env.OPENCLAW_DFY_NOTIFY_EMAILS || 'kireevr1996@gmail.com,greg@gregagi.com'
   );
 
   if (!mailgunApiKey || !notifyEmails.length) {
