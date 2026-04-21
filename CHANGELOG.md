@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-04-21
+- Re-enabled the OpenClaw Done-For-You lead form by moving submissions to a same-origin Astro API endpoint instead of a missing public webhook URL.
+- Added server-side Mailgun delivery for OpenClaw lead submissions with configurable recipients and Reply-To set to the submitter.
+- Switched the site runtime from static Nginx hosting to Astro's standalone Node server so server endpoints can run in production.
+
 ## 2026-04-20
 - Added new gregagi.com blog post: `How We Patched Around a Paperclip/OpenClaw Regression Without Forking`.
 - Captured the practical debugging and recovery playbook from the Paperclip/OpenClaw compatibility incident, including rollback, validation, and forward-patch guidance.

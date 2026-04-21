@@ -44,13 +44,17 @@ Anti-abuse guardrails included:
 
 The `/services/openclaw-done-for-you` page includes a lead capture form (name, email, company, use-case, and scope fields).
 
-Required public env vars:
+The form now posts to an Astro server endpoint at `/api/leads/openclaw.json`, which sends email notifications through Mailgun.
 
-- `PUBLIC_OPENCLAW_DFY_LEAD_WEBHOOK_URL` (JSON webhook endpoint that triggers email notification)
+Required server env vars:
 
-Optional:
+- `MAILGUN_API_KEY`
 
-- `PUBLIC_OPENCLAW_DFY_NOTIFY_EMAIL` (fallback contact email displayed when webhook is disabled)
+Optional server env vars:
+
+- `MAILGUN_DOMAIN` (defaults to `mg.gregagi.com`)
+- `MAILGUN_FROM_EMAIL` (defaults to `GregAGI Leads <forms@mg.gregagi.com>`)
+- `OPENCLAW_DFY_NOTIFY_EMAILS` (comma-separated recipient list, defaults to `kireevr1996@gmail.com,greg@gregagi.com`)
 
 Guardrails included:
 
@@ -58,6 +62,7 @@ Guardrails included:
 - minimum time-to-submit check
 - browser-side per-minute submit cooldown
 - inline success/error feedback
+- server-side required-field validation
 
 ## MVP DFY lead form (free consult)
 
