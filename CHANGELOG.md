@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-04-25
+- Fixed gregagi.com blog post pages returning 500 after the Astro server-runtime switch by resolving blog entries at request time instead of relying on serialized `getStaticPaths` props.
+- Verified local SSR responses for existing blog slugs return HTTP 200 again before ship.
+
 ## 2026-04-21
 - Re-enabled the OpenClaw Done-For-You lead form by moving submissions to a same-origin Astro API endpoint instead of a missing public webhook URL.
 - Added server-side Mailgun delivery for OpenClaw lead submissions with configurable recipients and Reply-To set to the submitter.
