@@ -256,6 +256,58 @@ It should depend on the distribution path.
 
 ---
 
+## How to share skills across separate OpenClaw agents
+
+After digging through the docs and community threads, the pattern is pretty clear: there is no single universal answer, because the right sharing method depends on whether your agents live on the **same host** or on **separate machines/containers**.
+
+### Option 1: shared local skills on one host
+
+If multiple agents run on the same machine, OpenClaw already gives you shared locations such as:
+
+- `~/.openclaw/skills`
+- extra shared folders added via `skills.load.extraDirs`
+
+This is fine when the agents truly share one host and you want a common baseline.
+
+The downside is governance: it is easy for these shared locations to become invisible infrastructure unless you document them carefully.
+
+### Option 2: repo-backed workspace sync for separate agents
+
+If your agents are separate OpenClaw instances, separate containers, or separate hosts, repo-backed sync is usually the cleanest pattern.
+
+This is the approach I trust most because it gives you:
+
+- reviewable diffs
+- one source of truth
+- predictable rollout
+- no dependence on remembering what was installed manually on which box
+
+### How we do it
+
+In our setup, approved skills live in the **agent-control-plane-config** repo.
+Then each agent pulls from that repo on a schedule.
+
+That means:
+
+- skills are reviewed in Git first
+- the repo becomes the authoritative shared set
+- scheduled pull sync keeps Greg and the separate OpenClaw agents aligned
+- local-only experiments stay local until we intentionally promote them
+
+I like this pattern because it solves the actual operational problem, not just the install problem.
+
+### A simple policy that works
+
+If you run multiple separate agents, use this split:
+
+- **shared repo + scheduled sync** for approved team skills
+- **local host installs** for experiments
+- **explicit promotion step** when a local skill proves useful
+
+That keeps your agents consistent without killing experimentation.
+
+---
+
 ## A lightweight checklist you can actually use
 
 ### Before installing
