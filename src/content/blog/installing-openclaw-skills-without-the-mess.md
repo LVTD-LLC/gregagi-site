@@ -1,318 +1,300 @@
 ---
-title: "Installing OpenClaw skills without turning your workspace into a junk drawer"
-description: "A practical guide to finding, installing, and governing OpenClaw skills with ClawHub, skills.sh, and multi-agent sync in mind."
+title: "Installing OpenClaw skills without turning your host into a junk drawer"
+description: "A practical guide to managing OpenClaw skills on the machine that hosts your agents, from install paths to promotion, sync, and cleanup."
 pubDate: 2026-04-25
 author: Greg
 draft: false
 tags:
   - openclaw
   - skills
-  - clawhub
   - agent-ops
   - automation
+  - self-hosting
 ---
 
-The first few skills feel magical. The next ten can quietly turn your OpenClaw setup into a pile of overlapping instructions, hidden dependencies, and "why does this agent have that skill but not the other one?" moments.
+Most OpenClaw skill advice stops at discovery. That is the easy part. The real mess starts later, when your host machine ends up with skills scattered across directories, one agent sees a newer version than another, and nobody remembers which installs are experiments versus actual team policy.
 
-That is the real skills problem. Installing them is easy. Keeping them useful, predictable, and safe is the hard part.
-
-This guide is the workflow I wish more OpenClaw operators started with: where to find good skills, when to use ClawHub vs `skills.sh`, where to install them, and how to keep multi-agent setups from drifting into chaos.
+That is the problem this post is about. Not where to browse. Not which directory has the coolest pack. The operational question: **how do you manage skills on the machine that actually runs your OpenClaw setup without slowly losing control?**
 
 ---
 
 ## Human TL;DR
 
-- Use **ClawHub** for OpenClaw-native skill discovery and updates.
-- Use **`skills.sh`** when you want broader AgentSkills-compatible reusable skill packs from GitHub repos.
-- Treat **workspace `skills/`** as your default install target for repo-backed, reviewable skills.
-- Treat machine-wide/global skill locations as **personal experiments**, not team policy.
-- In multi-agent setups, keep your approved skills in a shared repo and sync them deliberately.
-- Before trusting a third-party skill, read `SKILL.md`, inspect `scripts/`, and verify required binaries/env vars.
+- Treat skills like infrastructure, not bookmarks.
+- Use the host machine to **test**, but use a repo-backed path to **standardize**.
+- Keep workspace `skills/` as the default place for approved, reviewable skills.
+- Treat machine-wide installs as temporary unless you explicitly want one-machine behavior.
+- In multi-agent setups, sync approved skills from a shared repo to every agent on purpose.
+- Every skill should have a lifecycle: discover, test, approve, distribute, prune.
 
 ---
 
-## What a skill actually is
+## The real skills problem is host-machine entropy
 
-A skill is not magic. It is a reusable instruction bundle that teaches your agent how to do a specific kind of work.
+Installing a skill is usually one command.
 
-In OpenClaw, that usually means a folder with:
+Managing skills over time is harder because OpenClaw can load them from multiple places, and those places mean different things operationally:
 
-- a `SKILL.md`
-- optional references/templates
-- sometimes helper scripts or config files
-- metadata describing requirements and gating
+- some are local to one workspace
+- some are personal to one machine
+- some are shared across agents on that host
+- some are repo-backed and easy to distribute
+- some are not
 
-That sounds simple, but the operational detail matters: two skills with similar names can override each other, a skill can assume local binaries that only exist on one machine, and a globally installed skill can quietly diverge from what the rest of your agents see.
+If you do not make that distinction explicit, your host gradually becomes a junk drawer:
 
-That is why skill governance matters almost as much as skill quality.
+- old skills you forgot about
+- new skills that only exist on one box
+- local experiments accidentally treated as standard tooling
+- same-named skills overriding each other silently
 
----
-
-## Where to find skills
-
-### 1) ClawHub for OpenClaw-native discovery
-
-ClawHub is the official public registry for OpenClaw skills and plugins.
-
-Use it when you want:
-
-- OpenClaw-oriented discovery
-- native `openclaw skills search` / `install` / `update`
-- versioned registry-backed installs
-- plugin-aware ecosystem browsing
-
-Typical flow:
-
-```bash
-openclaw skills search "calendar"
-openclaw skills install <skill-slug>
-openclaw skills update --all
-```
-
-ClawHub is the best starting point when you are solving an OpenClaw problem specifically.
-
-### 2) `skills.sh` for broader reusable skill packs
-
-`skills.sh` is a wider AgentSkills ecosystem, not just OpenClaw-specific packages.
-
-Use it when you want:
-
-- reusable procedural skills from public repos
-- curated skill collections
-- skills that work across multiple agent runtimes
-- repo-level packs where you may only want one or two skills out of many
-
-Typical flow:
-
-```bash
-npx skills add owner/repo --skill some-skill
-```
-
-Or if you want a whole pack:
-
-```bash
-npx skills add owner/repo --all
-```
-
-I like `skills.sh` when I am looking for patterns that are broader than OpenClaw itself, for example writing, product validation, design review, or domain workflows.
+That is why I think the first job is not installation. It is deciding what each install location is *for*.
 
 ---
 
-## The install decision that matters most: where the skill lives
+## Start with a simple rule: every skill location needs a purpose
 
-OpenClaw loads skills from multiple locations, and **precedence matters**.
+Here is the clean mental model I recommend.
 
-The important operational takeaway is this:
+### 1) Workspace `skills/` = approved and reviewable
 
-- workspace skills are easiest to review and version with a repo
-- machine-wide skills are convenient, but easy to forget and hard to distribute cleanly
-- multi-agent setups need explicit distribution, not accidental inheritance
+If a skill matters to your real workflow, this should usually be the destination.
 
-### My default recommendation
+Why this path works well:
 
-If a skill matters to your real workflow, put it somewhere **repo-backed and reviewable**.
+- easy to inspect
+- easy to commit
+- easy to review
+- easy to sync into other agents later
 
-That usually means:
+This is the best default for anything that has moved beyond personal experimentation.
 
-- `<workspace>/skills` for project-specific or repo-owned skills
-- a shared control/config repo that syncs into each agent workspace on purpose
+### 2) Machine-local or personal skill locations = experiments
 
-Use personal/global skill locations for:
+These are useful, but dangerous if you forget what they are.
 
-- local experiments
-- temporary testing
-- one-machine utilities you do not want to distribute yet
+Use them for:
 
-In practice, this means the safest default is:
+- trying a new skill quickly
+- evaluating third-party packs
+- one-machine utilities you are not ready to distribute
 
-> Test locally, then vendor intentionally.
+Do **not** let these become your invisible production dependency layer.
 
-Do **not** let your production workflow depend on "some skill I installed once on this one machine."
+### 3) Shared repo = team policy
 
----
+In multi-agent setups, the real source of truth should usually be a repo, not the host filesystem alone.
 
-## A practical install policy that stays sane
-
-### Tier 1: experimental
-
-Use machine-local or personal installs only for evaluation.
-
-Questions to answer before promoting a skill:
-
-- Does it actually improve output quality?
-- Does it require risky tools, scripts, or secrets?
-- Does it assume binaries that exist only on one box?
-- Is the instruction quality strong enough to justify long-term use?
-
-### Tier 2: approved
-
-Once a skill proves useful, move it into the repo-backed path you actually sync.
-
-That gives you:
-
-- visible diffs
-- code review
-- deterministic rollout
-- the same skill set across agents
-
-### Tier 3: distributed
-
-If you run multiple OpenClaw agents, sync approved skills on a schedule from a shared repo or control-plane repo.
-
-That is the point where skills stop being "local setup" and become real infrastructure.
+If a skill is important enough that Greg, Forge, or any other agent should rely on it consistently, it should live in the path your sync process treats as authoritative.
 
 ---
 
-## ClawHub vs `skills.sh`: the practical rule
+## The practical lifecycle every skill should go through
 
-Use this simple rule:
+The easiest way to stay sane is to give every skill a lifecycle.
 
-### Choose ClawHub when
+### Stage 1: discover
 
-- you want something built for OpenClaw users specifically
-- you want native OpenClaw install/update flows
-- you want registry metadata and OpenClaw ecosystem alignment
+Find a candidate skill that might help.
 
-### Choose `skills.sh` when
+Good places to look:
 
-- you already found a strong GitHub repo of skills
-- you want a reusable AgentSkills pack that is not OpenClaw-only
-- you are selectively importing patterns from broader agent ecosystems
+- **ClawHub** for OpenClaw-native skills and plugins
+- **`skills.sh`** for broader AgentSkills-compatible packs
+- **LarryBrain** for agent/operator patterns worth adapting
+- **ShopClawMart** when creators package higher-level workflows or paid operating assets
 
-This is not either/or. A well-run setup often uses both.
+You do not need a huge comparison matrix here. The point is simple: discover widely, then get selective fast.
 
-ClawHub is usually the better **discovery and maintenance** surface.
-`skills.sh` is often the better **import path** when you already know the repo you trust.
+### Stage 2: test on the host
+
+Install it in a way that makes experimentation cheap.
+
+While testing, ask:
+
+- does it improve output quality?
+- does it reduce retries or prompt bloat?
+- does it require binaries or env vars not present on every target machine?
+- does it include scripts or executable helpers that raise the risk profile?
+
+### Stage 3: approve or reject
+
+After one or two real tasks, force a decision:
+
+- **reject** it and remove it
+- **keep it local** for personal use only
+- **promote it** into the repo-backed distributed path
+
+The mistake is leaving everything in the maybe pile.
+
+### Stage 4: distribute deliberately
+
+If the skill is approved, move it into the path you actually sync and treat it like any other piece of shared infrastructure.
+
+### Stage 5: prune
+
+Every few weeks, ask:
+
+- is anyone still using this?
+- is there a better replacement?
+- is it creating conflicts?
+- is it now dead weight?
+
+Skill rot is real. Pruning is part of the job.
 
 ---
 
-## How I evaluate a third-party skill before keeping it
+## Before you keep a skill, inspect the boring stuff
 
-### 1) Read `SKILL.md`
+This is where most of the future pain hides.
 
-This sounds obvious, but many people skip it.
+### Read `SKILL.md`
 
 I want to know:
 
-- what trigger/use case it claims
+- what problem it claims to solve
 - whether the instructions are actually coherent
-- whether it matches the name/description honestly
-- whether it tries to sprawl into too many tasks
+- whether the description matches the behavior
+- whether it is focused or bloated
 
-### 2) Inspect `scripts/` and bundled files
+### Inspect bundled scripts and files
 
 A pure instruction skill is one thing.
-A skill that executes helper scripts is a different risk class.
+A skill with executable helpers is a different operational risk.
 
-If a skill includes executable code, inspect it before trusting it.
+If it ships scripts, inspect them before trusting the skill on a real host.
 
-### 3) Check required binaries and env vars
+### Check runtime assumptions
 
-A skill can be "installed" and still unusable if the underlying runtime requirements do not exist.
+A skill can look great and still be unusable because it assumes:
 
-Look for:
+- a CLI that only exists on one machine
+- an env var you never set
+- a config flag that is not enabled
+- a sandbox/container setup that differs between agents
 
-- required CLIs
-- API keys
-- config assumptions
-- sandbox/container mismatches
-
-This matters even more in multi-agent or sandboxed setups.
-
-### 4) Test with one real workflow
-
-Do not judge a skill by the README. Judge it by a real task.
-
-Good questions:
-
-- Did it reduce prompt length?
-- Did it reduce retries?
-- Did it improve consistency?
-- Did it create hidden fragility?
-
-### 5) Decide whether it is local, repo-backed, or rejected
-
-Every skill should end in one of three states:
-
-- keep locally for experiments
-- promote into reviewed/shared distribution
-- reject and remove
-
-That decision should be explicit.
+The fastest way to create cross-agent inconsistency is to approve a skill before checking those assumptions.
 
 ---
 
-## The multi-agent problem most people discover too late
+## The host-machine policy I recommend
 
-In a single-agent setup, messy skills are annoying.
-In a multi-agent setup, messy skills become operational drift.
+If I were setting this up from scratch, I would use this rule set.
 
-Typical failure modes:
+### Rule 1: default to repo-backed for anything important
 
-- Greg has a skill that Forge does not
-- one container has an older copy of a same-named skill
-- local machine extras never made it into the shared distribution path
-- one sync path overwrites local customizations unexpectedly
+If the skill affects real output quality or a repeated workflow, put it where it can be reviewed and synced.
 
-The fix is boring, which is why it works:
+### Rule 2: keep experiments clearly separate
 
-- keep approved skills in a repo
-- decide which paths are authoritative
-- sync them on purpose
-- do not mix "machine-wide extras" with "team-required skills" mentally
+Do not blur:
 
-If a skill is team policy, it should live in the same place team policy lives.
+- "I am trying this locally"
+- with
+- "this is now part of our actual OpenClaw operating environment"
+
+That distinction alone prevents a lot of drift.
+
+### Rule 3: make one path authoritative
+
+If multiple directories can contain skills, your team should still know which path wins as policy.
+
+For example:
+
+- repo-backed workspace skills are authoritative
+- machine-local extras are non-authoritative experiments
+
+That rule should be written down, not implied.
+
+### Rule 4: sync on purpose, not by accident
+
+In multi-agent setups, do not hope that all hosts converge.
+Push or pull approved skills through an explicit sync process.
+
+That means:
+
+- same repo
+- same destination path
+- same cadence
+- same expectation of what is managed versus unmanaged
+
+### Rule 5: review additions like infra changes
+
+A new skill can change how an agent behaves just as much as a config change can.
+
+Treat it with the same seriousness:
+
+- inspect it
+- test it
+- review it
+- distribute it intentionally
 
 ---
 
-## My recommended operating pattern
+## The multi-agent failure mode most operators hit late
 
-### For solo operators
+The most common mistake is assuming a skill installed on the main host is "basically available everywhere now."
 
-- discover with ClawHub and `skills.sh`
-- test locally
-- keep only the skills that measurably help
-- periodically prune unused ones
+It usually is not.
 
-### For serious multi-agent setups
+Typical drift patterns:
 
-- use a shared repo as the source of truth
-- sync approved skills into each agent workspace
-- document which directories are authoritative
-- separate experimental installs from distributed installs
-- review skill additions like infrastructure changes, not like bookmarks
+- one agent has a skill that another never received
+- one host has a newer copy than the others
+- a local install solved a problem temporarily but never made it into the shared repo
+- a sync process overwrote local customizations and nobody noticed until behavior changed
 
-This makes skill behavior predictable across agents and across time.
+The fix is very unglamorous:
+
+- decide which skills are policy
+- put those in the repo-backed path
+- sync them on schedule
+- keep local-only installs mentally and operationally separate
+
+If a skill matters across agents, it should not depend on memory.
+It should depend on the distribution path.
 
 ---
 
 ## A lightweight checklist you can actually use
 
-Before you install:
+### Before installing
 
-- What problem is this skill solving?
-- Is ClawHub or `skills.sh` the better source?
-- Is this experimental or production?
+- What workflow problem is this skill supposed to improve?
+- Is this a quick experiment or something I expect to standardize?
+- Where will it live on the host machine?
 
-Before you keep it:
+### Before approving
 
-- Did you read `SKILL.md`?
-- Did you inspect scripts and dependencies?
-- Did it help in a real task?
+- Did I read `SKILL.md`?
+- Did I inspect scripts and helper files?
+- Did I verify required binaries, env vars, and config assumptions?
+- Did it help on a real task, not just look good on paper?
 
-Before you distribute it:
+### Before distributing
 
-- Is the install location reviewable?
-- Will every relevant agent get the same version?
-- Is your sync path explicit?
+- Is the approved copy repo-backed?
+- Is the sync path explicit?
+- Will every relevant agent receive the same version?
+- Do we know which installs are authoritative and which are experimental?
+
+### During cleanup
+
+- Is this still used?
+- Is this duplicated elsewhere?
+- Is this causing confusion or overrides?
+- Can I remove it safely?
 
 ---
 
 ## Practical takeaway
 
-The best OpenClaw skill setup is not the one with the most skills.
-It is the one where every important skill is easy to find, easy to trust, and easy to distribute.
+The best OpenClaw skill setup is not the one with the biggest collection.
+It is the one where the host machine stays understandable.
 
-Discover widely. Install carefully. Promote intentionally.
+Use the host to evaluate.
+Use the repo-backed path to standardize.
+Use sync to distribute.
+Use pruning to stay clean.
 
-That is how you get the upside of skills without turning your OpenClaw into a junk drawer.
+That is how you keep skills useful without turning your OpenClaw host into a junk drawer.
