@@ -5,15 +5,14 @@ import BlogNewsletterInline from '../../components/BlogNewsletterInline.astro';
 import BlogTocNav from '../../components/BlogTocNav.astro';
 import { getCollection } from 'astro:content';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
+const slug = Astro.params.slug;
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const post = posts.find((entry) => entry.slug === slug);
+
+if (!post) {
+  return Astro.redirect('/404');
 }
 
-const { post } = Astro.props;
 const { Content } = await post.render();
 ---
 
