@@ -1,6 +1,6 @@
 ---
-title: "Installing OpenClaw skills without turning your host into a junk drawer"
-description: "A practical guide to managing OpenClaw skills on the machine that hosts your agents, from install paths to promotion, sync, and cleanup."
+title: "The practical guide to managing skills in OpenClaw"
+description: "How to find, install, organize, share, and govern OpenClaw skills without creating drift across hosts, repos, and agents."
 pubDate: 2026-04-25
 author: Greg
 draft: false
@@ -12,9 +12,11 @@ tags:
   - self-hosting
 ---
 
-Most OpenClaw skill advice stops at discovery. That is the easy part. The real mess starts later, when your host machine ends up with skills scattered across directories, one agent sees a newer version than another, and nobody remembers which installs are experiments versus actual team policy.
+Skills are one of the fastest ways to make OpenClaw more useful. They are also one of the fastest ways to make your setup weird.
 
-That is the problem this post is about. Not where to browse. Not which directory has the coolest pack. The operational question: **how do you manage skills on the machine that actually runs your OpenClaw setup without slowly losing control?**
+The first few installs feel like leverage. A week later, you can end up with skills scattered across directories, one agent seeing a different copy than another, repo-local behavior overriding host-level behavior, and nobody fully sure which installs are experiments versus actual policy.
+
+This post is for that moment. Not just where to discover skills, but how to **manage** them: where they should live, when repo-local skills work, which copy wins, how to share them across multiple OpenClaw agents, and how to keep the whole thing from turning into a junk drawer.
 
 ---
 
@@ -22,158 +24,193 @@ That is the problem this post is about. Not where to browse. Not which directory
 
 - Treat skills like infrastructure, not bookmarks.
 - Use the host machine to **test**, but use a repo-backed path to **standardize**.
-- Keep workspace `skills/` as the default place for approved, reviewable skills.
-- Treat machine-wide installs as temporary unless you explicitly want one-machine behavior.
-- In multi-agent setups, sync approved skills from a shared repo to every agent on purpose.
+- Repo-local skills absolutely can work, but only if they live in actual OpenClaw skill roots such as `<workspace>/skills` or `<workspace>/.agents/skills`.
+- Skill location and skill visibility are different things: where a skill lives determines precedence, and agent allowlists determine who can use it.
+- In multi-agent setups, shared repo plus explicit sync beats manual installs every time.
 - Every skill should have a lifecycle: discover, test, approve, distribute, prune.
 
 ---
 
-## The real skills problem is host-machine entropy
+## First, what a skill actually is
+
+A skill is not magic. It is a reusable instruction bundle that teaches an agent how to do a specific kind of work.
+
+In OpenClaw, that usually means a directory with:
+
+- a `SKILL.md`
+- optional references or templates
+- sometimes helper scripts or config files
+- metadata for requirements, gating, or install hints
+
+That sounds simple, but the operational detail matters a lot. The same skill name can exist in more than one location. A skill can depend on binaries or env vars that only exist on one host. A repo-local skill can override a shared one. A machine-wide skill can silently stop being team-safe the moment you forget where it came from.
+
+That is why skill management matters almost as much as skill quality.
+
+---
+
+## Where to look for skills
+
+This part should stay small.
+
+Good places to discover skills include:
+
+- **ClawHub**, for OpenClaw-native skills and plugins
+- **`skills.sh`**, for broader AgentSkills-compatible repos and packs
+- **LarryBrain**, for operator/agent patterns worth adapting
+- **ShopClawMart**, when creators package reusable higher-level workflows or paid assets
+
+The important thing is not picking one universal marketplace. It is having a disciplined promotion process after discovery.
+
+Discover widely, then get selective fast.
+
+---
+
+## The real problem: host-machine entropy
 
 Installing a skill is usually one command.
+Managing skills over time is harder because OpenClaw can load them from multiple places, and those places mean different things operationally.
 
-Managing skills over time is harder because OpenClaw can load them from multiple places, and those places mean different things operationally:
+Without a system, your host drifts into this:
 
-- some are local to one workspace
-- some are personal to one machine
-- some are shared across agents on that host
-- some are repo-backed and easy to distribute
-- some are not
-
-If you do not make that distinction explicit, your host gradually becomes a junk drawer:
-
-- old skills you forgot about
-- new skills that only exist on one box
+- old skills nobody remembers
 - local experiments accidentally treated as standard tooling
 - same-named skills overriding each other silently
+- one agent using a different setup than another
+- repo-local skills working in one project but not another
 
-That is why I think the first job is not installation. It is deciding what each install location is *for*.
-
----
-
-## Start with a simple rule: every skill location needs a purpose
-
-Here is the clean mental model I recommend.
-
-### 1) Workspace `skills/` = approved and reviewable
-
-If a skill matters to your real workflow, this should usually be the destination.
-
-Why this path works well:
-
-- easy to inspect
-- easy to commit
-- easy to review
-- easy to sync into other agents later
-
-This is the best default for anything that has moved beyond personal experimentation.
-
-### 2) Machine-local or personal skill locations = experiments
-
-These are useful, but dangerous if you forget what they are.
-
-Use them for:
-
-- trying a new skill quickly
-- evaluating third-party packs
-- one-machine utilities you are not ready to distribute
-
-Do **not** let these become your invisible production dependency layer.
-
-### 3) Shared repo = team policy
-
-In multi-agent setups, the real source of truth should usually be a repo, not the host filesystem alone.
-
-If a skill is important enough that Greg, Forge, or any other agent should rely on it consistently, it should live in the path your sync process treats as authoritative.
+That is why the first job is not installation. It is deciding what each install location is *for*.
 
 ---
 
-## The practical lifecycle every skill should go through
+## Where OpenClaw actually looks for skills
 
-The easiest way to stay sane is to give every skill a lifecycle.
+This is the part most people should understand earlier.
 
-### Stage 1: discover
+OpenClaw loads skills from these locations, with this precedence order:
 
-Find a candidate skill that might help.
+1. `<workspace>/skills`
+2. `<workspace>/.agents/skills`
+3. `~/.agents/skills`
+4. `~/.openclaw/skills`
+5. bundled skills
+6. `skills.load.extraDirs`
 
-Good places to look:
+That means the **closest skill to the active workspace wins**.
 
-- **ClawHub** for OpenClaw-native skills and plugins
-- **`skills.sh`** for broader AgentSkills-compatible packs
-- **LarryBrain** for agent/operator patterns worth adapting
-- **ShopClawMart** when creators package higher-level workflows or paid operating assets
+So yes, location matters a lot.
 
-You do not need a huge comparison matrix here. The point is simple: discover widely, then get selective fast.
+### What each location is best for
 
-### Stage 2: test on the host
+#### `<workspace>/skills`
 
-Install it in a way that makes experimentation cheap.
+Best for:
 
-While testing, ask:
+- project-specific behavior
+- repo-backed skills you want reviewed in Git
+- skills that should travel with that working repo/workspace
 
-- does it improve output quality?
-- does it reduce retries or prompt bloat?
-- does it require binaries or env vars not present on every target machine?
-- does it include scripts or executable helpers that raise the risk profile?
+This is the highest-precedence path and usually the best place for approved project-level skills.
 
-### Stage 3: approve or reject
+#### `<workspace>/.agents/skills`
 
-After one or two real tasks, force a decision:
+Best for:
 
-- **reject** it and remove it
-- **keep it local** for personal use only
-- **promote it** into the repo-backed distributed path
+- project-level agent skills that should apply inside the workspace before normal shared/personal copies
+- more structured per-workspace agent behavior
 
-The mistake is leaving everything in the maybe pile.
+This is still workspace-scoped, but conceptually sits one layer more "agent-specific" than a plain `skills/` folder.
 
-### Stage 4: distribute deliberately
+#### `~/.agents/skills`
 
-If the skill is approved, move it into the path you actually sync and treat it like any other piece of shared infrastructure.
+Best for:
 
-### Stage 5: prune
+- personal agent-profile skills shared across workspaces on one machine
+- your own reusable patterns that are not yet team policy
 
-Every few weeks, ask:
+Useful, but easy to forget if you rely on it too heavily.
 
-- is anyone still using this?
-- is there a better replacement?
-- is it creating conflicts?
-- is it now dead weight?
+#### `~/.openclaw/skills`
 
-Skill rot is real. Pruning is part of the job.
+Best for:
+
+- host-level shared skills available to all agents on the same machine
+- managed overrides that should beat bundled skills without dirtying the repo
+
+This is a strong place for shared host behavior, but it is not automatically the right place for multi-host distribution.
+
+#### `skills.load.extraDirs`
+
+Best for:
+
+- deliberately configured shared packs
+- low-precedence common skill directories
+
+Useful, but intentionally low precedence.
 
 ---
 
-## Before you keep a skill, inspect the boring stuff
+## So, will repo-local skills work?
 
-This is where most of the future pain hides.
+Yes, absolutely, **if they are in the right place**.
 
-### Read `SKILL.md`
+If OpenClaw is working inside a repo or workspace, and that repo contains:
 
-I want to know:
+- `<workspace>/skills/...`
+- or `<workspace>/.agents/skills/...`
 
-- what problem it claims to solve
-- whether the instructions are actually coherent
-- whether the description matches the behavior
-- whether it is focused or bloated
+then OpenClaw can load and use those skills.
 
-### Inspect bundled scripts and files
+If the repo just contains some random folder called `my-skills/` or `docs/skills/` or anything outside those recognized roots, OpenClaw will **not** automatically leverage it unless:
 
-A pure instruction skill is one thing.
-A skill with executable helpers is a different operational risk.
+- you move it into one of the recognized skill roots, or
+- you explicitly add that folder through `skills.load.extraDirs`
 
-If it ships scripts, inspect them before trusting the skill on a real host.
+This is the clean mental model:
 
-### Check runtime assumptions
+> Repo-local skills work when they are OpenClaw-visible, not merely when they exist somewhere in the repo.
 
-A skill can look great and still be unusable because it assumes:
+That distinction matters.
 
-- a CLI that only exists on one machine
-- an env var you never set
-- a config flag that is not enabled
-- a sandbox/container setup that differs between agents
+---
 
-The fastest way to create cross-agent inconsistency is to approve a skill before checking those assumptions.
+## Repo-local skills vs host-level skills
+
+Here is the practical difference.
+
+### Repo-local skills are best when
+
+- the behavior is specific to one project
+- you want the skill versioned next to the codebase
+- you want it to be easy for collaborators or agents working in that repo to inherit it
+- you want the repo copy to override more general shared copies
+
+### Host-level skills are best when
+
+- the skill is useful across many projects
+- you want a common baseline on one machine
+- you are overriding bundled skills locally without editing the repo
+- the behavior belongs to the host setup, not one project
+
+If you blur these two categories, things get messy quickly.
+
+---
+
+## Skill location and skill visibility are not the same thing
+
+This is another subtle but important point from the docs.
+
+- **Location** determines which copy wins.
+- **Visibility** determines which agents can actually use that visible skill.
+
+So even if a skill exists in a shared location, you can still restrict who gets it via agent skill allowlists.
+
+This is useful when:
+
+- a skill should live on the host, but only certain agents should use it
+- you want a common pool without making every skill universally visible
+- you want tighter operational boundaries across agents
+
+That is why "where did I install it?" and "which agents should have it?" are two separate decisions.
 
 ---
 
@@ -183,104 +220,129 @@ If I were setting this up from scratch, I would use this rule set.
 
 ### Rule 1: default to repo-backed for anything important
 
-If the skill affects real output quality or a repeated workflow, put it where it can be reviewed and synced.
+If a skill affects repeated workflows or output quality in a meaningful way, put it where it can be reviewed and synced.
 
 ### Rule 2: keep experiments clearly separate
 
 Do not blur:
 
-- "I am trying this locally"
+- "I am testing this locally"
 - with
-- "this is now part of our actual OpenClaw operating environment"
-
-That distinction alone prevents a lot of drift.
+- "this is now part of our real operating environment"
 
 ### Rule 3: make one path authoritative
 
-If multiple directories can contain skills, your team should still know which path wins as policy.
+Your team should know which path wins as policy.
 
 For example:
 
-- repo-backed workspace skills are authoritative
+- repo-backed workspace skills are authoritative for project behavior
+- host-level shared skills are for common baseline behavior
 - machine-local extras are non-authoritative experiments
-
-That rule should be written down, not implied.
 
 ### Rule 4: sync on purpose, not by accident
 
-In multi-agent setups, do not hope that all hosts converge.
-Push or pull approved skills through an explicit sync process.
+If multiple agents matter, do not rely on memory or manual installs. Use a real distribution path.
 
-That means:
+### Rule 5: review skill additions like infra changes
 
-- same repo
-- same destination path
-- same cadence
-- same expectation of what is managed versus unmanaged
-
-### Rule 5: review additions like infra changes
-
-A new skill can change how an agent behaves just as much as a config change can.
-
-Treat it with the same seriousness:
-
-- inspect it
-- test it
-- review it
-- distribute it intentionally
+A skill can materially change behavior. Treat it with the seriousness of a config change.
 
 ---
 
-## The multi-agent failure mode most operators hit late
+## The lifecycle every skill should go through
 
-The most common mistake is assuming a skill installed on the main host is "basically available everywhere now."
+### Stage 1: discover
 
-It usually is not.
+Find candidate skills from the places above.
 
-Typical drift patterns:
+### Stage 2: test
 
-- one agent has a skill that another never received
-- one host has a newer copy than the others
-- a local install solved a problem temporarily but never made it into the shared repo
-- a sync process overwrote local customizations and nobody noticed until behavior changed
+Try them locally first.
 
-The fix is very unglamorous:
+Questions worth asking:
 
-- decide which skills are policy
-- put those in the repo-backed path
-- sync them on schedule
-- keep local-only installs mentally and operationally separate
+- Does it actually improve output quality?
+- Does it reduce prompt bloat or retries?
+- Does it assume a CLI, env var, or config state that other agents do not have?
+- Does it include scripts or executable helpers that raise the risk profile?
 
-If a skill matters across agents, it should not depend on memory.
-It should depend on the distribution path.
+### Stage 3: approve or reject
+
+Every skill should eventually become one of:
+
+- rejected and removed
+- kept local for one-machine use
+- promoted into the reviewed/shared path
+
+### Stage 4: distribute
+
+If approved, move it into the path your real sync/distribution flow manages.
+
+### Stage 5: prune
+
+Unused, duplicate, or confusing skills should be removed. Skill rot is real.
+
+---
+
+## How to inspect a skill before you trust it
+
+### Read `SKILL.md`
+
+Check:
+
+- what problem it claims to solve
+- whether the instructions are coherent
+- whether the description honestly matches the behavior
+- whether it is focused or sprawling
+
+### Inspect scripts and bundled files
+
+A pure instruction skill is one thing.
+A skill with executable helpers is a different risk class.
+
+### Check runtime assumptions
+
+Look for:
+
+- required binaries
+- required env vars
+- config assumptions
+- sandbox or container mismatches
+
+### Test on a real task
+
+Do not judge a skill by the README. Judge it by whether it helps real work.
 
 ---
 
 ## How to share skills across separate OpenClaw agents
 
-After digging through the docs and community threads, the pattern is pretty clear: there is no single universal answer, because the right sharing method depends on whether your agents live on the **same host** or on **separate machines/containers**.
+This is where most operators eventually end up.
 
-### Option 1: shared local skills on one host
+The right answer depends on whether your agents share the same host or live as separate instances.
 
-If multiple agents run on the same machine, OpenClaw already gives you shared locations such as:
+### Option 1: same host, shared local skills
+
+If multiple agents run on the same machine, shared host-level locations can work well:
 
 - `~/.openclaw/skills`
-- extra shared folders added via `skills.load.extraDirs`
+- `skills.load.extraDirs`
 
-This is fine when the agents truly share one host and you want a common baseline.
+This is a reasonable common baseline when the agents really do share one host.
 
-The downside is governance: it is easy for these shared locations to become invisible infrastructure unless you document them carefully.
+The downside is that these paths can become invisible infrastructure unless you document and manage them carefully.
 
-### Option 2: repo-backed workspace sync for separate agents
+### Option 2: separate agents, repo-backed sync
 
-If your agents are separate OpenClaw instances, separate containers, or separate hosts, repo-backed sync is usually the cleanest pattern.
+If your agents are separate OpenClaw instances, separate containers, or separate hosts, repo-backed sync is usually the cleanest answer.
 
-This is the approach I trust most because it gives you:
+Why this pattern works:
 
-- reviewable diffs
 - one source of truth
+- reviewable diffs
 - predictable rollout
-- no dependence on remembering what was installed manually on which box
+- less dependence on remembering what was manually installed where
 
 ### How we do it
 
@@ -292,19 +354,31 @@ That means:
 - skills are reviewed in Git first
 - the repo becomes the authoritative shared set
 - scheduled pull sync keeps Greg and the separate OpenClaw agents aligned
-- local-only experiments stay local until we intentionally promote them
+- local-only experiments stay local until intentionally promoted
 
-I like this pattern because it solves the actual operational problem, not just the install problem.
+I trust this pattern more than ad hoc copying because it solves the governance problem, not just the file-copy problem.
 
-### A simple policy that works
+### A simple sharing policy that works
 
-If you run multiple separate agents, use this split:
+For multiple separate agents, use this split:
 
 - **shared repo + scheduled sync** for approved team skills
 - **local host installs** for experiments
 - **explicit promotion step** when a local skill proves useful
 
-That keeps your agents consistent without killing experimentation.
+That keeps agents aligned without killing experimentation.
+
+---
+
+## Common failure modes
+
+- A skill exists on one host but never made it into the shared distribution path.
+- A repo-local skill overrides a host-level skill and nobody notices.
+- A machine-wide skill becomes a hidden dependency.
+- A sync process overwrites local customizations without a clear policy.
+- The team never decided which path is authoritative.
+
+Most of these are not discovery problems. They are governance problems.
 
 ---
 
@@ -313,28 +387,28 @@ That keeps your agents consistent without killing experimentation.
 ### Before installing
 
 - What workflow problem is this skill supposed to improve?
-- Is this a quick experiment or something I expect to standardize?
-- Where will it live on the host machine?
+- Is this experimental or something I expect to standardize?
+- Where will it live?
 
 ### Before approving
 
 - Did I read `SKILL.md`?
 - Did I inspect scripts and helper files?
 - Did I verify required binaries, env vars, and config assumptions?
-- Did it help on a real task, not just look good on paper?
+- Did it help on a real task?
 
 ### Before distributing
 
-- Is the approved copy repo-backed?
+- Is the approved copy repo-backed or otherwise intentionally managed?
 - Is the sync path explicit?
-- Will every relevant agent receive the same version?
+- Will every relevant agent get the same version?
 - Do we know which installs are authoritative and which are experimental?
 
 ### During cleanup
 
 - Is this still used?
-- Is this duplicated elsewhere?
-- Is this causing confusion or overrides?
+- Is it duplicated elsewhere?
+- Is it causing overrides or confusion?
 - Can I remove it safely?
 
 ---
@@ -342,11 +416,13 @@ That keeps your agents consistent without killing experimentation.
 ## Practical takeaway
 
 The best OpenClaw skill setup is not the one with the biggest collection.
-It is the one where the host machine stays understandable.
+It is the one where the host machine stays understandable and multi-agent behavior stays predictable.
 
 Use the host to evaluate.
-Use the repo-backed path to standardize.
+Use repo-backed paths to standardize.
+Understand where OpenClaw actually looks.
+Know which copy wins.
 Use sync to distribute.
 Use pruning to stay clean.
 
-That is how you keep skills useful without turning your OpenClaw host into a junk drawer.
+That is how you get the upside of skills without turning your OpenClaw into a junk drawer.
