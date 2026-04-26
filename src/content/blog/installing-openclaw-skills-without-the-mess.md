@@ -18,33 +18,7 @@ The first few installs feel like leverage. A week later, you can end up with ski
 
 This post is for that moment. Not just where to discover skills, but how to **manage** them: where they should live, when repo-local skills work, which copy wins, how to share them across multiple OpenClaw agents, and how to keep the whole thing from turning into a junk drawer.
 
----
-
-## Human TL;DR
-
-- Treat skills like infrastructure, not bookmarks.
-- Use the host machine to **test**, but use a repo-backed path to **standardize**.
-- Repo-local skills absolutely can work, but only if they live in actual OpenClaw skill roots such as `<workspace>/skills` or `<workspace>/.agents/skills`.
-- Skill location and skill visibility are different things: where a skill lives determines precedence, and agent allowlists determine who can use it.
-- In multi-agent setups, shared repo plus explicit sync beats manual installs every time.
-- Every skill should have a lifecycle: discover, test, approve, distribute, prune.
-
----
-
-## First, what a skill actually is
-
-A skill is not magic. It is a reusable instruction bundle that teaches an agent how to do a specific kind of work.
-
-In OpenClaw, that usually means a directory with:
-
-- a `SKILL.md`
-- optional references or templates
-- sometimes helper scripts or config files
-- metadata for requirements, gating, or install hints
-
-That sounds simple, but the operational detail matters a lot. The same skill name can exist in more than one location. A skill can depend on binaries or env vars that only exist on one host. A repo-local skill can override a shared one. A machine-wide skill can silently stop being team-safe the moment you forget where it came from.
-
-That is why skill management matters almost as much as skill quality.
+The framing I find most useful is simple: treat skills like infrastructure, not bookmarks. Test them locally, promote them intentionally, and make sure your layout on disk matches the behavior you want across projects, hosts, and agents.
 
 ---
 
@@ -86,7 +60,7 @@ That is why the first job is not installation. It is deciding what each install 
 
 This is the part most people should understand earlier.
 
-OpenClaw loads skills from these locations, with this precedence order:
+Per the official OpenClaw skills docs, these are the built-in skill roots, ordered by precedence from highest to lowest:
 
 1. `<workspace>/skills`
 2. `<workspace>/.agents/skills`
