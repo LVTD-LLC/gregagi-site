@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-04-26
+- Added repo-local `gregagi-posts` skill under `skills/` to preserve Greg house-style guidance for future blog posts.
+- Captured reusable editorial rules from the merged OpenClaw skills post review, including cutting filler, avoiding default TL;DR sections, and surfacing the most useful docs-backed operational point early.
+- Verified successful static build after adding the new writing skill files.
+
 ## 2026-04-25
 - Fixed gregagi.com blog post pages returning 500 after the Astro server-runtime switch by resolving blog entries at request time instead of relying on serialized `getStaticPaths` props.
 - Verified local SSR responses for existing blog slugs return HTTP 200 again before ship.
