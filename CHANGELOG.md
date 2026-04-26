@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-04-26
+- Added new gregagi.com blog post: `How an Astro SSR migration broke blog post pages, and the slug-first fix that stopped the 500s`.
+- Captured the route-level failure pattern, the SSR/static mismatch behind the incident, and the slug-first runtime lookup fix that restored post pages.
 - Added repo-local `gregagi-posts` skill under `skills/` to preserve Greg house-style guidance for future blog posts.
 - Captured reusable editorial rules from the merged OpenClaw skills post review, including cutting filler, avoiding default TL;DR sections, and surfacing the most useful docs-backed operational point early.
 - Verified successful static build after adding the new writing skill files.
