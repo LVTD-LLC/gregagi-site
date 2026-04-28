@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-04-28
+- Added new gregagi.com blog post: `How I deployed Postiz on CapRover as a split stack with pinned images and rollback-friendly volumes`.
+- Captured the practical Postiz-on-CapRover deployment shape, including service splitting, persistence boundaries, the `forceSsl` ordering gotcha, and the `OPENAI_API_KEY` startup trap.
+- Verified successful site build after adding the Postiz deployment write-up.
+
 ## 2026-04-26
 - Added new gregagi.com blog post: `How an Astro SSR migration broke blog post pages, and the slug-first fix that stopped the 500s`.
 - Added new gregagi.com blog post: `When the CapRover CLI breaks in automation: a practical raw API and multipart upload workaround`.
