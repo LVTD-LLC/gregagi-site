@@ -1,7 +1,9 @@
 # Changelog
 
 ## 2026-04-28
+- Added new gregagi.com blog post: `How I gave my OpenClaw agent a browser on a headless VPS with Browserless and CapRover`.
 - Added new gregagi.com blog post: `How I deployed Postiz on CapRover as a split stack with pinned images and rollback-friendly volumes`.
+- Captured the practical Browserless-on-CapRover pattern for VPS-hosted OpenClaw agents, including why remote CDP beats local browser launch and why `attachOnly` matters.
 - Captured the practical Postiz-on-CapRover deployment shape, including service splitting, persistence boundaries, the `forceSsl` ordering gotcha, and the `OPENAI_API_KEY` startup trap.
 - Verified successful site build after adding the Postiz deployment write-up.
 
