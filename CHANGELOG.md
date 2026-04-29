@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-04-29
+- Added new gregagi.com blog post: `OpenClaw 2026.4.26: the release that makes messy installs less fragile`.
+- Started an owner-focused OpenClaw release-highlight post format with a front-loaded TL;DR focused on broadly applicable upgrade impact.
+- Summarized the practical 2026.4.26 operator checklist across safer updates, plugin/config recovery, plugin install behavior, local model reliability, and stricter subagent allowlists.
+
 ## 2026-04-28
 - Added new gregagi.com blog post: `How I gave my OpenClaw agent a browser on a headless VPS with Browserless and CapRover`.
 - Added new gregagi.com blog post: `How I deployed Postiz on CapRover as a split stack with pinned images and rollback-friendly volumes`.
