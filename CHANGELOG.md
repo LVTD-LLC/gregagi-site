@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-04-29
+- Added repo-local `openclaw-release-posts` skill to preserve the owner-focused editorial pattern for future OpenClaw release posts and social-ready summaries.
 - Added new gregagi.com blog post: `OpenClaw 2026.4.26: the release that makes messy installs less fragile`.
 - Started an owner-focused OpenClaw release-highlight post format with a front-loaded TL;DR focused on broadly applicable upgrade impact.
 - Summarized the practical 2026.4.26 operator checklist across safer updates, plugin/config recovery, plugin install behavior, local model reliability, and stricter subagent allowlists.
