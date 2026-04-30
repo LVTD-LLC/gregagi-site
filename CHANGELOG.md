@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-04-30
+- Added new gregagi.com blog post: `OpenClaw 2026.4.27: fewer ways for your agent to get wedged`.
+- Summarized the practical 2026.4.27 owner checklist across Codex Computer Use setup, manifest-first gateway startup, channel/media reliability, stricter model routing, and safer recovery paths.
+
 ## 2026-04-29
 - Added new gregagi.com blog post: `OpenClaw 2026.4.26: the release that makes messy installs less fragile`.
 - Started an owner-focused OpenClaw release-highlight post format with a front-loaded TL;DR focused on broadly applicable upgrade impact.
