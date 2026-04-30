@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-04-30
+- Added new gregagi.com blog post: `OpenClaw 2026.4.29: less waiting, fewer silent failures`.
+- Summarized the practical 2026.4.29 owner checklist across active-run steering, visible reply routing, people-aware memory, slow-host startup reliability, channel hardening, model/provider routing, and stricter security boundaries.
 - Added new gregagi.com blog post: `OpenClaw 2026.4.27: fewer ways for your agent to get wedged`.
 - Summarized the practical 2026.4.27 owner checklist across Codex Computer Use setup, manifest-first gateway startup, channel/media reliability, stricter model routing, and safer recovery paths.
 
