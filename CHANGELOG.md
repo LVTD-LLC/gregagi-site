@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-05-14
+- Added new gregagi.com blog post: `Choosing a workflow orchestrator for agent-friendly ops`.
+- Compared Prefect, Windmill, Dagster, Temporal, Airflow, Kestra, Inngest, and n8n through the lens of AI-agent-maintained operations and recommended a Prefect-first pilot with Windmill as the closest alternative.
+
 ## 2026-04-30
 - Added new gregagi.com blog post: `OpenClaw 2026.4.29: less waiting, fewer silent failures`.
 - Summarized the practical 2026.4.29 owner checklist across active-run steering, visible reply routing, people-aware memory, slow-host startup reliability, channel hardening, model/provider routing, and stricter security boundaries.
