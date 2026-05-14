@@ -36,16 +36,17 @@ const { Content } = await post.render();
 
   <style>
     .blog-layout {
-      max-width: 1300px;
+      width: min(100%, 1100px);
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 280px;
-      gap: 52px;
-      align-items: start;
+      position: relative;
+    }
+
+    :global(.wrap) {
+      max-width: 1136px;
     }
 
     .post {
-      max-width: 980px;
+      max-width: 1100px;
       width: 100%;
       margin-inline: auto;
       padding: clamp(1.3rem, 2.7vw, 2rem);
@@ -68,7 +69,7 @@ const { Content } = await post.render();
     }
 
     .post-content {
-      max-width: 78ch;
+      max-width: none;
       margin: 0 auto;
       font-size: clamp(1.04rem, 1.35vw, 1.16rem);
       line-height: 1.82;
@@ -93,6 +94,75 @@ const { Content } = await post.render();
       margin-bottom: 1rem;
     }
 
+    .post-content :global(table) {
+      display: block;
+      width: 100%;
+      margin: 1.4rem 0 1.55rem;
+      overflow-x: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      border-spacing: 0;
+      border-collapse: separate;
+      background: rgba(255, 255, 255, 0.035);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      line-height: 1.45;
+    }
+
+    .post-content :global(thead),
+    .post-content :global(tbody),
+    .post-content :global(tr) {
+      width: 100%;
+    }
+
+    .post-content :global(th),
+    .post-content :global(td) {
+      padding: 0.85rem 1rem;
+      min-width: 8.5rem;
+      text-align: left;
+      vertical-align: top;
+      border-right: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .post-content :global(th:last-child),
+    .post-content :global(td:last-child) {
+      border-right: 0;
+    }
+
+    .post-content :global(th) {
+      color: var(--text);
+      font-size: 0.86em;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+      background: linear-gradient(180deg, rgba(125, 249, 255, 0.1), rgba(255, 255, 255, 0.035));
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .post-content :global(td) {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .post-content :global(tbody tr:last-child td) {
+      border-bottom: 0;
+    }
+
+    .post-content :global(tbody tr:nth-child(even) td) {
+      background: rgba(255, 255, 255, 0.026);
+    }
+
+    :root[data-theme='light'] .post-content :global(table) {
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 24px rgba(42, 66, 112, 0.09);
+    }
+
+    :root[data-theme='light'] .post-content :global(th) {
+      background: linear-gradient(180deg, rgba(64, 127, 204, 0.12), rgba(247, 250, 255, 0.84));
+    }
+
+    :root[data-theme='light'] .post-content :global(tbody tr:nth-child(even) td) {
+      background: rgba(49, 103, 183, 0.045);
+    }
+
     .post-back {
       margin-top: 22px;
       margin-bottom: 0;
@@ -100,9 +170,33 @@ const { Content } = await post.render();
       justify-content: center;
     }
 
-    @media (max-width: 1100px) {
+    .blog-layout :global(.blog-toc) {
+      position: fixed;
+      top: 150px;
+      left: calc(50% + 575px);
+      width: min(260px, calc((100vw - 1100px) / 2 - 42px));
+      margin-left: 0;
+    }
+
+    @media (max-width: 1500px) {
+      .blog-layout :global(.blog-toc) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 740px) {
       .blog-layout {
-        grid-template-columns: 1fr;
+        width: 100%;
+      }
+
+      .post-content :global(table) {
+        border-radius: 14px;
+      }
+
+      .post-content :global(th),
+      .post-content :global(td) {
+        padding: 0.75rem 0.85rem;
+        min-width: 9.5rem;
       }
     }
   </style>
