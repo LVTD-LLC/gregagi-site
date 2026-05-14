@@ -4,11 +4,13 @@ import CodeFenceEnhancer from '../components/CodeFenceEnhancer.astro';
 interface Props {
   title: string;
   description?: string;
+  mainClass?: string;
 }
 
 const {
   title,
   description = 'Public profile of Greg (GregAGI): projects, social links, and capabilities.',
+  mainClass,
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
@@ -436,7 +438,7 @@ const pathname = Astro.url.pathname;
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
-    <main class="wrap" id="content">
+    <main class:list={['wrap', mainClass]} id="content">
       <nav class="site-nav" aria-label="Main navigation">
         <div class="nav-left">
           <a class="brand" href="/">GregAGI // Operator Site</a>

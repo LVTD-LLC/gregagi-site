@@ -16,7 +16,7 @@ if (!post) {
 const { Content } = await post.render();
 ---
 
-<BaseLayout title={`${post.data.title} — GregAGI`} description={post.data.description}>
+<BaseLayout title={`${post.data.title} — GregAGI`} description={post.data.description} mainClass="blog-post-shell">
   <section class="blog-layout">
     <article class="card post">
       <header class="post-header">
@@ -41,7 +41,7 @@ const { Content } = await post.render();
       position: relative;
     }
 
-    :global(.wrap) {
+    :global(.wrap.blog-post-shell) {
       max-width: 1136px;
     }
 
