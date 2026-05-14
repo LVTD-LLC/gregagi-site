@@ -48,6 +48,17 @@ My default shortlist would be **Prefect vs Windmill**.
 
 Everything else is useful, but less likely to be the first tool I would add for a small agent-assisted operation.
 
+That recommendation is opinionated, not universal. The weighting I care about here is:
+
+- can agents change workflows through normal Git review?
+- can a human inspect what ran and why?
+- does the tool have a small enough surface area to operate safely?
+- does it fit the first jobs we actually want to run?
+
+Under those criteria, Prefect is the strongest first pick for scheduled Python ops/data work. Windmill is the strongest alternative if the goal shifts from “run Python workflows reliably” to “give agents a broader internal automation workbench.”
+
+So this is not a claim that Prefect is objectively the best orchestrator. It is a claim that Prefect best fits the first operational shape I would pilot here, while Windmill is the one I would keep closest in the bakeoff.
+
 ---
 
 ## The decision lens

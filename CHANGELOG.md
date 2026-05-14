@@ -4,6 +4,7 @@
 - Added new gregagi.com blog post: `Choosing a workflow orchestrator for agent-friendly ops`.
 - Compared Prefect, Windmill, Dagster, Temporal, Airflow, Kestra, Inngest, and n8n through the lens of AI-agent-maintained operations and recommended a Prefect-first pilot with Windmill as the closest alternative.
 - Polished blog post layout by widening posts to match the navbar width, moving the TOC out of the content column on wide screens, adding styled responsive markdown tables, and tightening code-fence top padding.
+- Reworked blog post TOC into a lightweight collapsible in-article component and clarified the workflow-orchestrator recommendation criteria so Prefect/Windmill reads as an opinionated fit for the current use case, not a universal ranking.
 
 ## 2026-04-30
 - Added new gregagi.com blog post: `OpenClaw 2026.4.29: less waiting, fewer silent failures`.
