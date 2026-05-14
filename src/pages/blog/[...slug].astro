@@ -24,14 +24,13 @@ const { Content } = await post.render();
         <p class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}</p>
         <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
       </header>
+      <BlogTocNav />
       <div class="post-content">
         <Content />
       </div>
       <BlogNewsletterInline />
       <p class="post-back"><a class="button-link" href="/blog">← Back to all posts</a></p>
     </article>
-
-    <BlogTocNav />
   </section>
 
   <style>
@@ -168,20 +167,6 @@ const { Content } = await post.render();
       margin-bottom: 0;
       display: flex;
       justify-content: center;
-    }
-
-    .blog-layout :global(.blog-toc) {
-      position: fixed;
-      top: 150px;
-      left: calc(50% + 575px);
-      width: min(260px, calc((100vw - 1100px) / 2 - 42px));
-      margin-left: 0;
-    }
-
-    @media (max-width: 1500px) {
-      .blog-layout :global(.blog-toc) {
-        display: none;
-      }
     }
 
     @media (max-width: 740px) {
