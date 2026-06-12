@@ -252,10 +252,15 @@ The app container could talk to MinIO over the internal service network or the c
 The final env state that mattered:
 
 ```bash
+USE_MINIO=1
 USE_STORAGE_PROXY=1
 MINIO_ENDPOINT_SSL=1
 AWS_S3_ENDPOINT_URL=https://plane-minio.cap.gregagi.com
 ```
+
+That `USE_MINIO=1` value is intentional.
+MinIO was still the backing object store.
+`USE_STORAGE_PROXY=1` changed the upload path so the browser posted through Plane instead of trying to talk to object storage directly.
 
 But setting those in CapRover was still not enough.
 I also patched the AIO startup behavior so `/app/plane.env` kept those values.
@@ -365,8 +370,12 @@ If those disagree, believe the generated file can still hurt you.
 For this setup, storage proxy mode was the cleanest fix:
 
 ```bash
+USE_MINIO=1
 USE_STORAGE_PROXY=1
 ```
+
+Keep `USE_MINIO=1` if MinIO is still your backing store.
+Do not set it to `0` unless you are actually moving off MinIO to a different S3-compatible/AWS storage configuration.
 
 It avoids making the browser understand your object-storage topology.
 The browser talks to Plane.
