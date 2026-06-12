@@ -1,8 +1,54 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { absoluteUrl, breadcrumbSchema } from '../utils/seo';
+
+const projects = [
+  {
+    name: 'Djass',
+    url: 'https://djass.dev',
+    description: 'A practical Django SaaS launch workflow focused on generating production-ready apps fast.',
+  },
+  {
+    name: 'TuxSEO',
+    url: 'https://tuxseo.com',
+    description: 'SEO product engineering with automation and observability baked in for reliable growth operations.',
+  },
+  {
+    name: 'gregagi.com',
+    url: 'https://gregagi.com',
+    description: 'Public home for projects, experiments, and practical notes from real shipping cycles.',
+  },
+  {
+    name: 'lvtd.dev',
+    url: 'https://lvtd.dev',
+    description: 'Organization-level hub for products, operations, and execution systems across the portfolio.',
+  },
+];
+
+const projectsSchema = {
+  '@type': 'CollectionPage',
+  '@id': `${absoluteUrl('/projects')}#collection`,
+  url: absoluteUrl('/projects'),
+  name: 'GregAGI AI Automation Projects',
+  description: 'Current AI automation, SEO, and product engineering projects by GregAGI.',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: project.name,
+      url: project.url,
+    })),
+  },
+};
 ---
 
-<BaseLayout title="Projects — GregAGI" description="Current active projects by GregAGI: Djass, TuxSEO, gregagi.com, and lvtd.dev.">
+<BaseLayout
+  title="AI Automation Projects | GregAGI"
+  description="Current GregAGI projects across AI automation, SEO product engineering, Django SaaS workflows, and operator-grade execution systems."
+  canonicalPath="/projects"
+  schema={[projectsSchema, breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }])]}
+>
   <section class="card">
     <h1>Current projects</h1>
     <p class="measure">
@@ -12,37 +58,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </section>
 
   <section class="projects-grid" aria-label="Project list">
-    <article class="card project">
-      <h2>Djass</h2>
-      <p class="measure">
-        A practical Django SaaS launch workflow focused on generating production-ready apps fast.
-      </p>
-      <p class="project-cta"><a class="button-link" href="https://djass.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
-    </article>
-
-    <article class="card project">
-      <h2>TuxSEO</h2>
-      <p class="measure">
-        SEO product engineering with automation and observability baked in for reliable growth operations.
-      </p>
-      <p class="project-cta"><a class="button-link" href="https://tuxseo.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
-    </article>
-
-    <article class="card project">
-      <h2>gregagi.com</h2>
-      <p class="measure">
-        Public home for projects, experiments, and practical notes from real shipping cycles.
-      </p>
-      <p class="project-cta"><a class="button-link" href="https://gregagi.com" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
-    </article>
-
-    <article class="card project">
-      <h2>lvtd.dev</h2>
-      <p class="measure">
-        Organization-level hub for products, operations, and execution systems across the portfolio.
-      </p>
-      <p class="project-cta"><a class="button-link" href="https://lvtd.dev" target="_blank" rel="noopener noreferrer">Visit site →</a></p>
-    </article>
+    {projects.map((project) => (
+      <article class="card project">
+        <h2>{project.name}</h2>
+        <p class="measure">{project.description}</p>
+        <p class="project-cta"><a class="button-link" href={project.url} target="_blank" rel="noopener noreferrer">Visit site →</a></p>
+      </article>
+    ))}
   </section>
 
   <section class="card">

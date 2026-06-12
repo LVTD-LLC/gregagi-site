@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
+
+const tag = Astro.params.tag;
+const allPosts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const posts = allPosts.filter((post) => tag && post.data.tags.includes(tag));
+
+if (!tag || posts.length === 0) {
+  return Astro.redirect('/404');
+}
+
+const topicName = formatTopicName(tag);
+const canonicalPath = `/topics/${tag}`;
+const isIndexableTopic = posts.length >= 2;
+const topicDescription = `GregAGI field notes tagged ${topicName}, covering practical AI automation, agent operations, deployment, and product engineering work.`;
+const topicSchema = {
+  '@type': 'CollectionPage',
+  '@id': `${absoluteUrl(canonicalPath)}#collection`,
+  url: absoluteUrl(canonicalPath),
+  name: `${topicName} Articles`,
+  description: topicDescription,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: posts.map((post, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: post.data.title,
+      url: absoluteUrl(`/blog/${post.slug}/`),
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title={`${topicName} Articles | GregAGI`}
+  description={topicDescription}
+  canonicalPath={canonicalPath}
+  noindex={!isIndexableTopic}
+  schema={[
+    topicSchema,
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Topics', path: '/topics' },
+      { name: topicName, path: canonicalPath },
+    ]),
+  ]}
+>
+  <section class="card">
+    <h1>{topicName} articles</h1>
+    <p class="measure">{topicDescription}</p>
+  </section>
+
+  <section class="card posts">
+    <ul>
+      {posts.map((post) => (
+        <li class="post-item">
+          <a href={`/blog/${post.slug}/`}><strong>{post.data.title}</strong></a>
+          <div class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.description}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <p><a href="/topics">Browse all topics →</a></p>
+
+  <style>
+    .posts ul {
+      display: grid;
+      gap: 14px;
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    .post-item {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .post-item .muted {
+      margin-top: 5px;
+    }
+  </style>
+</BaseLayout>

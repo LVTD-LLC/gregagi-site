@@ -1,21 +1,70 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getReachOutCta } from '../../config/reach-out';
+import { absoluteUrl, breadcrumbSchema, faqSchema } from '../../utils/seo';
 
 const mvpServiceCta = getReachOutCta('mvp', 'servicePage');
 
 const mvpLeadWebhookUrl = (import.meta.env.PUBLIC_MVP_DFY_LEAD_WEBHOOK_URL ?? '').replace(/\/$/, '');
 const mvpNotifyEmail = import.meta.env.PUBLIC_MVP_DFY_NOTIFY_EMAIL ?? 'greg@djass.dev';
 const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
+
+const faqs = [
+  {
+    question: 'How is this different from OpenClaw Done-For-You?',
+    answer: 'OpenClaw Done-For-You is automation and agent infrastructure. MVP Done-For-You is product development for your customer-facing app.',
+  },
+  {
+    question: 'Do you work with existing codebases?',
+    answer: 'Yes. If your existing codebase is viable, delivery can start there instead of rebuilding.',
+  },
+  {
+    question: 'Can AI features be part of the MVP?',
+    answer: 'Yes, if they are core to user value and fit the agreed MVP scope.',
+  },
+  {
+    question: 'What do you need before we start?',
+    answer: 'A clear user problem, target user profile, and constraints including budget, timeline, and launch priorities.',
+  },
+];
+
+const serviceSchema = {
+  '@type': 'Service',
+  '@id': `${absoluteUrl('/services/mvp-done-for-you')}#service`,
+  name: 'Fixed-fee MVP development service',
+  serviceType: 'MVP development',
+  provider: {
+    '@id': absoluteUrl('/#person'),
+  },
+  areaServed: 'Worldwide',
+  url: absoluteUrl('/services/mvp-done-for-you'),
+  description: 'Fixed-fee MVP development for focused product scope, implementation, launch baseline, and maintainable handoff.',
+  offers: {
+    '@type': 'Offer',
+    price: '5400',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    url: absoluteUrl('/services/mvp-done-for-you'),
+  },
+};
 ---
 
 <BaseLayout
-  title="MVP Done-For-You | GregAGI"
-  description="Done-for-you MVP delivery: scope, build, launch baseline, and handoff in a focused fixed-fee engagement."
+  title="Fixed-Fee MVP Development Service | GregAGI"
+  description="Fixed-fee MVP development for focused product scope, implementation, launch baseline, and maintainable handoff by GregAGI."
+  canonicalPath="/services/mvp-done-for-you"
+  schema={[
+    serviceSchema,
+    faqSchema(faqs),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Fixed-Fee MVP Development Service', path: '/services/mvp-done-for-you' },
+    ]),
+  ]}
 >
   <section class="card hero">
     <p class="eyebrow">Product delivery</p>
-    <h1>MVP Done-For-You</h1>
+    <h1>Fixed-fee MVP development service</h1>
     <p class="measure">
       You need to launch a real product, not get stuck in planning loops.
       I ship focused MVPs with clear scope, practical architecture, and a launch-ready baseline.
@@ -69,28 +118,12 @@ const mvpLeadFormEnabled = Boolean(mvpLeadWebhookUrl);
   <section class="card">
     <h2>FAQ</h2>
     <div class="faq-list">
-      <details class="faq-item">
-        <summary>How is this different from OpenClaw Done-For-You?</summary>
-        <p>
-          OpenClaw Done-For-You is automation/agent infrastructure. MVP Done-For-You is product development for your
-          customer-facing app.
-        </p>
-      </details>
-
-      <details class="faq-item">
-        <summary>Do you work with existing codebases?</summary>
-        <p>Yes. If your existing codebase is viable, delivery can start there instead of rebuilding.</p>
-      </details>
-
-      <details class="faq-item">
-        <summary>Can AI features be part of the MVP?</summary>
-        <p>Yes, if they are core to user value and fit the agreed MVP scope.</p>
-      </details>
-
-      <details class="faq-item">
-        <summary>What do you need before we start?</summary>
-        <p>A clear user problem, target user profile, and constraints (budget, timeline, and launch priorities).</p>
-      </details>
+      {faqs.map((faq) => (
+        <details class="faq-item">
+          <summary>{faq.question}</summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
     </div>
   </section>
 

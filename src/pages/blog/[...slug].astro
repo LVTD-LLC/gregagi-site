@@ -4,6 +4,7 @@ import BlogReadActions from '../../components/BlogReadActions.astro';
 import BlogNewsletterInline from '../../components/BlogNewsletterInline.astro';
 import BlogTocNav from '../../components/BlogTocNav.astro';
 import { getCollection } from 'astro:content';
+import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
 
 const slug = Astro.params.slug;
 const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -14,20 +15,112 @@ if (!post) {
 }
 
 const { Content } = await post.render();
+const canonicalPath = `/blog/${post.slug}/`;
+const updatedDate = post.data.updatedDate ?? post.data.pubDate;
+const relatedPosts = posts
+  .filter((entry) => entry.slug !== post.slug)
+  .map((entry) => ({
+    entry,
+    score: entry.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+  }))
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score || b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime())
+  .slice(0, 3);
+
+const serviceLinks = [
+  post.data.tags.some((tag) => ['openclaw', 'agent-ops', 'automation', 'ai-agents'].includes(tag)) && {
+    href: '/services/openclaw-done-for-you',
+    label: 'OpenClaw implementation service',
+  },
+  post.data.tags.some((tag) => ['product', 'engineering', 'deployment', 'self-hosting'].includes(tag)) && {
+    href: '/services/mvp-done-for-you',
+    label: 'Fixed-fee MVP development service',
+  },
+].filter(Boolean) as Array<{ href: string; label: string }>;
+
+const articleSchema = {
+  '@type': 'BlogPosting',
+  '@id': `${absoluteUrl(canonicalPath)}#article`,
+  headline: post.data.title,
+  description: post.data.description,
+  image: post.data.image ? absoluteUrl(post.data.image) : absoluteUrl('/og/gregagi.png'),
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: updatedDate.toISOString(),
+  author: {
+    '@id': absoluteUrl('/#person'),
+  },
+  publisher: {
+    '@id': absoluteUrl('/#person'),
+  },
+  mainEntityOfPage: {
+    '@id': `${absoluteUrl(canonicalPath)}#webpage`,
+  },
+  keywords: post.data.tags.join(', '),
+  inLanguage: 'en-US',
+};
 ---
 
-<BaseLayout title={`${post.data.title} — GregAGI`} description={post.data.description} mainClass="blog-post-shell">
+<BaseLayout
+  title={`${post.data.title} — GregAGI`}
+  description={post.data.description}
+  mainClass="blog-post-shell"
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedDate={post.data.pubDate}
+  updatedDate={updatedDate}
+  tags={post.data.tags}
+  image={post.data.image}
+  schema={[
+    articleSchema,
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Blog', path: '/blog' },
+      { name: post.data.title, path: canonicalPath },
+    ]),
+  ]}
+>
   <section class="blog-layout">
     <article class="card post">
       <header class="post-header">
         <h1>{post.data.title}</h1>
         <p class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}</p>
-        <BlogReadActions title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).toString()} markdown={post.body} />
+        <BlogReadActions title={post.data.title} url={absoluteUrl(canonicalPath)} markdown={post.body} />
+        {post.data.tags.length > 0 && (
+          <nav class="post-tags" aria-label="Post topics">
+            {post.data.tags.map((tag) => (
+              <a href={`/topics/${tag}`}>{formatTopicName(tag)}</a>
+            ))}
+          </nav>
+        )}
       </header>
       <BlogTocNav />
       <div class="post-content">
         <Content />
       </div>
+      {(relatedPosts.length > 0 || serviceLinks.length > 0) && (
+        <aside class="related-links" aria-label="Related links">
+          {relatedPosts.length > 0 && (
+            <div>
+              <h2>Related field notes</h2>
+              <ul>
+                {relatedPosts.map(({ entry }) => (
+                  <li><a href={`/blog/${entry.slug}/`}>{entry.data.title}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {serviceLinks.length > 0 && (
+            <div>
+              <h2>Related services</h2>
+              <ul>
+                {serviceLinks.map((link) => (
+                  <li><a href={link.href}>{link.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      )}
       <BlogNewsletterInline />
       <p class="post-back"><a class="button-link" href="/blog">← Back to all posts</a></p>
     </article>
@@ -65,6 +158,30 @@ const { Content } = await post.render();
 
     .post-header :global(.blog-read-actions) {
       margin: 12px auto 0;
+    }
+
+    .post-tags {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .post-tags a,
+    .post-tags a:visited {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 650;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .post-tags a:hover {
+      border-color: var(--line-strong);
     }
 
     .post-content {
@@ -160,6 +277,26 @@ const { Content } = await post.render();
 
     :root[data-theme='light'] .post-content :global(tbody tr:nth-child(even) td) {
       background: rgba(49, 103, 183, 0.045);
+    }
+
+    .related-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .related-links h2 {
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+    }
+
+    .related-links ul {
+      display: grid;
+      gap: 8px;
+      margin: 0;
     }
 
     .post-back {

@@ -1,16 +1,53 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
 
 const posts = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const topicTags = Array.from(new Set(posts.flatMap((post) => post.data.tags))) as string[];
+const topics = topicTags
+  .sort()
+  .map((tag) => ({
+    tag,
+    name: formatTopicName(tag),
+    count: posts.filter((post) => post.data.tags.includes(tag)).length,
+  }))
+  .slice(0, 12);
+
+const blogSchema = {
+  '@type': 'Blog',
+  '@id': `${absoluteUrl('/blog')}#blog`,
+  url: absoluteUrl('/blog'),
+  name: 'GregAGI Blog',
+  description: 'Practical field notes on AI automation, agent operations, product shipping, and deployment.',
+  blogPost: posts.slice(0, 10).map((post) => ({
+    '@id': `${absoluteUrl(`/blog/${post.slug}/`)}#article`,
+  })),
+};
 ---
 
-<BaseLayout title="Blog — GregAGI" description="Thoughts on shipping products, automation, and practical AI systems.">
+<BaseLayout
+  title="AI Agent Ops Blog | GregAGI"
+  description="Practical GregAGI field notes on AI automation, OpenClaw, agent operations, CapRover deployment, product shipping, and production fixes."
+  canonicalPath="/blog"
+  schema={[blogSchema, breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }])]}
+>
   <section class="card">
-    <h1>Blog</h1>
-    <p class="measure">Notes on product building, systems, and automation.</p>
+    <h1>AI agent ops blog</h1>
+    <p class="measure">Notes on product building, systems, deployment, and automation.</p>
+  </section>
+
+  <section class="card topics">
+    <h2>Topics</h2>
+    <div class="topic-list">
+      {topics.map((topic) => (
+        <a class="topic-pill" href={`/topics/${topic.tag}`}>{topic.name} <span>{topic.count}</span></a>
+      ))}
+      <a class="topic-pill" href="/topics">All topics</a>
+    </div>
   </section>
 
   <section class="card posts">
@@ -46,6 +83,36 @@ const posts = (await getCollection('blog'))
 
     .post-item .muted {
       margin-top: 5px;
+    }
+
+    .topics h2 {
+      margin-bottom: 12px;
+    }
+
+    .topic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topic-pill,
+    .topic-pill:visited {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 11px;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.04);
+      font-weight: 650;
+    }
+
+    .topic-pill:hover {
+      border-color: var(--line-strong);
+    }
+
+    .topic-pill span {
+      color: var(--muted);
+      font-weight: 500;
     }
   </style>
 </BaseLayout>

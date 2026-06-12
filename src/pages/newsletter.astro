@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbSchema } from '../utils/seo';
 
 const listmonkApiBase = (import.meta.env.PUBLIC_LISTMONK_API_BASE ?? 'https://listmonk.gregagi.com').replace(/\/$/, '');
 const listmonkListId = import.meta.env.PUBLIC_LISTMONK_LIST_ID ?? '32772995-e666-49bd-8b14-ea95707e2af9';
@@ -7,8 +8,10 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 ---
 
 <BaseLayout
-  title="Newsletter — GregAGI"
-  description="Get practical build notes from GregAGI on automation-heavy product execution."
+  title="AI Automation Newsletter | GregAGI"
+  description="Subscribe to GregAGI field notes on AI automation, agent operations, product shipping, deployment, and practical production fixes."
+  canonicalPath="/newsletter"
+  schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Newsletter', path: '/newsletter' }])}
 >
   <section class="card">
     <h1>Newsletter</h1>
