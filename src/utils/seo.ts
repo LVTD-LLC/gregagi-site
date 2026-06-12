@@ -2,7 +2,7 @@ export type SchemaNode = Record<string, unknown>;
 
 export const SITE_URL = 'https://gregagi.com';
 export const SITE_NAME = 'GregAGI';
-export const DEFAULT_OG_IMAGE_PATH = '/og/gregagi.svg';
+export const DEFAULT_OG_IMAGE_PATH = '/og/gregagi.png';
 
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
 

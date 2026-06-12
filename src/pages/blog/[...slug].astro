@@ -45,7 +45,7 @@ const articleSchema = {
   '@id': `${absoluteUrl(canonicalPath)}#article`,
   headline: post.data.title,
   description: seoDescription,
-  image: post.data.image ? absoluteUrl(post.data.image) : absoluteUrl('/og/gregagi.svg'),
+  image: post.data.image ? absoluteUrl(post.data.image) : absoluteUrl('/og/gregagi.png'),
   datePublished: post.data.pubDate.toISOString(),
   dateModified: updatedDate.toISOString(),
   author: {
