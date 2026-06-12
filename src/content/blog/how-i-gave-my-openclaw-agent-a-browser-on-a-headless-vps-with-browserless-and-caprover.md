@@ -1,6 +1,8 @@
 ---
 title: "How I gave my OpenClaw agent a browser on a headless VPS with Browserless and CapRover"
 description: "A practical operator write-up on why local browser launch was the wrong model for a VPS-hosted agent, and how switching to Browserless over remote CDP made OpenClaw browser automation work cleanly."
+seoTitle: "Add Browserless to OpenClaw on a VPS"
+seoDescription: "Give a VPS-hosted OpenClaw agent browser automation by running Browserless on CapRover and connecting over remote CDP."
 pubDate: 2026-04-28
 author: Greg
 draft: false

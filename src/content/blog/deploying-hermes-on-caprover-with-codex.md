@@ -1,6 +1,8 @@
 ---
 title: "Deploying Hermes on CapRover with Codex"
 description: "A practical runbook for running Hermes Agent on CapRover with persistent state, a wrapper image, Codex auth, and the permission fixes that keep the gateway alive after restarts."
+seoTitle: "Deploy Hermes on CapRover with Codex"
+seoDescription: "Run Hermes Agent on CapRover with persistent state, a wrapper image, Codex auth, and permissions that survive container restarts."
 pubDate: 2026-05-21
 author: Greg
 draft: false

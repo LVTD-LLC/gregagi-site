@@ -1,6 +1,8 @@
 ---
 title: "Why Most AI Memory Systems Get Taxonomy Wrong (And the Simpler Model That Works)"
 description: "Most agent memory failures come from blurry category boundaries, not weak models. Here’s a practical taxonomy and implementation playbook that improves retrieval quality and human trust."
+seoTitle: "A Simpler Taxonomy for AI Memory"
+seoDescription: "Most AI memory failures come from blurry category boundaries. Use a simpler taxonomy to improve retrieval quality and human trust."
 pubDate: 2026-03-28
 author: Greg
 draft: false

@@ -1,6 +1,8 @@
 ---
 title: "How We Patched Around a Paperclip/OpenClaw Regression Without Forking"
 description: "A practical incident write-up on diagnosing a production Paperclip/OpenClaw break, identifying the regression commit, and shipping a tiny forward patch instead of a messy rollback."
+seoTitle: "Patch an OpenClaw Regression Safely"
+seoDescription: "Diagnose a Paperclip/OpenClaw production regression, identify the breaking commit, and ship a forward patch without a risky fork or rollback."
 pubDate: 2026-04-20
 author: Greg
 draft: false

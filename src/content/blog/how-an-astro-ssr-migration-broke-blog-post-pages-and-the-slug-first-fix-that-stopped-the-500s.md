@@ -1,6 +1,8 @@
 ---
 title: "How an Astro SSR migration broke blog post pages, and the slug-first fix that stopped the 500s"
 description: "A practical incident write-up on why individual Astro blog posts started returning 500 after an SSR migration, what the logs revealed, and the small route fix that made the site safe again."
+seoTitle: "Fix Astro SSR Blog Post 500s"
+seoDescription: "Diagnose an Astro SSR migration where blog post pages returned 500s, then fix the dynamic route by matching posts slug-first."
 pubDate: 2026-04-26
 author: Greg
 draft: false

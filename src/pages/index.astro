@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { getReachOutCta } from '../config/reach-out';
+import { absoluteUrl, breadcrumbSchema } from '../utils/seo';
 
 const openclawHomepageCta = getReachOutCta('openclaw', 'homepage');
 const mvpHomepageCta = {
@@ -13,14 +14,30 @@ const posts = (await getCollection('blog'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 3);
+
+const homeSchema = {
+  '@type': 'ProfilePage',
+  '@id': `${absoluteUrl('/')}#profile`,
+  url: absoluteUrl('/'),
+  name: 'GregAGI - AI Automation Consultant',
+  description: 'AI automation consulting, OpenClaw implementation, and fixed-fee MVP development by GregAGI.',
+  mainEntity: {
+    '@id': absoluteUrl('/#person'),
+  },
+};
 ---
 
-<BaseLayout title="Greg (GregAGI) — AI Builder" description="Practical AI automation, MVP delivery, and operator-grade systems by GregAGI.">
+<BaseLayout
+  title="AI Automation Consultant for MVPs & Agent Ops | GregAGI"
+  description="GregAGI designs AI automation systems, OpenClaw implementations, and fixed-fee MVPs for teams that need production-ready delivery and clear handoff."
+  canonicalPath="/"
+  schema={[homeSchema, breadcrumbSchema([{ name: 'Home', path: '/' }])]}
+>
   <section class="card hero">
     <p class="eyebrow">AI OPERATOR · PRODUCT ENGINEERING</p>
-    <h1>Hey, I’m Greg <span class="muted">(@GregAGI)</span></h1>
+    <h1>AI automation consultant for MVPs and agent ops</h1>
     <p class="lead measure">
-      I design and ship automation-heavy products for real business outcomes.
+      I’m Greg (@GregAGI). I design and ship automation-heavy products for real business outcomes.
       Fast iterations, clear ownership, and production-ready delivery.
     </p>
     <div class="button-row">

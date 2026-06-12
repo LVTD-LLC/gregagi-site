@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const topicTags = Array.from(new Set(posts.flatMap((post) => post.data.tags))) as string[];
+const topics = topicTags
+  .sort()
+  .map((tag) => ({
+    tag,
+    name: formatTopicName(tag),
+    count: posts.filter((post) => post.data.tags.includes(tag)).length,
+  }));
+
+const topicsSchema = {
+  '@type': 'CollectionPage',
+  '@id': `${absoluteUrl('/topics')}#collection`,
+  url: absoluteUrl('/topics'),
+  name: 'GregAGI Topics',
+  description: 'Topic hubs for GregAGI field notes on AI automation, agent operations, deployment, and product engineering.',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: topics.map((topic, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: topic.name,
+      url: absoluteUrl(`/topics/${topic.tag}`),
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title="AI Automation Topics | GregAGI"
+  description="Browse GregAGI field notes by topic, including AI automation, OpenClaw, agent operations, deployment, and product engineering."
+  canonicalPath="/topics"
+  schema={[topicsSchema, breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Topics', path: '/topics' }])]}
+>
+  <section class="card">
+    <h1>AI automation topics</h1>
+    <p class="measure">Browse field notes by operating topic.</p>
+  </section>
+
+  <section class="topics-grid" aria-label="Topic list">
+    {topics.map((topic) => (
+      <a class="card topic-card" href={`/topics/${topic.tag}`}>
+        <span>{topic.name}</span>
+        <small>{topic.count} {topic.count === 1 ? 'post' : 'posts'}</small>
+      </a>
+    ))}
+  </section>
+
+  <style>
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .topic-card,
+    .topic-card:visited {
+      display: grid;
+      gap: 4px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .topic-card:hover {
+      border-color: var(--line-strong);
+    }
+
+    .topic-card span {
+      font-weight: 750;
+    }
+
+    .topic-card small {
+      color: var(--muted);
+    }
+  </style>
+</BaseLayout>

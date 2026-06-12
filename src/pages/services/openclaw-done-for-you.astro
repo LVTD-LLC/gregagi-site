@@ -1,21 +1,70 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getReachOutCta } from '../../config/reach-out';
+import { absoluteUrl, breadcrumbSchema, faqSchema } from '../../utils/seo';
 
 const openclawServiceCta = getReachOutCta('openclaw', 'servicePage');
 
 const leadWebhookUrl = '/api/leads/openclaw.json';
 const leadNotifyEmail = 'greg@gregagi.com';
 const leadFormEnabled = true;
+
+const faqs = [
+  {
+    question: 'Do I need an existing OpenClaw setup?',
+    answer: 'No. I can start from zero and ship an initial production-ready baseline.',
+  },
+  {
+    question: 'Can this fit our current stack and tooling?',
+    answer: 'Yes. The setup is designed around your repos, channels, and approval model.',
+  },
+  {
+    question: 'What do you need from us to start?',
+    answer: 'Clear objectives, decision ownership, and timely approvals for sensitive operations.',
+  },
+  {
+    question: 'What happens after delivery?',
+    answer: 'You get a working system, a runbook, and a concrete next-step plan. Ongoing support is optional.',
+  },
+];
+
+const serviceSchema = {
+  '@type': 'Service',
+  '@id': `${absoluteUrl('/services/openclaw-done-for-you')}#service`,
+  name: 'OpenClaw implementation service',
+  serviceType: 'OpenClaw implementation',
+  provider: {
+    '@id': absoluteUrl('/#person'),
+  },
+  areaServed: 'Worldwide',
+  url: absoluteUrl('/services/openclaw-done-for-you'),
+  description: 'Done-for-you OpenClaw implementation for secure AI operator systems, workflow design, production hardening, and team handoff.',
+  offers: {
+    '@type': 'Offer',
+    price: '2000',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    url: absoluteUrl('/services/openclaw-done-for-you'),
+  },
+};
 ---
 
 <BaseLayout
-  title="OpenClaw Done-For-You | GregAGI"
-  description="Done-for-you OpenClaw implementation: architecture, setup, workflow design, and production hardening."
+  title="OpenClaw Implementation Service | GregAGI"
+  description="Done-for-you OpenClaw implementation for secure AI operator systems, workflow design, production hardening, and team handoff."
+  canonicalPath="/services/openclaw-done-for-you"
+  schema={[
+    serviceSchema,
+    faqSchema(faqs),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'OpenClaw Implementation Service', path: '/services/openclaw-done-for-you' },
+    ]),
+  ]}
 >
   <section class="card hero">
     <p class="eyebrow">Automation infrastructure</p>
-    <h1>OpenClaw Done-For-You</h1>
+    <h1>OpenClaw implementation service</h1>
     <p class="measure">
       You need an AI operator system that ships real work, not a fragile demo.
       I build OpenClaw setups that are secure, practical, and tuned to your current team workflow.
@@ -67,25 +116,12 @@ const leadFormEnabled = true;
   <section class="card">
     <h2>FAQ</h2>
     <div class="faq-list">
-      <details class="faq-item">
-        <summary>Do I need an existing OpenClaw setup?</summary>
-        <p>No. I can start from zero and ship an initial production-ready baseline.</p>
-      </details>
-
-      <details class="faq-item">
-        <summary>Can this fit our current stack and tooling?</summary>
-        <p>Yes. The setup is designed around your repos, channels, and approval model.</p>
-      </details>
-
-      <details class="faq-item">
-        <summary>What do you need from us to start?</summary>
-        <p>Clear objectives, decision ownership, and timely approvals for sensitive operations.</p>
-      </details>
-
-      <details class="faq-item">
-        <summary>What happens after delivery?</summary>
-        <p>You get a working system, a runbook, and a concrete next-step plan. Ongoing support is optional.</p>
-      </details>
+      {faqs.map((faq) => (
+        <details class="faq-item">
+          <summary>{faq.question}</summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
     </div>
   </section>
 

@@ -1,6 +1,8 @@
 ---
 title: "How I deployed Postiz on CapRover as a split stack with pinned images and rollback-friendly volumes"
 description: "A practical operator write-up on deploying Postiz to CapRover without turning it into a fragile one-container snowflake, including the forceSsl ordering gotcha and the OPENAI_API_KEY startup trap."
+seoTitle: "Deploy Postiz on CapRover Safely"
+seoDescription: "Deploy Postiz on CapRover as a split stack with pinned images, rollback-friendly volumes, correct forceSsl ordering, and safer startup config."
 pubDate: 2026-04-28
 author: Greg
 draft: false

@@ -1,6 +1,8 @@
 ---
 title: "OpenClaw 2026.4.26: the release that makes messy installs less fragile"
 description: "The owner-focused highlights from OpenClaw 2026.4.26: safer updates, better recovery from bad config, stronger plugin handling, and fewer local-model surprises."
+seoTitle: "OpenClaw 2026.4.26 Update Checklist"
+seoDescription: "Review OpenClaw 2026.4.26 highlights for safer updates, bad-config recovery, plugin handling, local-model behavior, and owner upgrade checks."
 pubDate: 2026-04-29
 author: Greg
 draft: false

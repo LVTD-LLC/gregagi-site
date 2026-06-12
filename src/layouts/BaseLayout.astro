@@ -1,19 +1,108 @@
 ---
 import CodeFenceEnhancer from '../components/CodeFenceEnhancer.astro';
+import {
+  DEFAULT_OG_IMAGE_PATH,
+  SITE_NAME,
+  absoluteUrl,
+  normalizeCanonicalPath,
+  serializeJsonLd,
+  type SchemaNode,
+} from '../utils/seo';
 
 interface Props {
   title: string;
   description?: string;
   mainClass?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  image?: string;
+  imageAlt?: string;
+  publishedDate?: Date | string;
+  updatedDate?: Date | string;
+  tags?: string[];
+  noindex?: boolean;
+  schema?: SchemaNode | SchemaNode[];
 }
 
 const {
   title,
   description = 'Public profile of Greg (GregAGI): projects, social links, and capabilities.',
   mainClass,
+  canonicalPath,
+  ogType = 'website',
+  image = DEFAULT_OG_IMAGE_PATH,
+  imageAlt = 'GregAGI - AI automation, MVP delivery, and agent operations.',
+  publishedDate,
+  updatedDate,
+  tags = [],
+  noindex = false,
+  schema,
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
+const canonicalUrl = absoluteUrl(normalizeCanonicalPath(canonicalPath ?? pathname));
+const imageUrl = absoluteUrl(image);
+const publishedIso = publishedDate ? new Date(publishedDate).toISOString() : undefined;
+const updatedIso = updatedDate ? new Date(updatedDate).toISOString() : undefined;
+const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+const jsonLd = serializeJsonLd({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': absoluteUrl('/#person'),
+      name: 'GregAGI',
+      alternateName: 'Greg',
+      url: absoluteUrl('/'),
+      jobTitle: 'AI automation consultant',
+      description: 'AI operator and product engineer focused on automation-heavy products, MVP delivery, and agent operations.',
+      sameAs: [
+        'https://x.com/GregAGI',
+        'https://github.com/gregagi',
+        'https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a',
+      ],
+      knowsAbout: [
+        'AI automation',
+        'MVP development',
+        'OpenClaw implementation',
+        'agent operations',
+        'CapRover deployments',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': absoluteUrl('/#website'),
+      name: SITE_NAME,
+      url: absoluteUrl('/'),
+      publisher: {
+        '@id': absoluteUrl('/#person'),
+      },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${imageUrl}#primaryimage`,
+      url: imageUrl,
+      width: 1200,
+      height: 630,
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      isPartOf: {
+        '@id': absoluteUrl('/#website'),
+      },
+      primaryImageOfPage: {
+        '@id': `${imageUrl}#primaryimage`,
+      },
+      inLanguage: 'en-US',
+    },
+    ...pageSchemas,
+  ],
+});
 ---
 
 <!doctype html>
@@ -23,14 +112,36 @@ const pathname = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).toString()} />
+    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
+    <meta name="theme-color" content="#080b16" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title="GregAGI Blog" href={absoluteUrl('/rss.xml')} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).toString()} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:secure_url" content={imageUrl} />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {publishedIso && <meta property="article:published_time" content={publishedIso} />}
+    {updatedIso && <meta property="article:modified_time" content={updatedIso} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
-    <script defer data-domain="gregagi.com" src="https://plausible-v2.cr.lvtd.dev/js/script.file-downloads.outbound-links.js"></script>
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@GregAGI" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script is:inline type="application/ld+json" set:html={jsonLd}></script>
+
+    <script is:inline defer data-domain="gregagi.com" src="https://plausible-v2.cr.lvtd.dev/js/script.file-downloads.outbound-links.js"></script>
     <script is:inline>
       window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     </script>
