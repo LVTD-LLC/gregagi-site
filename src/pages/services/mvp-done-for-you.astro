@@ -257,7 +257,6 @@ const serviceSchema = {
         </label>
 
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-        <input type="hidden" name="renderedAt" value={Date.now().toString()} />
 
         <button type="submit">Send consult request</button>
       </form>
@@ -290,6 +289,7 @@ const serviceSchema = {
 
     const RATE_LIMIT_MS = 60_000;
     const LAST_SUBMIT_KEY = 'mvpDfyLead:lastSubmitAt';
+    const renderedAt = Date.now();
 
     const setStatus = (text, tone = 'neutral') => {
       statusEl.textContent = text;
@@ -329,14 +329,13 @@ const serviceSchema = {
       };
 
       const website = String(data.get('website') || '').trim();
-      const renderedAt = Number(data.get('renderedAt'));
 
       if (website) {
         setStatus('Thanks. Your request was ignored.', 'neutral');
         return;
       }
 
-      if (!Number.isFinite(renderedAt) || now - renderedAt < 3000) {
+      if (now - renderedAt < 3000) {
         setStatus('Please wait a few seconds and try again.', 'warn');
         return;
       }
@@ -366,8 +365,6 @@ const serviceSchema = {
 
         localStorage.setItem(LAST_SUBMIT_KEY, String(now));
         form.reset();
-        const renderedAtInput = form.querySelector('input[name="renderedAt"]');
-        if (renderedAtInput) renderedAtInput.value = Date.now().toString();
         setStatus("Received. I'll review and reply by email.", 'success');
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to send. Please try again.';

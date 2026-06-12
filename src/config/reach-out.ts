@@ -5,33 +5,34 @@ type ReachOutMode = 'email' | 'stripe_checkout';
 
 type ServiceConfig = {
   emailSubject: string;
+  stripeCheckoutUrl: string;
   labels: Record<ReachOutPlacement, string>;
 };
+
+const reachOutMode: ReachOutMode = import.meta.env.PUBLIC_REACH_OUT_MODE === 'stripe_checkout' ? 'stripe_checkout' : 'email';
 
 const reachOutConfig: {
   mode: ReachOutMode;
   email: string;
-  stripeCheckoutUrl: string;
   services: Record<ReachOutService, ServiceConfig>;
 } = {
-  // Keep this set to `email` for now. Swap to `stripe_checkout` later.
-  mode: 'email',
+  mode: reachOutMode,
   email: 'greg@djass.dev',
-  // Fill when checkout is ready, then set mode to `stripe_checkout`.
-  stripeCheckoutUrl: '',
   services: {
     openclaw: {
       emailSubject: 'OpenClaw Done-For-You Inquiry',
+      stripeCheckoutUrl: import.meta.env.PUBLIC_OPENCLAW_DFY_STRIPE_CHECKOUT_URL ?? '',
       labels: {
         homepage: 'Reach out',
-        servicePage: 'Reach out via email',
+        servicePage: 'Request OpenClaw setup',
       },
     },
     mvp: {
       emailSubject: 'MVP Done-For-You Inquiry',
+      stripeCheckoutUrl: import.meta.env.PUBLIC_MVP_DFY_STRIPE_CHECKOUT_URL ?? '',
       labels: {
         homepage: 'Reach out',
-        servicePage: 'Start via email',
+        servicePage: 'Start MVP consult',
       },
     },
   },
@@ -44,9 +45,9 @@ function buildMailtoHref(email: string, subject: string): string {
 export function getReachOutCta(service: ReachOutService, placement: ReachOutPlacement) {
   const serviceConfig = reachOutConfig.services[service];
 
-  if (reachOutConfig.mode === 'stripe_checkout' && reachOutConfig.stripeCheckoutUrl) {
+  if (reachOutConfig.mode === 'stripe_checkout' && serviceConfig.stripeCheckoutUrl) {
     return {
-      href: reachOutConfig.stripeCheckoutUrl,
+      href: serviceConfig.stripeCheckoutUrl,
       label: serviceConfig.labels[placement],
     };
   }

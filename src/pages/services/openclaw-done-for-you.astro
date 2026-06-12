@@ -5,9 +5,9 @@ import { absoluteUrl, breadcrumbSchema, faqSchema } from '../../utils/seo';
 
 const openclawServiceCta = getReachOutCta('openclaw', 'servicePage');
 
-const leadWebhookUrl = '/api/leads/openclaw.json';
-const leadNotifyEmail = 'greg@gregagi.com';
-const leadFormEnabled = true;
+const leadWebhookUrl = (import.meta.env.PUBLIC_OPENCLAW_DFY_LEAD_WEBHOOK_URL ?? '').replace(/\/$/, '');
+const leadNotifyEmail = import.meta.env.PUBLIC_OPENCLAW_DFY_NOTIFY_EMAIL ?? 'greg@gregagi.com';
+const leadFormEnabled = Boolean(leadWebhookUrl);
 
 const faqs = [
   {
@@ -237,18 +237,19 @@ const serviceSchema = {
         </label>
 
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-        <input type="hidden" name="renderedAt" value={Date.now().toString()} />
 
         <button type="submit">Send request</button>
       </form>
 
       <p class="status" id="openclaw-lead-status" role="status" aria-live="polite"></p>
 
-      <p class="fallback">
-        Prefer email? You can still
-        <a href={openclawServiceCta.href}>{openclawServiceCta.label.toLowerCase()}</a>
-        or email <a href={`mailto:${leadNotifyEmail}`}>{leadNotifyEmail}</a> directly.
-      </p>
+      {!leadFormEnabled && (
+        <p class="fallback">
+          Form is temporarily unavailable. You can still
+          <a href={openclawServiceCta.href}>{openclawServiceCta.label.toLowerCase()}</a>
+          or email <a href={`mailto:${leadNotifyEmail}`}>{leadNotifyEmail}</a> directly.
+        </p>
+      )}
     </div>
   </section>
 
@@ -268,6 +269,7 @@ const serviceSchema = {
 
     const RATE_LIMIT_MS = 60_000;
     const LAST_SUBMIT_KEY = 'openclawDfyLead:lastSubmitAt';
+    const renderedAt = Date.now();
 
     const setStatus = (text, tone = 'neutral') => {
       statusEl.textContent = text;
@@ -294,6 +296,7 @@ const serviceSchema = {
       const payload = {
         source: 'gregagi.com/services/openclaw-done-for-you',
         submittedAt: new Date().toISOString(),
+        service: 'openclaw-done-for-you',
         name: String(data.get('name') || '').trim(),
         email: String(data.get('email') || '').trim(),
         company: String(data.get('company') || '').trim(),
@@ -304,14 +307,13 @@ const serviceSchema = {
       };
 
       const website = String(data.get('website') || '').trim();
-      const renderedAt = Number(data.get('renderedAt'));
 
       if (website) {
         setStatus('Thanks. Your request was ignored.', 'neutral');
         return;
       }
 
-      if (!Number.isFinite(renderedAt) || now - renderedAt < 3000) {
+      if (now - renderedAt < 3000) {
         setStatus('Please wait a few seconds and try again.', 'warn');
         return;
       }
@@ -341,8 +343,6 @@ const serviceSchema = {
 
         localStorage.setItem(LAST_SUBMIT_KEY, String(now));
         form.reset();
-        const renderedAtInput = form.querySelector('input[name="renderedAt"]');
-        if (renderedAtInput) renderedAtInput.value = Date.now().toString();
         setStatus("Received. I'll review and reply by email.", 'success');
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to send. Please try again.';

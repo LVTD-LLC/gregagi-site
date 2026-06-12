@@ -14,7 +14,7 @@ const urlJson = JSON.stringify(url);
 <div class="blog-read-actions" data-blog-read-actions>
   <button type="button" class="read-actions-trigger" aria-haspopup="menu" aria-expanded="false">
     Read with
-    <span class="caret" aria-hidden="true">v</span>
+    <span class="caret" aria-hidden="true"></span>
   </button>
 
   <div class="read-actions-menu" role="menu" hidden>
@@ -54,7 +54,13 @@ const urlJson = JSON.stringify(url);
     border-color: var(--accent-2);
   }
 
-  .caret { font-size: 0.85rem; }
+  .caret {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
 
   .read-actions-menu {
     position: absolute;
