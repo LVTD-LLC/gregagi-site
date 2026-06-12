@@ -110,6 +110,9 @@ const jsonLd = serializeJsonLd({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
@@ -141,10 +144,6 @@ const jsonLd = serializeJsonLd({
 
     <script is:inline type="application/ld+json" set:html={jsonLd}></script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
     <script defer data-domain="gregagi.com" src="https://plausible-v2.cr.lvtd.dev/js/script.file-downloads.outbound-links.js"></script>
     <script is:inline>
       window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
@@ -170,30 +169,55 @@ const jsonLd = serializeJsonLd({
         --font-sans: "Spline Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
 
+        --bg: #08111f;
         --bg: oklch(0.145 0.036 252);
+        --bg-2: #101d31;
         --bg-2: oklch(0.18 0.046 245);
+        --bg-3: #050914;
         --bg-3: oklch(0.105 0.03 260);
+        --surface: #142235;
         --surface: oklch(0.205 0.041 248);
+        --surface-2: #1b2c43;
         --surface-2: oklch(0.245 0.048 244);
+        --surface-strong: #0d1829;
         --surface-strong: oklch(0.17 0.037 254);
+        --surface-contrast: #89f09b;
         --surface-contrast: oklch(0.92 0.155 148);
+        --text: #f0f7fb;
         --text: oklch(0.965 0.014 240);
+        --muted: #a8bac7;
         --muted: oklch(0.76 0.038 242);
+        --muted-strong: #c2d0d8;
         --muted-strong: oklch(0.84 0.032 242);
+        --ink-on-accent: #06111c;
         --ink-on-accent: oklch(0.135 0.035 252);
+        --line: rgba(240, 247, 251, 0.18);
         --line: color-mix(in oklch, var(--text), transparent 82%);
+        --line-strong: rgba(240, 247, 251, 0.3);
         --line-strong: color-mix(in oklch, var(--text), transparent 70%);
+        --grid-line: rgba(240, 247, 251, 0.08);
         --grid-line: color-mix(in oklch, var(--text), transparent 92%);
+        --accent: #44d96e;
         --accent: oklch(0.84 0.19 148);
+        --accent-2: #55c5e6;
         --accent-2: oklch(0.78 0.155 204);
+        --accent-3: #e8bc42;
         --accent-3: oklch(0.82 0.17 78);
+        --danger: #e26356;
         --danger: oklch(0.73 0.18 28);
+        --warn: #d4a936;
         --warn: oklch(0.84 0.16 78);
+        --success: #38d16d;
         --success: oklch(0.82 0.18 148);
+        --link-color: #77d4ef;
         --link-color: oklch(0.88 0.12 204);
+        --link-hover: #b7edf0;
         --link-hover: oklch(0.94 0.07 190);
+        --focus-ring: #6ce779;
         --focus-ring: oklch(0.88 0.16 148);
+        --field-bg: #0b1424;
         --field-bg: oklch(0.16 0.034 252);
+        --placeholder: #9dafbd;
         --placeholder: oklch(0.72 0.04 242);
         --radius-sm: 8px;
         --radius-md: 10px;
@@ -208,30 +232,55 @@ const jsonLd = serializeJsonLd({
       :root[data-theme='light'] {
         color-scheme: light;
 
+        --bg: #f4f8fa;
         --bg: oklch(0.972 0.008 248);
+        --bg-2: #e7f0f5;
         --bg-2: oklch(0.942 0.014 246);
+        --bg-3: #fbfdfe;
         --bg-3: oklch(0.986 0.004 248);
+        --surface: #fdfefe;
         --surface: oklch(0.995 0.003 248);
+        --surface-2: #e4edf3;
         --surface-2: oklch(0.936 0.016 246);
+        --surface-strong: #d6e4ed;
         --surface-strong: oklch(0.90 0.02 248);
+        --surface-contrast: #122639;
         --surface-contrast: oklch(0.2 0.055 250);
+        --text: #092033;
         --text: oklch(0.185 0.045 250);
+        --muted: #425d72;
         --muted: oklch(0.39 0.047 250);
+        --muted-strong: #213d54;
         --muted-strong: oklch(0.29 0.052 250);
+        --ink-on-accent: #04101b;
         --ink-on-accent: oklch(0.12 0.036 250);
+        --line: rgba(9, 32, 51, 0.16);
         --line: color-mix(in oklch, var(--text), transparent 84%);
+        --line-strong: rgba(9, 32, 51, 0.28);
         --line-strong: color-mix(in oklch, var(--text), transparent 72%);
+        --grid-line: rgba(9, 32, 51, 0.09);
         --grid-line: color-mix(in oklch, var(--text), transparent 91%);
+        --accent: #12ad54;
         --accent: oklch(0.67 0.19 148);
+        --accent-2: #1a91cf;
         --accent-2: oklch(0.58 0.16 217);
+        --accent-3: #b58b18;
         --accent-3: oklch(0.70 0.16 76);
+        --danger: #b13428;
         --danger: oklch(0.54 0.18 28);
+        --warn: #9b7415;
         --warn: oklch(0.62 0.16 72);
+        --success: #0d9344;
         --success: oklch(0.57 0.17 148);
+        --link-color: #0d72bd;
         --link-color: oklch(0.45 0.16 226);
+        --link-hover: #063c8b;
         --link-hover: oklch(0.31 0.17 235);
+        --focus-ring: #0fa64c;
         --focus-ring: oklch(0.56 0.18 148);
+        --field-bg: #fbfdfe;
         --field-bg: oklch(0.988 0.004 248);
+        --placeholder: #5a6972;
         --placeholder: oklch(0.42 0.04 250);
       }
 
@@ -270,7 +319,44 @@ const jsonLd = serializeJsonLd({
           linear-gradient(var(--grid-line) 1px, transparent 1px),
           linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
         background-size: 42px 42px;
+        -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 82%);
         mask-image: linear-gradient(180deg, black 0%, transparent 82%);
+      }
+
+      @supports not (background: color-mix(in oklch, black, white)) {
+        body {
+          background: var(--bg);
+        }
+
+        .site-nav,
+        .card,
+        .module,
+        .panel,
+        .form-panel,
+        .service-panel,
+        .project-row,
+        .post-frame,
+        .blog-toc,
+        .read-actions-trigger,
+        .read-actions-menu,
+        .signup-panel,
+        .newsletter-inline,
+        .commercial-strip,
+        .manifest-strip,
+        .offer-row,
+        .feed-list,
+        .link-card,
+        .standards-section {
+          background: var(--surface);
+        }
+
+        .button-link,
+        .chip,
+        .tag,
+        .topic-pill,
+        .post-tags a {
+          background: var(--surface-2);
+        }
       }
 
       .skip-link {
@@ -325,12 +411,12 @@ const jsonLd = serializeJsonLd({
 
       h2 {
         font-size: clamp(1.65rem, 3vw, 3rem);
-        font-weight: 750;
+        font-weight: 700;
       }
 
       h3 {
         font-size: clamp(1.08rem, 1.45vw, 1.32rem);
-        font-weight: 720;
+        font-weight: 700;
         letter-spacing: -0.018em;
       }
 
@@ -346,7 +432,7 @@ const jsonLd = serializeJsonLd({
 
       strong {
         color: var(--text);
-        font-weight: 720;
+        font-weight: 700;
       }
 
       ul,
@@ -478,7 +564,7 @@ const jsonLd = serializeJsonLd({
         background: var(--surface-strong);
         color: var(--text);
         font: inherit;
-        font-weight: 730;
+        font-weight: 700;
         line-height: 1;
         text-decoration: none;
         cursor: pointer;
