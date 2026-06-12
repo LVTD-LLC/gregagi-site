@@ -8,16 +8,12 @@
 
 <style>
   .blog-toc {
-    margin: 0 0 1.35rem;
+    margin: clamp(1rem, 3vw, 1.6rem) 0;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.035);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklch, var(--surface-strong), transparent 12%);
     overflow: hidden;
-  }
-
-  :root[data-theme='light'] .blog-toc {
-    background: rgba(255, 255, 255, 0.68);
   }
 
   .blog-toc summary {
@@ -25,11 +21,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 0.75rem 0.9rem;
+    gap: 0.85rem;
+    padding: 0.78rem 0.95rem;
     color: var(--text);
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 760;
     list-style: none;
   }
 
@@ -39,16 +35,16 @@
 
   .blog-toc summary::after {
     content: '+';
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-items: center;
     width: 1.35rem;
     height: 1.35rem;
     flex: 0 0 auto;
     border: 1px solid var(--line);
     border-radius: 999px;
     color: var(--muted);
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-weight: 800;
     line-height: 1;
   }
 
@@ -57,70 +53,62 @@
   }
 
   .blog-toc[open] summary::after {
-    content: '–';
+    content: '-';
   }
 
   .blog-toc-hint {
     margin-left: auto;
     color: var(--muted);
-    font-size: 0.86rem;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
   }
 
   .blog-toc-list {
     list-style: none;
-    margin: 0;
-    padding: 0.65rem;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: 0.35rem;
+    margin: 0;
+    padding: 0.65rem;
   }
 
   .blog-toc-list a,
   .blog-toc-list a:visited {
     display: block;
-    padding: 0.55rem 0.65rem;
-    border-radius: 10px;
-    text-decoration: none;
-    color: var(--link-color);
+    padding: 0.56rem 0.65rem;
     border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--muted-strong);
     line-height: 1.35;
+    text-decoration: none;
   }
 
   .blog-toc-list a:hover,
   .blog-toc-list a:visited:hover {
     border-color: var(--line);
-    color: var(--link-color-hover);
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  :root[data-theme='light'] .blog-toc-list a:hover,
-  :root[data-theme='light'] .blog-toc-list a:visited:hover {
-    background: rgba(47, 102, 183, 0.08);
+    color: var(--text);
+    background: color-mix(in oklch, var(--surface-2), transparent 40%);
   }
 
   .blog-toc-list a.active,
   .blog-toc-list a.active:visited {
     color: var(--text);
-    border-color: var(--line-strong);
-    background: rgba(157, 210, 255, 0.14);
-  }
-
-  :root[data-theme='light'] .blog-toc-list a.active,
-  :root[data-theme='light'] .blog-toc-list a.active:visited {
-    background: rgba(47, 102, 183, 0.12);
+    border-color: color-mix(in oklch, var(--accent), transparent 45%);
+    background: color-mix(in oklch, var(--accent), transparent 86%);
   }
 
   @media (max-width: 640px) {
     .blog-toc summary {
       align-items: flex-start;
       flex-direction: column;
-      gap: 2px;
+      gap: 0.1rem;
     }
 
     .blog-toc summary::after {
       position: absolute;
       right: 0.9rem;
+      top: 0.78rem;
     }
 
     .blog-toc-hint {

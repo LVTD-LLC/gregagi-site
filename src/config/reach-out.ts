@@ -23,15 +23,15 @@ const reachOutConfig: {
     openclaw: {
       emailSubject: 'OpenClaw Done-For-You Inquiry',
       labels: {
-        homepage: 'Reach out →',
-        servicePage: 'Reach out via email →',
+        homepage: 'Reach out',
+        servicePage: 'Reach out via email',
       },
     },
     mvp: {
       emailSubject: 'MVP Done-For-You Inquiry',
       labels: {
-        homepage: 'Reach out →',
-        servicePage: 'Start via email →',
+        homepage: 'Reach out',
+        servicePage: 'Start via email',
       },
     },
   },

@@ -13,17 +13,17 @@ const urlJson = JSON.stringify(url);
 
 <div class="blog-read-actions" data-blog-read-actions>
   <button type="button" class="read-actions-trigger" aria-haspopup="menu" aria-expanded="false">
-    ✨ Read with…
-    <span class="caret" aria-hidden="true">▾</span>
+    Read with
+    <span class="caret" aria-hidden="true">v</span>
   </button>
 
   <div class="read-actions-menu" role="menu" hidden>
-    <button type="button" role="menuitem" data-action="claw">✨ Read with your Claw</button>
-    <button type="button" role="menuitem" data-action="claude">✹ Read with Claude</button>
-    <button type="button" role="menuitem" data-action="chatgpt">◌ Read with ChatGPT</button>
+    <button type="button" role="menuitem" data-action="claw">Read with your Claw</button>
+    <button type="button" role="menuitem" data-action="claude">Read with Claude</button>
+    <button type="button" role="menuitem" data-action="chatgpt">Read with ChatGPT</button>
     <hr />
-    <button type="button" role="menuitem" data-action="copy-text">📄 Copy text</button>
-    <button type="button" role="menuitem" data-action="copy-markdown">📝 Copy markdown</button>
+    <button type="button" role="menuitem" data-action="copy-text">Copy text</button>
+    <button type="button" role="menuitem" data-action="copy-markdown">Copy markdown</button>
   </div>
 
   <p class="read-actions-status" aria-live="polite"></p>
@@ -42,16 +42,16 @@ const urlJson = JSON.stringify(url);
     gap: 8px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
-    background: var(--panel-strong);
+    background: var(--surface-strong);
     color: var(--text);
     font: inherit;
     font-weight: 600;
-    padding: 8px 14px;
+    padding: 0.58rem 0.85rem;
     cursor: pointer;
   }
 
   .read-actions-trigger:hover {
-    border-color: var(--accent);
+    border-color: var(--accent-2);
   }
 
   .caret { font-size: 0.85rem; }
@@ -64,16 +64,11 @@ const urlJson = JSON.stringify(url);
     width: auto;
     min-width: 0;
     max-width: calc(100vw - 24px);
-    padding: 8px;
-    border-radius: 14px;
+    padding: 0.45rem;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line-strong);
-    background: #111a31;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
-    z-index: 40;
-  }
-
-  :root[data-theme='light'] .read-actions-menu {
-    background: #ffffff;
+    background: var(--surface-strong);
+    z-index: var(--z-menu);
   }
 
   .read-actions-menu button {
@@ -81,25 +76,17 @@ const urlJson = JSON.stringify(url);
     width: auto;
     text-align: left;
     border: 0;
-    border-radius: 10px;
-    background: #111a31;
+    border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--text);
     font: inherit;
-    padding: 9px 10px;
+    padding: 0.58rem 0.68rem;
     cursor: pointer;
     white-space: nowrap;
   }
 
-  :root[data-theme='light'] .read-actions-menu button {
-    background: #ffffff;
-  }
-
   .read-actions-menu button:hover {
-    background: #1b2847;
-  }
-
-  :root[data-theme='light'] .read-actions-menu button:hover {
-    background: #eef5ff;
+    background: color-mix(in oklch, var(--surface-2), transparent 36%);
   }
 
   .read-actions-menu hr {

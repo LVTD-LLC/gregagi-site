@@ -4,9 +4,12 @@ const listmonkListId = import.meta.env.PUBLIC_LISTMONK_LIST_ID ?? '32772995-e666
 const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 ---
 
-<section class="blog-newsletter card" data-blog-newsletter>
-  <h3>Get practical build notes</h3>
-  <p class="muted">New posts, real operator lessons, no fluff.</p>
+<section class="blog-newsletter" data-blog-newsletter>
+  <div>
+    <p class="kicker">Keep reading</p>
+    <h3>Get practical build notes</h3>
+    <p>New posts, real operator lessons, no filler.</p>
+  </div>
 
   <form class="blog-newsletter-form" novalidate>
     <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
@@ -24,63 +27,42 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 
 <style>
   .blog-newsletter {
-    margin-top: 24px;
-    max-width: 78ch;
-    margin-inline: auto;
-    padding: 16px;
-    border-radius: 16px;
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    padding: clamp(1rem, 2.4vw, 1.35rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background:
+      linear-gradient(140deg, color-mix(in oklch, var(--accent), transparent 86%), transparent 52%),
+      color-mix(in oklch, var(--surface-strong), transparent 10%);
   }
 
   .blog-newsletter h3 {
-    margin-bottom: 6px;
+    margin-top: 0.45rem;
+  }
+
+  .blog-newsletter p:not(.kicker) {
+    margin-top: 0.45rem;
+    color: var(--muted);
   }
 
   .blog-newsletter .small {
+    margin-top: 0;
     font-size: 0.9rem;
-    margin-top: 8px;
   }
 
   .blog-newsletter-form {
-    margin-top: 10px;
     display: grid;
     grid-template-columns: 1.25fr 1fr auto;
-    gap: 10px;
-  }
-
-  .blog-newsletter-form input {
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    padding: 10px 12px;
-    font: inherit;
-  }
-
-  .blog-newsletter-form button {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    padding: 9px 14px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .blog-newsletter-form button:hover:enabled {
-    border-color: rgba(170, 190, 255, 0.35);
+    gap: 0.7rem;
   }
 
   .status {
     min-height: 1.3rem;
-    margin-top: 8px;
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 700;
   }
-
-  .status[data-tone='success'] { color: var(--accent-3); }
-  .status[data-tone='warn'] { color: #ffd27c; }
-  .status[data-tone='error'] { color: #ff8f8f; }
 
   .hp {
     position: absolute;
@@ -154,7 +136,7 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         return;
       }
 
-      setStatus('Submitting…');
+      setStatus('Submitting...');
 
       try {
         const response = await fetch(`${listmonkApiBase}/api/public/subscription`, {

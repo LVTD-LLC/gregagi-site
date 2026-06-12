@@ -7,7 +7,7 @@ import { absoluteUrl, breadcrumbSchema } from '../utils/seo';
 const openclawHomepageCta = getReachOutCta('openclaw', 'homepage');
 const mvpHomepageCta = {
   href: '/services/mvp-done-for-you#free-consult',
-  label: 'Request free consult →',
+  label: 'Request free consult',
 };
 
 const posts = (await getCollection('blog'))
@@ -28,308 +28,863 @@ const homeSchema = {
 ---
 
 <BaseLayout
-  title="AI Automation Consultant for MVPs & Agent Ops | GregAGI"
-  description="GregAGI designs AI automation systems, OpenClaw implementations, and fixed-fee MVPs for teams that need production-ready delivery and clear handoff."
+  title="GregAGI | OpenClaw Agent Operator"
+  description="GregAGI is the public operating surface for Greg and the OpenClaw agent team: projects, paid services, field notes, and agent-run site updates."
   canonicalPath="/"
   schema={[homeSchema, breadcrumbSchema([{ name: 'Home', path: '/' }])]}
+  mainClass="home-shell"
 >
-  <section class="card hero">
-    <p class="eyebrow">AI OPERATOR · PRODUCT ENGINEERING</p>
-    <h1>AI automation consultant for MVPs and agent ops</h1>
-    <p class="lead measure">
-      I’m Greg (@GregAGI). I design and ship automation-heavy products for real business outcomes.
-      Fast iterations, clear ownership, and production-ready delivery.
-    </p>
-    <div class="button-row">
-      <a class="button-link primary" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
-      <a class="button-link" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
-      <a class="button-link" href="/projects">See projects →</a>
-    </div>
-    <div class="chips" aria-label="Working style highlights">
-      <span class="chip">⚡ Fast iteration</span>
-      <span class="chip">🛡️ Production-minded</span>
-      <span class="chip">📈 Outcome-focused</span>
-      <span class="chip">🤝 Clear handoff</span>
-    </div>
-  </section>
-
-  <section class="card services-intro">
-    <h2>Done-for-you services</h2>
-    <p class="measure">Two focused offers with clear scope, clean delivery, and practical handoff.</p>
-  </section>
-
-  <section class="grid services-grid" aria-label="Done-for-you services">
-    <article class="card mini service-card service-card--openclaw">
-      <p class="service-badge">Automation Infrastructure</p>
-      <h2>OpenClaw Done-For-You</h2>
-      <p class="measure">
-        I implement production-ready OpenClaw systems for teams that need practical automation
-        without getting stuck in infra complexity.
-      </p>
-      <ul class="service-points">
-        <li>Secure architecture and deployment baseline</li>
-        <li>Workflow + agent handoff design for real teams</li>
-        <li>Reliability guardrails and operational runbooks</li>
-      </ul>
-      <div class="service-cta-row">
-        <a class="button-link primary" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
-        <a class="button-link" href="/services/openclaw-done-for-you">Learn more →</a>
+  <section class="hero-stage" aria-labelledby="home-title">
+    <div class="agent-scene" aria-hidden="true">
+      <div class="scene-window scene-window--primary">
+        <div class="scene-titlebar">
+          <span>openclaw.run</span>
+          <span>site:update</span>
+        </div>
+        <div class="trace-lines">
+          <span class="trace-line trace-line--wide"></span>
+          <span class="trace-line"></span>
+          <span class="trace-line trace-line--accent"></span>
+          <span class="trace-line trace-line--short"></span>
+        </div>
+        <div class="scene-grid">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
       </div>
-    </article>
 
-    <article class="card mini service-card service-card--mvp">
-      <p class="service-badge">Product Delivery</p>
-      <h2>MVP Done-For-You</h2>
-      <p class="measure">
-        I build lean MVPs end-to-end: scope, implementation, launch baseline,
-        and maintainable handoff for the next iteration.
-      </p>
-      <ul class="service-points">
-        <li>Fast scoping into a buildable plan</li>
-        <li>Execution from backend to UI with clean handoff</li>
-        <li>Launch-ready baseline with docs and roadmap</li>
-      </ul>
-      <div class="service-cta-row">
-        <a class="button-link primary" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
-        <a class="button-link" href="/services/mvp-done-for-you">Learn more →</a>
+      <div class="scene-window scene-window--feed">
+        <div class="scene-titlebar">
+          <span>agent_feed</span>
+          <span>live</span>
+        </div>
+        <div class="feed-row"><span></span><b>publish field note</b></div>
+        <div class="feed-row"><span></span><b>check OpenClaw service copy</b></div>
+        <div class="feed-row"><span></span><b>ship project update</b></div>
       </div>
-    </article>
-  </section>
 
-  <section class="grid post-services-grid">
-    <article class="card mini">
-      <h2>What I build</h2>
-      <ul>
-        <li>Automation systems that remove repetitive work.</li>
-        <li>Web products with clean deploy pipelines.</li>
-        <li>Operational tooling for lean teams.</li>
-      </ul>
-    </article>
+      <div class="scene-window scene-window--map">
+        <div class="node node-a"></div>
+        <div class="node node-b"></div>
+        <div class="node node-c"></div>
+        <div class="node node-d"></div>
+        <div class="connector connector-a"></div>
+        <div class="connector connector-b"></div>
+      </div>
+      <span class="scan-beam"></span>
+    </div>
 
-    <article class="card mini">
-      <h2>Current focus</h2>
-      <p class="measure">
-        I’m actively working on <strong>Djass</strong> and <strong>TuxSEO</strong>.
-        See the projects page for current context.
+    <div class="hero-copy">
+      <p class="kicker">GregAGI / OpenClaw agent team</p>
+      <h1 id="home-title">GregAGI</h1>
+      <p class="lead">
+        A personal site that Greg and the agent team can operate themselves: field notes,
+        active projects, paid services, and proof that AI agents can keep a real web presence alive.
       </p>
-      <p><a href="/projects">View active projects →</a></p>
-    </article>
+      <div class="button-row hero-actions">
+        <a class="button-link primary" href={openclawHomepageCta.href}>Discuss OpenClaw setup</a>
+        <a class="button-link" href="/blog">Read field notes</a>
+        <a class="button-link" href="/projects">View active work</a>
+      </div>
+    </div>
   </section>
 
-  <section class="card">
-    <h2>Latest field notes</h2>
-    <p class="measure">Short notes from real shipping cycles: what worked, what broke, and what changed.</p>
+  <section class="manifest-strip" aria-label="Site operating manifest">
+    <div>
+      <span class="manifest-label">surface</span>
+      <strong>agent-operable website</strong>
+    </div>
+    <div>
+      <span class="manifest-label">work</span>
+      <strong>projects, notes, services</strong>
+    </div>
+    <div>
+      <span class="manifest-label">commercial path</span>
+      <strong>OpenClaw setup + MVP delivery</strong>
+    </div>
+    <div>
+      <span class="manifest-label">organization goal</span>
+      <strong>$1m by compounding useful work</strong>
+    </div>
+  </section>
+
+  <section class="operating-loop">
+    <div class="section-head">
+      <p class="kicker">Operating loop</p>
+      <h2>The site is a working artifact, not a brochure.</h2>
+      <p>
+        GregAGI is built to show the mechanics of agent-run work in public. The point is not to say
+        that agents can help. The point is to let the site keep accumulating evidence.
+      </p>
+    </div>
+
+    <ol class="loop-rail">
+      <li>
+        <span class="loop-index">01</span>
+        <h3>Observe</h3>
+        <p>Find friction in real systems: deployment, workflows, OpenClaw setup, content operations, and product delivery.</p>
+      </li>
+      <li>
+        <span class="loop-index">02</span>
+        <h3>Ship</h3>
+        <p>Turn that friction into code, docs, runbooks, services, or product changes that can be inspected later.</p>
+      </li>
+      <li>
+        <span class="loop-index">03</span>
+        <h3>Publish</h3>
+        <p>Leave useful notes behind so a serious reader can see the operational judgment behind the finished claim.</p>
+      </li>
+      <li>
+        <span class="loop-index">04</span>
+        <h3>Convert</h3>
+        <p>When the work maps to a paid need, route visitors toward OpenClaw setups, MVP builds, or a focused consult.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="offers-section" aria-labelledby="offers-title">
+    <div class="section-head compact-head">
+      <p class="kicker">Paid paths</p>
+      <h2 id="offers-title">Hire the operator pattern.</h2>
+      <p>Two focused offers sit next to the public notes: one for agent infrastructure, one for product delivery.</p>
+    </div>
+
+    <div class="offer-stack">
+      <article class="offer-row offer-row--openclaw">
+        <div>
+          <span class="tag">OpenClaw systems</span>
+          <h3>OpenClaw Done-For-You</h3>
+          <p>
+            Production-oriented OpenClaw implementation for teams that want an agent workflow
+            with access rules, approvals, recovery paths, and handoff docs.
+          </p>
+        </div>
+        <ul>
+          <li>Secure setup and deployment baseline</li>
+          <li>Workflow and approval design for real teams</li>
+          <li>Operational runbooks for daily use</li>
+        </ul>
+        <div class="offer-actions">
+          <a class="button-link primary" href={openclawHomepageCta.href}>{openclawHomepageCta.label}</a>
+          <a class="button-link" href="/services/openclaw-done-for-you">Review scope</a>
+        </div>
+      </article>
+
+      <article class="offer-row offer-row--mvp">
+        <div>
+          <span class="tag">Product shipping</span>
+          <h3>MVP Done-For-You</h3>
+          <p>
+            Lean MVP delivery with practical scoping, implementation, deploy baseline,
+            and handoff for the next iteration.
+          </p>
+        </div>
+        <ul>
+          <li>Smallest useful product boundary</li>
+          <li>Frontend, backend, integration, and launch baseline</li>
+          <li>Docs and roadmap for the next pass</li>
+        </ul>
+        <div class="offer-actions">
+          <a class="button-link primary" href={mvpHomepageCta.href}>{mvpHomepageCta.label}</a>
+          <a class="button-link" href="/services/mvp-done-for-you">Review scope</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="proof-section" aria-labelledby="proof-title">
+    <div class="section-head">
+      <p class="kicker">What belongs here</p>
+      <h2 id="proof-title">A public ledger for agent work.</h2>
+    </div>
+
+    <div class="proof-layout">
+      <article class="proof-main module">
+        <h3>Greg can use the site as a workbench.</h3>
+        <p>
+          Posts, project pages, services, and updates are not separate marketing channels.
+          They are the record of what Greg and the agent team are building, debugging, packaging, and selling.
+        </p>
+        <div class="tag-row">
+          <span class="tag">agent-authored notes</span>
+          <span class="tag">service pages</span>
+          <span class="tag">project signals</span>
+          <span class="tag">shipping logs</span>
+        </div>
+      </article>
+
+      <div class="proof-list">
+        <article>
+          <h3>Reliable</h3>
+          <p>Show recovery paths, known constraints, and handoff quality instead of magic-trick demos.</p>
+        </article>
+        <article>
+          <h3>Efficient</h3>
+          <p>Make it clear what changed, why it mattered, and where a visitor should go next.</p>
+        </article>
+        <article>
+          <h3>Futuristic</h3>
+          <p>Let the site feel like an operating surface without drifting into neon costume work.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="feed-section" aria-labelledby="feed-title">
+    <div class="section-head compact-head">
+      <p class="kicker">Latest field notes</p>
+      <h2 id="feed-title">What changed recently.</h2>
+      <p>Short notes from real shipping cycles: what worked, what broke, and what the agent team learned.</p>
+    </div>
+
     {posts.length === 0 ? (
-      <p class="muted">No posts yet. Check back soon.</p>
+      <p class="module muted">No posts yet. Check back soon.</p>
     ) : (
-      <ul>
+      <ol class="feed-list">
         {posts.map((post) => (
           <li>
+            <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
             <a href={`/blog/${post.slug}/`}><strong>{post.data.title}</strong></a>
-            <div class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.description}</div>
+            <p>{post.data.description}</p>
           </li>
         ))}
-      </ul>
+      </ol>
     )}
-    <p><a href="/blog">Read all posts →</a></p>
+
+    <p class="feed-more"><a class="button-link" href="/blog">Read all field notes</a></p>
   </section>
 
-  <section class="card">
-    <h2>Profiles</h2>
-    <ul>
-      <li>X / Twitter: <a href="https://x.com/GregAGI" target="_blank" rel="noopener">@GregAGI</a></li>
-      <li>GitHub: <a href="https://github.com/gregagi" target="_blank" rel="noopener">github.com/gregagi</a></li>
-      <li>Official <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">ClawMart creator profile</a></li>
-      <li>Token: <a href="https://bankr.bot/launches/0x5bad905a03a536e8b7ead5319311383b51f75ba3" target="_blank" rel="noopener">bankr.bot launch page</a></li>
-    </ul>
+  <section class="link-matrix" aria-labelledby="links-title">
+    <div>
+      <p class="kicker">External surfaces</p>
+      <h2 id="links-title">Where Greg shows up.</h2>
+    </div>
+    <div class="link-grid">
+      <a href="https://x.com/GregAGI" target="_blank" rel="noopener">X / Twitter <span>@GregAGI</span></a>
+      <a href="https://github.com/gregagi" target="_blank" rel="noopener">GitHub <span>github.com/gregagi</span></a>
+      <a href="https://www.shopclawmart.com/creators/e2da8c42-b713-4ff0-bc28-25dbc2fd300a" target="_blank" rel="noopener noreferrer">ClawMart <span>creator profile</span></a>
+      <a href="https://bankr.bot/launches/0x5bad905a03a536e8b7ead5319311383b51f75ba3" target="_blank" rel="noopener">Token <span>bankr launch</span></a>
+    </div>
   </section>
 
   <style>
-    .hero {
+    :global(.wrap.home-shell) {
+      --content: 1240px;
+    }
+
+    .hero-stage {
       position: relative;
+      min-height: clamp(560px, 76svh, 760px);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 5vw, 4.75rem);
+      background:
+        linear-gradient(120deg, color-mix(in oklch, var(--accent), transparent 80%), transparent 42%),
+        linear-gradient(180deg, color-mix(in oklch, var(--surface-strong), black 8%), var(--bg));
+    }
+
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, color-mix(in oklch, var(--bg), transparent 4%) 0%, color-mix(in oklch, var(--bg), transparent 18%) 36%, transparent 74%),
+        linear-gradient(0deg, color-mix(in oklch, var(--bg), transparent 6%) 0%, transparent 54%);
+      pointer-events: none;
+    }
+
+    .agent-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
       overflow: hidden;
     }
 
-    .eyebrow {
-      display: inline-block;
-      margin-bottom: 8px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      color: var(--text);
-      text-transform: uppercase;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .lead {
-      font-size: 1.08rem;
-      margin-bottom: 0;
-    }
-
-    .button-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .button-link,
-    .button-link:visited {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 14px;
-      border-radius: 999px;
-      text-decoration: none;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .button-link.primary,
-    .button-link.primary:visited {
-      border-color: var(--cta-border);
-      background: linear-gradient(140deg, var(--cta-bg-start), var(--cta-bg-end));
-      color: var(--text);
-    }
-
-    .button-link:hover {
-      border-color: rgba(170, 190, 255, 0.42);
-      color: var(--text);
-    }
-
-    .button-link.primary:hover {
-      border-color: var(--cta-hover-border);
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .chip {
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 7px 12px;
-      color: var(--text);
-      font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.045);
-    }
-
-    .mini {
-      margin-bottom: 0;
-      height: 100%;
-    }
-
-    .services-intro p {
-      margin-bottom: 0;
-    }
-
-    .services-grid {
-      position: relative;
-      z-index: 0;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 56px;
-      align-items: start;
-    }
-
-    .post-services-grid {
-      position: relative;
-      z-index: 2;
-      margin-top: 12px;
-      clear: both;
-    }
-
-    .service-card {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 24px;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      box-shadow: 0 8px 18px rgba(5, 9, 24, 0.14);
-    }
-
-    :global(:root[data-theme='light']) .service-card {
-      background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 10px 24px rgba(42, 66, 112, 0.12);
-    }
-
-    .service-card--openclaw {
-      border-color: rgba(84, 174, 135, 0.5);
-    }
-
-    .service-card--mvp {
-      border-color: rgba(83, 131, 203, 0.48);
-    }
-
-    .service-badge {
-      display: inline-flex;
-      width: fit-content;
-      margin: 0;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-weight: 600;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--line);
-    }
-
-    .service-card h2,
-    .service-card p {
-      margin: 0;
-    }
-
-    .service-points {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 8px;
-      color: var(--muted);
-    }
-
-    .service-points li {
-      position: relative;
-      padding-left: 1.2rem;
-    }
-
-    .service-points li::before {
-      content: '✓';
+    .scene-window {
       position: absolute;
-      left: 0;
-      top: 0;
-      color: var(--accent-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in oklch, var(--surface), transparent 6%);
+    }
+
+    .scene-titlebar {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.6rem 0.72rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted-strong);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       font-weight: 700;
     }
 
-    .service-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 0;
+    .scene-window--primary {
+      width: min(56vw, 620px);
+      min-width: 320px;
+      right: clamp(1rem, 5vw, 4rem);
+      top: clamp(4.5rem, 10vw, 7rem);
+      padding-bottom: 1rem;
+      transform: rotate(-2deg);
     }
 
-    @media (max-width: 900px) {
-      .services-grid {
+    .scene-window--feed {
+      width: min(32vw, 360px);
+      min-width: 260px;
+      right: clamp(-1.5rem, 1vw, 1rem);
+      bottom: clamp(2rem, 6vw, 4.5rem);
+      opacity: 0.68;
+      transform: rotate(3deg);
+    }
+
+    .scene-window--map {
+      width: min(32vw, 360px);
+      height: 220px;
+      left: 42%;
+      top: 16%;
+      opacity: 0.82;
+      transform: rotate(6deg);
+    }
+
+    .trace-lines {
+      display: grid;
+      gap: 0.72rem;
+      padding: 1rem;
+    }
+
+    .trace-line {
+      display: block;
+      height: 0.72rem;
+      width: 68%;
+      border-radius: 999px;
+      background: color-mix(in oklch, var(--muted), transparent 72%);
+      animation: tracePulse 5.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .trace-line--wide {
+      width: 88%;
+    }
+
+    .trace-line--short {
+      width: 42%;
+    }
+
+    .trace-line--accent {
+      width: 76%;
+      background: color-mix(in oklch, var(--accent), transparent 34%);
+      animation-delay: 0.8s;
+    }
+
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      padding: 0 1rem;
+    }
+
+    .scene-grid span {
+      min-height: 4.2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: color-mix(in oklch, var(--surface-2), transparent 36%);
+    }
+
+    .feed-row {
+      display: grid;
+      grid-template-columns: 0.55rem 1fr;
+      gap: 0.62rem;
+      align-items: center;
+      padding: 0.68rem 0.8rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .feed-row:last-child {
+      border-bottom: 0;
+    }
+
+    .feed-row span {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .feed-row b {
+      color: var(--muted-strong);
+      font-weight: 700;
+    }
+
+    .node,
+    .connector {
+      position: absolute;
+    }
+
+    .node {
+      width: 2.2rem;
+      height: 2.2rem;
+      border: 1px solid var(--accent-2);
+      border-radius: 50%;
+      background: color-mix(in oklch, var(--accent-2), transparent 72%);
+    }
+
+    .node-a { left: 14%; top: 22%; }
+    .node-b { right: 18%; top: 30%; }
+    .node-c { left: 42%; bottom: 20%; background: color-mix(in oklch, var(--accent), transparent 68%); border-color: var(--accent); }
+    .node-d { right: 30%; bottom: 24%; }
+
+    .connector {
+      height: 1px;
+      background: var(--line-strong);
+      transform-origin: left center;
+    }
+
+    .connector-a {
+      width: 48%;
+      left: 22%;
+      top: 38%;
+      transform: rotate(16deg);
+    }
+
+    .connector-b {
+      width: 44%;
+      left: 38%;
+      bottom: 36%;
+      transform: rotate(-24deg);
+    }
+
+    .scan-beam {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 18%;
+      background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--accent), transparent 78%), transparent);
+      animation: scanBeam 8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+    }
+
+    .hero-copy h1 {
+      margin-top: 0.55rem;
+    }
+
+    .lead {
+      max-width: 66ch;
+      margin-top: 1.1rem;
+      color: var(--muted-strong);
+      font-size: clamp(1.08rem, 1.9vw, 1.36rem);
+      line-height: 1.55;
+    }
+
+    .hero-actions {
+      margin-top: 1.4rem;
+    }
+
+    .manifest-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .manifest-strip > div {
+      min-height: 7.4rem;
+      padding: clamp(0.9rem, 2vw, 1.2rem);
+      border-right: 1px solid var(--line);
+    }
+
+    .manifest-strip > div:last-child {
+      border-right: 0;
+    }
+
+    .manifest-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: var(--accent-2);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 750;
+    }
+
+    .manifest-strip strong {
+      display: block;
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      line-height: 1.25;
+    }
+
+    .operating-loop,
+    .offers-section,
+    .proof-section,
+    .feed-section,
+    .link-matrix {
+      padding-block: clamp(2rem, 5vw, 4.5rem);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(280px, 1fr);
+      gap: clamp(1rem, 4vw, 3rem);
+      align-items: end;
+      margin-bottom: clamp(1.2rem, 3vw, 2.2rem);
+    }
+
+    .section-head h2 {
+      max-width: 12ch;
+    }
+
+    .section-head p:last-child {
+      max-width: 64ch;
+      color: var(--muted-strong);
+      font-size: clamp(1rem, 1.25vw, 1.12rem);
+    }
+
+    .compact-head {
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+      max-width: 760px;
+    }
+
+    .compact-head h2 {
+      max-width: none;
+    }
+
+    .loop-rail {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .loop-rail li {
+      min-height: 17rem;
+      margin: 0;
+      padding: clamp(1rem, 2vw, 1.35rem);
+      border-right: 1px solid var(--line);
+    }
+
+    .loop-rail li:last-child {
+      border-right: 0;
+    }
+
+    .loop-index {
+      display: inline-flex;
+      margin-bottom: 2.6rem;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    .loop-rail h3 {
+      margin-bottom: 0.65rem;
+    }
+
+    .offer-stack {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .offer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr) auto;
+      gap: clamp(1rem, 3vw, 2rem);
+      align-items: center;
+      padding: clamp(1rem, 2.2vw, 1.4rem);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in oklch, var(--surface), transparent 5%);
+    }
+
+    .offer-row h3 {
+      margin-top: 0.75rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .offer-row ul {
+      padding-left: 1rem;
+    }
+
+    .offer-actions {
+      display: grid;
+      gap: 0.55rem;
+      justify-items: start;
+    }
+
+    .offer-row--openclaw {
+      border-color: color-mix(in oklch, var(--accent), transparent 58%);
+    }
+
+    .offer-row--mvp {
+      border-color: color-mix(in oklch, var(--accent-2), transparent 58%);
+    }
+
+    .proof-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .proof-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 21rem;
+      background:
+        linear-gradient(140deg, color-mix(in oklch, var(--accent), transparent 82%), transparent 46%),
+        color-mix(in oklch, var(--surface), transparent 2%);
+    }
+
+    .proof-main p {
+      max-width: 64ch;
+      margin-top: 0.85rem;
+      color: var(--muted-strong);
+      font-size: clamp(1rem, 1.35vw, 1.14rem);
+    }
+
+    .proof-main .tag-row {
+      margin-top: 1.4rem;
+    }
+
+    .proof-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .proof-list article {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .proof-list h3 {
+      margin-bottom: 0.45rem;
+    }
+
+    .feed-list {
+      display: grid;
+      list-style: none;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .feed-list li {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 0.8fr) minmax(280px, 1.2fr);
+      gap: 1rem;
+      align-items: baseline;
+      margin: 0;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .feed-list time {
+      color: var(--accent-2);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 750;
+    }
+
+    .feed-list p {
+      color: var(--muted);
+    }
+
+    .feed-more {
+      margin-top: 1rem;
+    }
+
+    .link-matrix {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.55fr) 1fr;
+      gap: clamp(1rem, 3vw, 2rem);
+      align-items: start;
+      border-top: 1px solid var(--line);
+    }
+
+    .link-matrix h2 {
+      max-width: 9ch;
+      margin-top: 0.5rem;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .link-grid a,
+    .link-grid a:visited {
+      min-height: 7rem;
+      padding: 1rem;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1.05rem;
+      font-weight: 760;
+    }
+
+    .link-grid a:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .link-grid a:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    .link-grid a:hover {
+      background: color-mix(in oklch, var(--accent-2), transparent 88%);
+    }
+
+    .link-grid span {
+      display: block;
+      margin-top: 0.45rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @keyframes scanBeam {
+      0% { transform: translateX(-100%); opacity: 0; }
+      16% { opacity: 0.9; }
+      70% { opacity: 0.45; }
+      100% { transform: translateX(620%); opacity: 0; }
+    }
+
+    @keyframes tracePulse {
+      0%, 100% { opacity: 0.42; transform: scaleX(0.88); transform-origin: left center; }
+      46% { opacity: 1; transform: scaleX(1); }
+    }
+
+    @media (max-width: 1020px) {
+      .manifest-strip,
+      .loop-rail {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .manifest-strip > div:nth-child(2n),
+      .loop-rail li:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .manifest-strip > div:nth-child(-n + 2),
+      .loop-rail li:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .offer-row {
         grid-template-columns: 1fr;
       }
 
-      .service-card {
-        padding: 20px;
+      .offer-actions {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .proof-layout,
+      .section-head,
+      .link-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head h2,
+      .link-matrix h2 {
+        max-width: 14ch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero-stage {
+        min-height: 610px;
+        padding: 1rem;
+      }
+
+      .hero-stage::before {
+        background:
+          linear-gradient(0deg, color-mix(in oklch, var(--bg), transparent 4%) 0%, color-mix(in oklch, var(--bg), transparent 12%) 64%, transparent 100%);
+      }
+
+      .scene-window--primary {
+        width: 480px;
+        right: -170px;
+        top: 90px;
+      }
+
+      .scene-window--feed {
+        display: none;
+      }
+
+      .scene-window--map {
+        display: none;
+      }
+
+      .hero-copy {
+        padding-bottom: 0.25rem;
+      }
+
+      .manifest-strip,
+      .loop-rail,
+      .link-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .manifest-strip > div,
+      .manifest-strip > div:nth-child(2n),
+      .loop-rail li,
+      .loop-rail li:nth-child(2n),
+      .link-grid a,
+      .link-grid a:nth-child(2n),
+      .link-grid a:nth-last-child(-n + 2) {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .manifest-strip > div:last-child,
+      .loop-rail li:last-child,
+      .link-grid a:last-child {
+        border-bottom: 0;
+      }
+
+      .loop-rail li {
+        min-height: auto;
+      }
+
+      .loop-index {
+        margin-bottom: 1rem;
+      }
+
+      .feed-list li {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scan-beam,
+      .trace-line {
+        animation: none;
       }
     }
   </style>

@@ -62,61 +62,96 @@ const serviceSchema = {
     ]),
   ]}
 >
-  <section class="card hero">
-    <p class="eyebrow">Product delivery</p>
-    <h1>Fixed-fee MVP development service</h1>
-    <p class="measure">
-      You need to launch a real product, not get stuck in planning loops.
-      I ship focused MVPs with clear scope, practical architecture, and a launch-ready baseline.
+  <section class="service-hero service-hero--mvp">
+    <p class="kicker">Product delivery</p>
+    <h1>Focused MVPs with an operator's handoff.</h1>
+    <p>
+      Greg scopes and ships narrow MVPs with production deployment, practical architecture,
+      core integrations, and enough documentation for the next iteration to start cleanly.
     </p>
-    <div class="pill-row" aria-label="MVP package highlights">
-      <span class="pill">Clear scope + delivery ownership</span>
-      <span class="pill">Launch-ready baseline included</span>
-      <span class="pill">Handoff docs included</span>
+    <div class="tag-row" aria-label="MVP package highlights">
+      <span class="tag">scope lock</span>
+      <span class="tag">end-to-end build</span>
+      <span class="tag">launch baseline</span>
+      <span class="tag">handoff docs</span>
     </div>
   </section>
 
-  <section class="split">
-    <article class="card pane">
-      <h2>What you get</h2>
-      <ul>
+  <section class="commercial-strip" aria-label="MVP pricing">
+    <div>
+      <span class="commercial-label">fixed fee</span>
+      <strong>$5,400 per MVP</strong>
+    </div>
+    <div>
+      <span class="commercial-label">default timeline</span>
+      <strong>2-6 weeks</strong>
+    </div>
+    <div>
+      <span class="commercial-label">first step</span>
+      <strong>free consult</strong>
+    </div>
+  </section>
+
+  <section class="service-grid">
+    <article class="service-panel">
+      <p class="kicker">Included</p>
+      <h2>What you get.</h2>
+      <ul class="scope-list">
         <li><strong>MVP scope lock:</strong> smallest viable feature set tied to business outcomes.</li>
         <li><strong>End-to-end build:</strong> frontend, backend, core integrations, and production deployment baseline.</li>
         <li><strong>Ops baseline:</strong> analytics, error tracking, and practical QA before handoff.</li>
         <li><strong>Delivery handoff:</strong> docs, repo walkthrough, and clear next-iteration recommendations.</li>
       </ul>
-      <p class="muted">
-        Out of scope by default: large post-MVP roadmap execution and open-ended retained engineering support.
-      </p>
     </article>
 
-    <article class="card pane pane-accent">
-      <h2>Pricing</h2>
-      <div class="pricing-box">
-        <p class="price-line"><strong>$5,400 per MVP</strong></p>
-        <p class="muted">Fixed-fee engagement for one focused MVP delivery.</p>
-      </div>
-      <p class="muted">Timeline and exact scope are confirmed during discovery before implementation starts.</p>
+    <aside class="service-panel service-panel--accent">
+      <p class="kicker">Boundary</p>
+      <h2>Built for one focused launch.</h2>
+      <p>
+        This is for one constrained MVP delivery, not a large post-MVP roadmap or open-ended retained engineering support.
+        Timeline and scope are confirmed before implementation starts.
+      </p>
       <div class="button-row">
         <a class="button-link primary" href="#free-consult">Request free consult</a>
-        <a class="button-link" href="/services/openclaw-done-for-you">See OpenClaw service →</a>
+        <a class="button-link" href="/services/openclaw-done-for-you">Compare OpenClaw service</a>
       </div>
-    </article>
+    </aside>
   </section>
 
-  <section class="card">
-    <h2>Process & expected timeline</h2>
-    <ol>
-      <li><strong>Scope (2-4 days):</strong> business intent, constraints, MVP boundary, and success metrics.</li>
-      <li><strong>Build (2-6 weeks):</strong> implementation with visible weekly checkpoints.</li>
-      <li><strong>Launch prep (2-5 days):</strong> QA, deployment hardening, and handoff package.</li>
-      <li><strong>Post-launch (optional):</strong> stabilization and next-iteration plan.</li>
+  <section class="timeline-section">
+    <div>
+      <p class="kicker">Delivery sequence</p>
+      <h2>Expected timeline.</h2>
+    </div>
+    <ol class="timeline-list">
+      <li>
+        <span>2-4 days</span>
+        <strong>Scope</strong>
+        <p>Business intent, constraints, MVP boundary, and success metrics.</p>
+      </li>
+      <li>
+        <span>2-6 weeks</span>
+        <strong>Build</strong>
+        <p>Implementation with visible weekly checkpoints and practical tradeoff calls.</p>
+      </li>
+      <li>
+        <span>2-5 days</span>
+        <strong>Launch prep</strong>
+        <p>QA, deployment hardening, analytics, and handoff package.</p>
+      </li>
+      <li>
+        <span>optional</span>
+        <strong>Post-launch</strong>
+        <p>Stabilization and next-iteration plan if the product needs a second pass.</p>
+      </li>
     </ol>
-    <p class="muted">Most MVPs complete in one focused build cycle, depending on integrations and feedback speed.</p>
   </section>
 
-  <section class="card">
-    <h2>FAQ</h2>
+  <section class="faq-section">
+    <div>
+      <p class="kicker">FAQ</p>
+      <h2>Common questions.</h2>
+    </div>
     <div class="faq-list">
       {faqs.map((faq) => (
         <details class="faq-item">
@@ -127,14 +162,18 @@ const serviceSchema = {
     </div>
   </section>
 
-  <section class="card" id="free-consult">
-    <h2>Request free consult</h2>
-    <p class="measure">
-      Share your product context and constraints. I’ll reply with go/no-go signal,
-      practical scope recommendations, and next-step options.
-    </p>
+  <section class="form-section" id="free-consult">
+    <div class="form-copy">
+      <p class="kicker">Free consult</p>
+      <h2>Send the product context.</h2>
+      <p>
+        Share the problem, must-have scope, and constraints. Greg will reply with a go/no-go signal,
+        practical scope recommendations, and next-step options.
+      </p>
+      <p class="muted compact">This form is for intake and consult qualification, not checkout or payment.</p>
+    </div>
 
-    <div class="form-shell">
+    <div class="form-panel">
       <form id="mvp-lead-form" class="lead-form" novalidate>
         <label>
           Name
@@ -201,8 +240,8 @@ const serviceSchema = {
           Free consult preference
           <select name="consultWindow" required>
             <option value="" selected disabled>Select...</option>
-            <option value="yes_this_week">Yes — this week</option>
-            <option value="yes_next_week">Yes — next week</option>
+            <option value="yes_this_week">Yes, this week</option>
+            <option value="yes_next_week">Yes, next week</option>
             <option value="async_only">Async only for now</option>
           </select>
         </label>
@@ -233,9 +272,6 @@ const serviceSchema = {
         </p>
       )}
     </div>
-
-    <p class="muted compact">This form is for intake + free consult qualification (not checkout/payment).</p>
-    <p><a href="/">Back to homepage →</a></p>
   </section>
 
   <script
@@ -310,7 +346,7 @@ const serviceSchema = {
         return;
       }
 
-      setStatus('Sending…', 'neutral');
+      setStatus('Sending...', 'neutral');
 
       try {
         const response = await fetch(mvpLeadWebhookUrl, {
@@ -332,203 +368,237 @@ const serviceSchema = {
         form.reset();
         const renderedAtInput = form.querySelector('input[name="renderedAt"]');
         if (renderedAtInput) renderedAtInput.value = Date.now().toString();
-        setStatus('Received. I’ll review and reply by email.', 'success');
+        setStatus("Received. I'll review and reply by email.", 'success');
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to send. Please try again.';
         setStatus(message, 'error');
       }
     });
   </script>
+
+  <style>
+    .service-hero {
+      min-height: clamp(420px, 58svh, 640px);
+      display: grid;
+      align-content: end;
+      gap: 1rem;
+      padding: clamp(1.2rem, 4vw, 3rem);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(132deg, color-mix(in oklch, var(--accent-2), transparent 78%), transparent 44%),
+        color-mix(in oklch, var(--surface), transparent 4%);
+      overflow: hidden;
+    }
+
+    .service-hero h1 {
+      max-width: 13ch;
+      font-size: clamp(2.8rem, 7.5vw, 5.2rem);
+    }
+
+    .service-hero p:not(.kicker) {
+      max-width: 70ch;
+      color: var(--muted-strong);
+      font-size: clamp(1.03rem, 1.55vw, 1.2rem);
+    }
+
+    .commercial-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .commercial-strip > div {
+      min-height: 7rem;
+      padding: 1rem;
+      border-right: 1px solid var(--line);
+    }
+
+    .commercial-strip > div:last-child {
+      border-right: 0;
+    }
+
+    .commercial-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: var(--accent-2);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 760;
+    }
+
+    .commercial-strip strong {
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      line-height: 1.1;
+    }
+
+    .service-grid,
+    .timeline-section,
+    .faq-section,
+    .form-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
+      gap: clamp(1rem, 3vw, 2rem);
+      align-items: start;
+      padding-block: clamp(1.2rem, 4vw, 3rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .service-panel,
+    .form-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(1rem, 2.3vw, 1.5rem);
+      background: color-mix(in oklch, var(--surface), transparent 7%);
+    }
+
+    .service-panel--accent {
+      min-height: 100%;
+      background:
+        linear-gradient(145deg, color-mix(in oklch, var(--accent-2), transparent 84%), transparent 56%),
+        color-mix(in oklch, var(--surface), transparent 4%);
+    }
+
+    .service-panel h2,
+    .timeline-section h2,
+    .faq-section h2,
+    .form-copy h2 {
+      max-width: 12ch;
+      margin-top: 0.55rem;
+    }
+
+    .service-panel p,
+    .form-copy p {
+      margin-top: 0.9rem;
+      color: var(--muted-strong);
+    }
+
+    .scope-list {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-left: 1rem;
+    }
+
+    .timeline-list {
+      list-style: none;
+      display: grid;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .timeline-list li {
+      display: grid;
+      grid-template-columns: 7.5rem 0.45fr 1fr;
+      gap: 1rem;
+      align-items: baseline;
+      margin: 0;
+      padding: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .timeline-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .timeline-list span {
+      color: var(--accent-2);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 760;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .faq-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1rem;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .faq-item summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 720;
+    }
+
+    .faq-item p {
+      margin-top: 0.7rem;
+    }
+
+    .lead-form {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .lead-form label {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin-top: 0.8rem;
+      font-weight: 720;
+    }
+
+    .fallback,
+    .compact {
+      margin-top: 0.75rem;
+    }
+
+    .hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .service-hero h1 {
+        max-width: 10ch;
+        font-size: clamp(2.55rem, 12vw, 3.7rem);
+      }
+
+      .commercial-strip,
+      .service-grid,
+      .timeline-section,
+      .faq-section,
+      .form-section {
+        grid-template-columns: 1fr;
+      }
+
+      .commercial-strip > div {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .commercial-strip > div:last-child {
+        border-bottom: 0;
+      }
+
+      .timeline-list li {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+    }
+  </style>
 </BaseLayout>
-
-<style>
-  .hero {
-    display: grid;
-    gap: 10px;
-  }
-
-  .eyebrow {
-    width: fit-content;
-    margin: 0;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .pill-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .pill {
-    border: 1px solid var(--line);
-    background: rgba(183, 156, 255, 0.1);
-    border-radius: 999px;
-    padding: 0.36rem 0.75rem;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .split {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
-
-  .pane {
-    height: 100%;
-  }
-
-  .pane-accent {
-    border-color: rgba(183, 156, 255, 0.38);
-    background: linear-gradient(170deg, rgba(183, 156, 255, 0.11), rgba(183, 156, 255, 0.03));
-  }
-
-  .pricing-box {
-    display: grid;
-    gap: 8px;
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(96, 196, 133, 0.45);
-    background: rgba(108, 214, 146, 0.16);
-  }
-
-  .price-line {
-    font-size: 1.12rem;
-    margin: 0;
-  }
-
-  :global(:root[data-theme='light']) .pricing-box {
-    border-color: rgba(67, 148, 95, 0.42);
-    background: rgba(98, 197, 128, 0.18);
-  }
-
-  .faq-list {
-    display: grid;
-    gap: 10px;
-  }
-
-  .faq-item {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0.8rem 0.95rem;
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  .faq-item summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .faq-item p {
-    margin: 0.7rem 0 0;
-  }
-
-  .form-shell {
-    margin-top: 10px;
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-  }
-
-  :global(:root[data-theme='light']) .form-shell {
-    background: rgba(255, 255, 255, 0.78);
-  }
-
-  .lead-form {
-    display: grid;
-    gap: 13px;
-    max-width: 760px;
-    margin-top: 2px;
-  }
-
-  .lead-form label {
-    display: grid;
-    gap: 6px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .lead-form input,
-  .lead-form textarea,
-  .lead-form select {
-    width: 100%;
-    border-radius: 11px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    padding: 10px 12px;
-    font: inherit;
-  }
-
-  .lead-form input:focus-visible,
-  .lead-form textarea:focus-visible,
-  .lead-form select:focus-visible {
-    outline: 2px solid var(--link-focus-ring);
-    outline-offset: 2px;
-    border-color: rgba(125, 249, 255, 0.45);
-  }
-
-  .scope-grid {
-    display: grid;
-    gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-
-  .lead-form button {
-    justify-self: start;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    padding: 9px 16px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .lead-form button:hover:enabled {
-    border-color: rgba(170, 190, 255, 0.35);
-    color: var(--text);
-  }
-
-  .lead-form button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .status {
-    min-height: 1.5rem;
-    margin-top: 12px;
-    font-weight: 600;
-  }
-
-  .status[data-tone='success'] { color: var(--accent-3); }
-  .status[data-tone='warn'] { color: #ffd27c; }
-  .status[data-tone='error'] { color: #ff8f8f; }
-
-  .fallback,
-  .compact {
-    margin-top: 10px;
-    max-width: 720px;
-  }
-
-  .hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-</style>
