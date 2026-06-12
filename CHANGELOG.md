@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-06-12
+- Added new gregagi.com blog post: `Deploying Plane on CapRover: the AIO, Caddy, and storage proxy gotchas`.
+- Captured the practical Plane self-hosting path on CapRover, including the AIO service layout, the Caddy `localhost` upstream issue, the `/app/plane.env` drift, and the `USE_STORAGE_PROXY=1` fix for project cover uploads.
+
 ## 2026-05-14
 - Added new gregagi.com blog post: `Choosing a workflow orchestrator for agent-friendly ops`.
 - Compared Prefect, Windmill, Dagster, Temporal, Airflow, Kestra, Inngest, and n8n through the lens of AI-agent-maintained operations and recommended a Prefect-first pilot with Windmill as the closest alternative.
