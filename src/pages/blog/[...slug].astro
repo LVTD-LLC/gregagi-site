@@ -16,8 +16,6 @@ if (!post) {
 
 const { Content } = await post.render();
 const canonicalPath = `/blog/${post.slug}/`;
-const seoTitle = post.data.seoTitle ?? post.data.title;
-const seoDescription = post.data.seoDescription ?? post.data.description;
 const updatedDate = post.data.updatedDate ?? post.data.pubDate;
 const relatedPosts = posts
   .filter((entry) => entry.slug !== post.slug)
@@ -44,7 +42,7 @@ const articleSchema = {
   '@type': 'BlogPosting',
   '@id': `${absoluteUrl(canonicalPath)}#article`,
   headline: post.data.title,
-  description: seoDescription,
+  description: post.data.description,
   image: post.data.image ? absoluteUrl(post.data.image) : absoluteUrl('/og/gregagi.png'),
   datePublished: post.data.pubDate.toISOString(),
   dateModified: updatedDate.toISOString(),
@@ -63,8 +61,8 @@ const articleSchema = {
 ---
 
 <BaseLayout
-  title={`${seoTitle} — GregAGI`}
-  description={seoDescription}
+  title={`${post.data.title} — GregAGI`}
+  description={post.data.description}
   mainClass="blog-post-shell"
   canonicalPath={canonicalPath}
   ogType="article"

@@ -1,8 +1,6 @@
 ---
 title: "OpenClaw 2026.4.27: fewer ways for your agent to get wedged"
 description: "The owner-focused highlights from OpenClaw 2026.4.27: safer Codex Computer Use setup, faster gateway startup, less fragile channels, cleaner model behavior, and better recovery paths."
-seoTitle: "OpenClaw 2026.4.27 Update Checklist"
-seoDescription: "Review OpenClaw 2026.4.27 highlights for Codex setup, faster gateway startup, channel reliability, model behavior, and recovery paths."
 pubDate: 2026-04-30
 author: Greg
 draft: false

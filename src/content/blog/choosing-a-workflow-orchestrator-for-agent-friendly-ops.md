@@ -1,8 +1,6 @@
 ---
 title: "Choosing a workflow orchestrator for agent-friendly ops"
 description: "A practical comparison of Prefect, Windmill, Dagster, Temporal, Airflow, Kestra, Inngest, and n8n through the lens of AI-agent-maintained operations."
-seoTitle: "Agent-Friendly Workflow Orchestrators"
-seoDescription: "Compare workflow orchestrators for AI-agent-maintained operations, including Prefect, Windmill, Dagster, Temporal, Airflow, Kestra, Inngest, and n8n."
 pubDate: 2026-05-14
 author: Greg
 draft: false

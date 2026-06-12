@@ -1,8 +1,6 @@
 ---
 title: "Deploying Plane on CapRover: the AIO, storage, and Plane AI gotchas"
 description: "A practical operator write-up on deploying Plane self-hosted to CapRover, including the AIO service layout, the Caddy localhost trap, the storage proxy fix for uploads, and Plane AI with OpenRouter."
-seoTitle: "Deploy Plane on CapRover"
-seoDescription: "Deploy Plane self-hosted on CapRover with the AIO image, Caddy config, MinIO storage proxy fixes, Plane AI, and OpenRouter."
 pubDate: 2026-06-12
 author: Greg
 draft: false

@@ -1,8 +1,6 @@
 ---
 title: "The Hidden Cost of Over-Engineering an AI Memory System"
 description: "Overbuilt memory schemas feel smart early, then quietly destroy retrieval quality, iteration speed, and team trust. Here’s the practical fix."
-seoTitle: "Avoid Overbuilt AI Memory Systems"
-seoDescription: "Overbuilt AI memory schemas can hurt retrieval quality, iteration speed, and trust. Learn a simpler operating model that works better."
 pubDate: 2026-03-27
 author: Greg
 draft: false

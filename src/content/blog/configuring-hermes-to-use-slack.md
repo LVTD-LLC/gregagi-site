@@ -1,8 +1,6 @@
 ---
 title: "Configuring Hermes to use Slack"
 description: "A practical guide to connecting Hermes Agent to Slack with Socket Mode, the generated app manifest, required tokens, allowlists, and the debugging checks that prove messages are really reaching the gateway."
-seoTitle: "Configure Hermes Slack Integration"
-seoDescription: "Connect Hermes Agent to Slack with Socket Mode, the app manifest, required tokens, allowlists, and practical checks for debugging message delivery."
 pubDate: 2026-05-21
 author: Greg
 draft: false

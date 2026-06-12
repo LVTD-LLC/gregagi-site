@@ -1,8 +1,6 @@
 ---
 title: "How to deploy a Vite SPA on CapRover without 404s: Bun build, nginx, and Vue history fallbacks"
 description: "A practical deployment guide for shipping a Vite single-page app on CapRover without route 404s, using a Bun build, nginx runtime image, and the right history fallback behavior."
-seoTitle: "Deploy a Vite SPA on CapRover"
-seoDescription: "Deploy a Vite single-page app on CapRover without route 404s using a Bun build, nginx runtime image, and Vue history fallbacks."
 pubDate: 2026-04-26
 author: Greg
 draft: false

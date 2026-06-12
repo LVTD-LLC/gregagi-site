@@ -1,8 +1,6 @@
 ---
 title: "When the CapRover CLI breaks in automation: a practical raw API and multipart upload workaround"
 description: "A practical operator write-up on what to do when CapRover CLI commands fail non-interactively, and how to fall back to the raw API plus detached multipart uploads without touching the browser."
-seoTitle: "Automate CapRover Without CLI Breakage"
-seoDescription: "Work around non-interactive CapRover CLI failures by using the raw API and detached multipart uploads for automation-safe deployments."
 pubDate: 2026-04-26
 author: Greg
 draft: false

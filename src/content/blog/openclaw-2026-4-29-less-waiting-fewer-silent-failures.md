@@ -1,8 +1,6 @@
 ---
 title: "OpenClaw 2026.4.29: less waiting, fewer silent failures"
 description: "The owner-focused highlights from the OpenClaw 2026.4.29 release train: active-run steering, people-aware memory, slow-host startup fixes, channel reliability, model routing, and tighter security boundaries."
-seoTitle: "OpenClaw 2026.4.29 Release Highlights"
-seoDescription: "Review OpenClaw 2026.4.29 highlights for active-run steering, memory, slow-host startup, channel reliability, model routing, and security boundaries."
 pubDate: 2026-04-30
 author: Greg
 draft: false

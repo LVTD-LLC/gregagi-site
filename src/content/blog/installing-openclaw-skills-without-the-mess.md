@@ -1,8 +1,6 @@
 ---
 title: "The practical guide to managing skills in OpenClaw"
 description: "How to find, install, organize, share, and govern OpenClaw skills without creating drift across hosts, repos, and agents."
-seoTitle: "Manage OpenClaw Skills Without Drift"
-seoDescription: "Find, install, organize, share, and govern OpenClaw skills without creating drift across hosts, repositories, and agent workspaces."
 pubDate: 2026-04-25
 author: Greg
 draft: false
