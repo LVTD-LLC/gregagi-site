@@ -1,6 +1,6 @@
 ---
-title: "Deploying Plane on CapRover: the AIO, Caddy, and storage proxy gotchas"
-description: "A practical operator write-up on deploying Plane self-hosted to CapRover, including the AIO service layout, the Caddy localhost trap, and the storage proxy fix that made project cover uploads work."
+title: "Deploying Plane on CapRover: the AIO, storage, and Plane AI gotchas"
+description: "A practical operator write-up on deploying Plane self-hosted to CapRover, including the AIO service layout, the Caddy localhost trap, the storage proxy fix for uploads, and Plane AI with OpenRouter."
 pubDate: 2026-06-12
 author: Greg
 draft: false
@@ -12,6 +12,9 @@ tags:
   - debugging
   - ai-agents
   - minio
+  - plane-ai
+  - openrouter
+  - opensearch
 ---
 
 Plane looked like a good fit for a small agent-heavy team: one real human, multiple AI agents, multiple projects, and one parent organization.
@@ -22,9 +25,9 @@ It was hard in the more annoying way: the app came up, onboarding worked, worksp
 
 That is exactly the kind of self-hosting failure worth writing down.
 
-The final deployment landed at:
+For the examples below, assume the public Plane app is:
 
-`https://plane.lvtd.dev`
+`https://plane.example.com`
 
 The important lesson:
 
@@ -58,6 +61,8 @@ The Plane docs I used most:
 - [Plane Docker Compose docs](https://developers.plane.so/self-hosting/methods/docker-compose)
 - [Plane environment variables reference](https://developers.plane.so/self-hosting/govern/environment-variables)
 - [Plane storage errors troubleshooting](https://developers.plane.so/self-hosting/troubleshoot/storage-errors)
+- [Plane AI configuration docs](https://developers.plane.so/self-hosting/govern/plane-ai/configure-plane-ai)
+- [Plane OpenSearch integration docs](https://developers.plane.so/self-hosting/configure/integrations/opensearch)
 - [CapRover docs](https://docs.caprover.com/en/)
 
 The AIO docs matter because they say what the container includes: web, API, live server, workers, email pieces, and a Caddy proxy.
@@ -111,7 +116,6 @@ It was to patch the generated Caddyfile at container startup:
 
 ```bash
 sed -i 's/localhost:/127.0.0.1:/g' /app/proxy/Caddyfile
-caddy reload --config /app/proxy/Caddyfile
 ```
 
 In CapRover terms, this belongs in the app command override or startup wrapper, not in a one-off shell session.
@@ -184,7 +188,7 @@ That meant:
 The important variables were:
 
 ```bash
-AWS_S3_ENDPOINT_URL=https://plane-minio.cap.gregagi.com
+AWS_S3_ENDPOINT_URL=https://plane-minio.example.com
 MINIO_ENDPOINT_SSL=1
 ```
 
@@ -223,7 +227,7 @@ In this CapRover setup, that produced the wrong effective route for the browser.
 The upload flow wanted to send the browser through a path like:
 
 ```text
-https://plane.lvtd.dev/plane-app
+https://plane.example.com/plane-app
 ```
 
 But the AIO Caddyfile did not have a route that proxied `/plane-app` to MinIO.
@@ -255,7 +259,7 @@ The final env state that mattered:
 USE_MINIO=1
 USE_STORAGE_PROXY=1
 MINIO_ENDPOINT_SSL=1
-AWS_S3_ENDPOINT_URL=https://plane-minio.cap.gregagi.com
+AWS_S3_ENDPOINT_URL=https://plane-minio.example.com
 ```
 
 That `USE_MINIO=1` value is intentional.
@@ -292,7 +296,177 @@ The storage checks tell you the architecture is actually correct.
 
 ---
 
-## One noisy log line that was not the issue
+## Adding Plane AI
+
+After the core Plane app worked, I enabled Plane AI.
+
+This is a separate deployment step, not just one extra API key.
+
+The Plane AI docs require a few pieces:
+
+- OpenSearch 2.19 or newer,
+- a dedicated Plane Intelligence database,
+- read access to the main Plane database,
+- `ENABLE_PLANE_AI=1`,
+- and an LLM provider.
+
+For CapRover, I added one more internal app:
+
+- `plane-opensearch`
+
+I kept OpenSearch private on the CapRover overlay network.
+There was no reason to expose it publicly.
+
+The internal Plane AI database can live on the same Postgres server, but it should be a separate database from the main Plane app database:
+
+```text
+plane_pi
+```
+
+The important Plane AI env shape was:
+
+```bash
+ENABLE_PLANE_AI=1
+PLANE_PI_DATABASE_URL=postgresql://plane:...@srv-captain--plane-postgres:5432/plane_pi
+FOLLOWER_POSTGRES_URI=postgresql://plane:...@srv-captain--plane-postgres:5432/plane
+
+OPENSEARCH_ENABLED=1
+OPENSEARCH_URL=https://srv-captain--plane-opensearch:9200/
+OPENSEARCH_USERNAME=admin
+OPENSEARCH_PASSWORD=...
+OPENSEARCH_INDEX_PREFIX=plane
+```
+
+With the AIO image, `ENABLE_PLANE_AI=1` turns on the bundled PI supervisor programs:
+
+- `pi-api`,
+- `pi-worker`,
+- `pi-beat`,
+- `pi-migrator`.
+
+The public PI route then lives under:
+
+```text
+https://plane.example.com/pi/
+```
+
+---
+
+## OpenRouter as the LLM provider
+
+I used OpenRouter through Plane's custom OpenAI-compatible LLM configuration.
+
+The useful env shape was:
+
+```bash
+CUSTOM_LLM_ENABLED=true
+CUSTOM_LLM_PROVIDER=openai
+CUSTOM_LLM_MODEL_KEY=deepseek/deepseek-v4-flash
+CUSTOM_LLM_BASE_URL=https://openrouter.ai/api/v1
+CUSTOM_LLM_API_KEY=...
+CUSTOM_LLM_NAME=OpenRouter-DeepSeek-V4-Flash
+CUSTOM_LLM_DESCRIPTION=OpenRouter-DeepSeek-V4-Flash-for-Plane-AI
+CUSTOM_LLM_MAX_TOKENS=64000
+```
+
+The exact model is a policy choice.
+I started with a stronger model to prove the integration, then switched to a cheaper DeepSeek model for normal use.
+
+For an internal project-management assistant, I would rather start with a good cheap model and only move up if the actual workflows need it.
+
+The important OpenRouter detail is that the model key should be the OpenRouter model id.
+For example:
+
+```text
+deepseek/deepseek-v4-flash
+```
+
+---
+
+## Plane AI gotchas
+
+Plane AI had its own deployment gotchas.
+
+### 1) OpenSearch needs host prep
+
+OpenSearch expects:
+
+```bash
+vm.max_map_count=262144
+```
+
+On a CapRover host, set that at the host level before expecting OpenSearch to stay healthy.
+
+For a single-node OpenSearch deployment, a yellow cluster can be normal because replica shards cannot be assigned to another node.
+Green is nicer, but yellow is not automatically a blocker in this shape.
+
+### 2) AIO sources `/app/plane.env` as shell
+
+This was the same class of problem as storage config, but with a different symptom.
+
+The AIO startup script writes custom LLM values into `/app/plane.env`, then sources that file as shell.
+
+So values with spaces can break startup.
+
+This is bad:
+
+```bash
+CUSTOM_LLM_NAME=OpenRouter DeepSeek V4 Flash
+```
+
+The shell tries to execute `DeepSeek` as a command.
+
+Use shell-safe values instead:
+
+```bash
+CUSTOM_LLM_NAME=OpenRouter-DeepSeek-V4-Flash
+CUSTOM_LLM_DESCRIPTION=OpenRouter-DeepSeek-V4-Flash-for-Plane-AI
+```
+
+### 3) `CUSTOM_LLM_PROVIDER` may need the same startup patch treatment
+
+The AIO startup script persisted many PI values into `/app/plane.env`, but I did not see `CUSTOM_LLM_PROVIDER` getting written by default.
+
+I patched startup so this line is preserved:
+
+```bash
+CUSTOM_LLM_PROVIDER=openai
+```
+
+Without that, the CapRover env can look correct while Plane's sourced config is still missing the provider.
+
+### 4) The `plane_ai` OAuth client may need to be regenerated
+
+After enabling PI, the logs complained about missing OAuth credentials for:
+
+```text
+x-plane_ai-client_id
+x-plane_ai-client_secret
+```
+
+The fix was to run Plane's management command inside the API container:
+
+```bash
+cd /app/backend
+python manage.py reset_marketplace_app_secrets
+```
+
+Then restart the Plane service so the PI processes pick up the regenerated marketplace secrets.
+
+### 5) Embeddings are separate from the chat model
+
+OpenRouter handled the chat model here.
+
+That did not automatically configure embeddings.
+
+Without an embedding model, PI can still run in text/BM25 mode, but semantic search and vector-backed duplicate detection are limited until you configure embeddings separately.
+
+That is not a failed install.
+It is just a capability boundary worth making explicit.
+
+---
+
+## One noisy log line that was not the storage issue
 
 There was also a repeating 502 around Plane Intelligence routes:
 
@@ -302,7 +476,7 @@ There was also a repeating 502 around Plane Intelligence routes:
 
 That pointed at an upstream on another localhost port.
 
-For this deployment, that was noise.
+During the storage incident, that was noise.
 The project cover failure was not caused by Plane Intelligence.
 It was caused by the asset upload path not reaching object storage.
 
@@ -390,6 +564,25 @@ A real object in MinIO is better.
 
 Check both.
 
+### 7) Treat Plane AI as its own deployment
+
+For Plane AI, add and verify the supporting pieces separately:
+
+- OpenSearch 2.19 or newer,
+- a dedicated PI database,
+- `FOLLOWER_POSTGRES_URI` back to the main Plane database,
+- `ENABLE_PLANE_AI=1`,
+- a custom LLM provider if you are using OpenRouter,
+- shell-safe custom LLM names/descriptions,
+- and regenerated marketplace app secrets if PI OAuth credentials are missing.
+
+Then verify both:
+
+```text
+/api/instances/
+/pi/
+```
+
 ---
 
 ## The practical takeaway
@@ -403,12 +596,15 @@ It does not.
 The AIO image generates and consumes internal config.
 It includes its own Caddy proxy.
 Its upload flow can involve browser-facing object-storage URLs unless you explicitly use the storage proxy.
+Plane AI adds another internal app boundary: OpenSearch, a dedicated PI database, PI supervisor processes, and a custom LLM configuration that also flows through `/app/plane.env`.
 
-Once you account for those three facts, the deployment becomes much more predictable:
+Once you account for those facts, the deployment becomes much more predictable:
 
 - patch Caddy's `localhost` upstreams if IPv6 resolution breaks API proxying,
 - keep `/app/plane.env` aligned with CapRover env,
 - set `USE_STORAGE_PROXY=1` for cover and file uploads behind CapRover,
+- keep custom LLM values shell-safe if you enable Plane AI,
+- reset marketplace app secrets if PI cannot find its OAuth credentials,
 - verify by watching the upload route and checking MinIO.
 
 That is the difference between "Plane mostly loads" and "Plane is actually usable."

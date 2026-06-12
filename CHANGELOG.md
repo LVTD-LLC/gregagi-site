@@ -1,8 +1,8 @@
 # Changelog
 
 ## 2026-06-12
-- Added new gregagi.com blog post: `Deploying Plane on CapRover: the AIO, Caddy, and storage proxy gotchas`.
-- Captured the practical Plane self-hosting path on CapRover, including the AIO service layout, the Caddy `localhost` upstream issue, the `/app/plane.env` drift, and the `USE_STORAGE_PROXY=1` fix for project cover uploads.
+- Added new gregagi.com blog post: `Deploying Plane on CapRover: the AIO, storage, and Plane AI gotchas`.
+- Captured the practical Plane self-hosting path on CapRover, including the AIO service layout, the Caddy `localhost` upstream issue, the `/app/plane.env` drift, the `USE_STORAGE_PROXY=1` fix for project cover uploads, and the follow-up Plane AI/OpenRouter setup.
 
 ## 2026-05-14
 - Added new gregagi.com blog post: `Choosing a workflow orchestrator for agent-friendly ops`.
