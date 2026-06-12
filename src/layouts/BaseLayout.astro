@@ -42,6 +42,7 @@ const {
 const pathname = Astro.url.pathname;
 const canonicalUrl = absoluteUrl(normalizeCanonicalPath(canonicalPath ?? pathname));
 const imageUrl = absoluteUrl(image);
+const imageDimensions = image === DEFAULT_OG_IMAGE_PATH ? { width: 1200, height: 630 } : undefined;
 const publishedIso = publishedDate ? new Date(publishedDate).toISOString() : undefined;
 const updatedIso = updatedDate ? new Date(updatedDate).toISOString() : undefined;
 const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
@@ -83,8 +84,7 @@ const jsonLd = serializeJsonLd({
       '@type': 'ImageObject',
       '@id': `${imageUrl}#primaryimage`,
       url: imageUrl,
-      width: 1200,
-      height: 630,
+      ...(imageDimensions ?? {}),
     },
     {
       '@type': 'WebPage',
@@ -125,8 +125,8 @@ const jsonLd = serializeJsonLd({
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:secure_url" content={imageUrl} />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {imageDimensions && <meta property="og:image:width" content={String(imageDimensions.width)} />}
+    {imageDimensions && <meta property="og:image:height" content={String(imageDimensions.height)} />}
     <meta property="og:image:alt" content={imageAlt} />
     {publishedIso && <meta property="article:published_time" content={publishedIso} />}
     {updatedIso && <meta property="article:modified_time" content={updatedIso} />}

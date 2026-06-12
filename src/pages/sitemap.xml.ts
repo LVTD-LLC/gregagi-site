@@ -3,34 +3,63 @@ import { getCollection } from 'astro:content';
 export const prerender = true;
 
 const STATIC_ROUTES = [
-  { path: '/', lastMod: '2026-06-12' },
-  { path: '/projects', lastMod: '2026-06-12' },
-  { path: '/blog', lastMod: '2026-06-12' },
-  { path: '/topics', lastMod: '2026-06-12' },
-  { path: '/services/openclaw-done-for-you', lastMod: '2026-06-12' },
-  { path: '/services/mvp-done-for-you', lastMod: '2026-06-12' },
-  { path: '/newsletter', lastMod: '2026-06-12' },
+  '/',
+  '/projects',
+  '/blog',
+  '/topics',
+  '/services/openclaw-done-for-you',
+  '/services/mvp-done-for-you',
+  '/newsletter',
 ] as const;
 
 const toAbsoluteUrl = (path: string, site: URL) => new URL(path, site).toString();
+const getPostLastMod = (post: Awaited<ReturnType<typeof getCollection<'blog'>>>[number]) => post.data.updatedDate ?? post.data.pubDate;
+
+const latestDate = (dates: Date[]) =>
+  dates.reduce<Date | undefined>((latest, date) => {
+    if (!latest || date.getTime() > latest.getTime()) return date;
+
+    return latest;
+  }, undefined);
+
+const sitemapEntry = (path: string, site: URL, lastMod?: Date) => {
+  const lastModTag = lastMod ? `<lastmod>${lastMod.toISOString()}</lastmod>` : '';
+
+  return `<url><loc>${toAbsoluteUrl(path, site)}</loc>${lastModTag}</url>`;
+};
 
 export async function GET({ site }: { site: URL }) {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const postsWithLastMod = posts.map((post) => ({
+    post,
+    lastMod: getPostLastMod(post),
+  }));
+  const latestPostLastMod = latestDate(postsWithLastMod.map(({ lastMod }) => lastMod));
   const topics = [...new Set(posts.flatMap((post) => post.data.tags))]
-    .filter((topic) => posts.filter((post) => post.data.tags.includes(topic)).length >= 2)
-    .sort();
+    .map((topic) => {
+      const topicPosts = postsWithLastMod.filter(({ post }) => post.data.tags.includes(topic));
 
-  const staticUrls = STATIC_ROUTES.map(({ path, lastMod }) => {
-    return `<url><loc>${toAbsoluteUrl(path, site)}</loc><lastmod>${lastMod}</lastmod></url>`;
+      return {
+        topic,
+        count: topicPosts.length,
+        lastMod: latestDate(topicPosts.map(({ lastMod }) => lastMod)),
+      };
+    })
+    .filter(({ count }) => count >= 2)
+    .sort((a, b) => a.topic.localeCompare(b.topic));
+
+  const staticUrls = STATIC_ROUTES.map((path) => {
+    const lastMod = path === '/blog' || path === '/topics' ? latestPostLastMod : undefined;
+
+    return sitemapEntry(path, site, lastMod);
   });
 
-  const topicUrls = topics.map((topic) => {
-    return `<url><loc>${toAbsoluteUrl(`/topics/${topic}`, site)}</loc><lastmod>2026-06-12</lastmod></url>`;
+  const topicUrls = topics.map(({ topic, lastMod }) => {
+    return sitemapEntry(`/topics/${topic}`, site, lastMod);
   });
 
-  const postUrls = posts.map((post) => {
+  const postUrls = postsWithLastMod.map(({ post, lastMod }) => {
     const postUrl = toAbsoluteUrl(`/blog/${post.slug}/`, site);
-    const lastMod = post.data.updatedDate ?? post.data.pubDate;
 
     return `<url><loc>${postUrl}</loc><lastmod>${lastMod.toISOString()}</lastmod></url>`;
   });
