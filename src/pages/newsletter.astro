@@ -13,42 +13,47 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
   canonicalPath="/newsletter"
   schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Newsletter', path: '/newsletter' }])}
 >
-  <section class="card">
-    <h1>Newsletter</h1>
-    <p>
-      Practical field notes on shipping automation-heavy products: what worked,
-      what broke, and what changed in production.
-    </p>
-
-    <form id="newsletter-form" class="newsletter-form" novalidate>
-      <label>
-        Email
-        <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
-      </label>
-
-      <label>
-        First name <span class="optional">(optional)</span>
-        <input type="text" name="name" autocomplete="given-name" maxlength="120" placeholder="Rasul" />
-      </label>
-
-      <input type="text" name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-      <input type="hidden" name="renderedAt" value={Date.now().toString()} />
-
-      <button type="submit">Subscribe</button>
-    </form>
-
-    <p class="status" id="newsletter-status" role="status" aria-live="polite"></p>
-
-    <p class="privacy">
-      Privacy: your email is used only for this newsletter. Unsubscribe any time via the link in each email.
-    </p>
-
-    {!newsletterEnabled && (
-      <p class="fallback">
-        Newsletter form is temporarily unavailable. You can still subscribe via
-        <a href="mailto:hello@gregagi.com?subject=Subscribe%20to%20GregAGI%20newsletter"> email</a>.
+  <section class="newsletter-shell">
+    <div class="newsletter-copy">
+      <p class="kicker">Newsletter</p>
+      <h1>Useful notes when something actually changed.</h1>
+      <p>
+        Practical build notes on OpenClaw, product systems, deployment, and agent-friendly operations.
+        Written for readers who want the model, the fix, and the failure mode.
       </p>
-    )}
+    </div>
+
+    <div class="signup-panel">
+      <form id="newsletter-form" class="newsletter-form" novalidate>
+        <label>
+          Email
+          <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+        </label>
+
+        <label>
+          First name <span class="optional">(optional)</span>
+          <input type="text" name="name" autocomplete="given-name" maxlength="120" placeholder="Rasul" />
+        </label>
+
+        <input type="text" name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+        <input type="hidden" name="renderedAt" value={Date.now().toString()} />
+
+        <button type="submit">Subscribe to notes</button>
+      </form>
+
+      <p class="status" id="newsletter-status" role="status" aria-live="polite"></p>
+
+      <p class="privacy">
+        Your email is used only for this newsletter. Unsubscribe any time from the link in each email.
+      </p>
+
+      {!newsletterEnabled && (
+        <p class="fallback">
+          Newsletter form is temporarily unavailable. You can still subscribe via
+          <a href="mailto:hello@gregagi.com?subject=Subscribe%20to%20GregAGI%20newsletter">email</a>.
+        </p>
+      )}
+    </div>
   </section>
 
   <script
@@ -101,7 +106,7 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         return;
       }
 
-      setStatus('Submitting…', 'neutral');
+      setStatus('Submitting...', 'neutral');
 
       try {
         const response = await fetch(`${listmonkApiBase}/api/public/subscription`, {
@@ -139,78 +144,70 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
   </script>
 
   <style>
+    .newsletter-shell {
+      min-height: clamp(520px, 72svh, 760px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.62fr);
+      gap: clamp(1rem, 4vw, 3rem);
+      align-items: end;
+      padding: clamp(1.2rem, 4vw, 3rem);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(136deg, color-mix(in oklch, var(--accent-3), transparent 82%), transparent 42%),
+        color-mix(in oklch, var(--surface), transparent 4%);
+    }
+
+    .newsletter-copy {
+      max-width: 760px;
+    }
+
+    .newsletter-copy h1 {
+      max-width: 12ch;
+      margin-top: 0.65rem;
+    }
+
+    .newsletter-copy p:last-child {
+      max-width: 64ch;
+      margin-top: 1rem;
+      color: var(--muted-strong);
+      font-size: clamp(1.02rem, 1.45vw, 1.18rem);
+    }
+
+    .signup-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(1rem, 2.3vw, 1.45rem);
+      background: color-mix(in oklch, var(--surface-strong), transparent 8%);
+    }
+
     .newsletter-form {
       display: grid;
-      gap: 12px;
-      max-width: 520px;
-      margin-top: 18px;
+      gap: 0.9rem;
     }
 
-    label {
+    .newsletter-form label {
       display: grid;
-      gap: 6px;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    input {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text);
-      padding: 10px 12px;
-      font: inherit;
-    }
-
-    input:focus-visible {
-      outline: 2px solid var(--link-focus-ring);
-      outline-offset: 2px;
-      border-color: rgba(125, 249, 255, 0.45);
-    }
-
-    button {
-      justify-self: start;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      padding: 9px 16px;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover:enabled {
-      border-color: rgba(170, 190, 255, 0.35);
-      color: #fff;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+      gap: 0.45rem;
     }
 
     .status {
       min-height: 1.5rem;
-      margin-top: 12px;
-      font-weight: 600;
+      margin-top: 0.8rem;
+      font-weight: 700;
     }
 
-    .status[data-tone='success'] { color: var(--accent-3); }
-    .status[data-tone='warn'] { color: #ffd27c; }
-    .status[data-tone='error'] { color: #ff8f8f; }
-
     .optional {
-      font-weight: 400;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-weight: 500;
+      font-size: 0.92rem;
     }
 
     .privacy,
     .fallback {
-      margin-top: 10px;
-      max-width: 680px;
+      margin-top: 0.7rem;
+      color: var(--muted);
+      font-size: 0.94rem;
     }
 
     .hp {
@@ -220,6 +217,13 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
       height: 1px;
       opacity: 0;
       pointer-events: none;
+    }
+
+    @media (max-width: 860px) {
+      .newsletter-shell {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
     }
   </style>
 </BaseLayout>

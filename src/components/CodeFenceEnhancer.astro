@@ -3,10 +3,11 @@
     position: relative;
     margin: 1.2rem 0 1.3rem;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    background: linear-gradient(165deg, rgba(8, 12, 24, 0.96), rgba(6, 10, 21, 0.92));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 20px rgba(4, 7, 17, 0.18);
+    background:
+      linear-gradient(145deg, color-mix(in oklch, var(--accent-2), transparent 92%), transparent 58%),
+      var(--surface-strong);
   }
 
   .code-fence-shell pre.astro-code {
@@ -29,10 +30,10 @@
     right: 0.62rem;
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--line-strong);
-    background: rgba(14, 20, 36, 0.9);
-    color: #d8e3ff;
+    background: var(--surface);
+    color: var(--text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -41,23 +42,23 @@
   }
 
   .code-fence-shell .copy-code-btn:hover {
-    color: #ffffff;
-    border-color: var(--accent);
-    background: rgba(30, 42, 72, 0.98);
+    color: var(--text);
+    border-color: var(--accent-2);
+    background: color-mix(in oklch, var(--surface-2), transparent 18%);
   }
 
   .code-fence-shell .copy-code-btn:active { transform: scale(0.97); }
   .code-fence-shell .copy-code-btn:focus-visible {
-    outline: 2px solid var(--link-focus-ring);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
   .code-fence-shell .copy-code-btn svg { width: 16px; height: 16px; }
 
   .code-fence-shell .copy-code-btn.copied {
-    color: #1fa95d;
-    border-color: rgba(31, 169, 93, 0.62);
-    background: rgba(31, 169, 93, 0.18);
+    color: var(--ink-on-accent);
+    border-color: var(--accent);
+    background: var(--accent);
   }
 </style>
 

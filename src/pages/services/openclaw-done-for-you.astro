@@ -5,9 +5,9 @@ import { absoluteUrl, breadcrumbSchema, faqSchema } from '../../utils/seo';
 
 const openclawServiceCta = getReachOutCta('openclaw', 'servicePage');
 
-const leadWebhookUrl = '/api/leads/openclaw.json';
-const leadNotifyEmail = 'greg@gregagi.com';
-const leadFormEnabled = true;
+const leadWebhookUrl = (import.meta.env.PUBLIC_OPENCLAW_DFY_LEAD_WEBHOOK_URL ?? '').replace(/\/$/, '');
+const leadNotifyEmail = import.meta.env.PUBLIC_OPENCLAW_DFY_NOTIFY_EMAIL ?? 'greg@gregagi.com';
+const leadFormEnabled = Boolean(leadWebhookUrl);
 
 const faqs = [
   {
@@ -62,59 +62,96 @@ const serviceSchema = {
     ]),
   ]}
 >
-  <section class="card hero">
-    <p class="eyebrow">Automation infrastructure</p>
-    <h1>OpenClaw implementation service</h1>
-    <p class="measure">
-      You need an AI operator system that ships real work, not a fragile demo.
-      I build OpenClaw setups that are secure, practical, and tuned to your current team workflow.
+  <section class="service-hero service-hero--openclaw">
+    <p class="kicker">OpenClaw implementation</p>
+    <h1>Agent systems your team can actually operate.</h1>
+    <p>
+      Greg builds OpenClaw setups around your repos, tools, approval model, and risk posture.
+      The engagement ends with a working baseline and a runbook your team can use.
     </p>
-    <div class="pill-row" aria-label="OpenClaw package highlights">
-      <span class="pill">Production-oriented setup</span>
-      <span class="pill">Workflow + approvals included</span>
-      <span class="pill">Runbook handoff included</span>
+    <div class="tag-row" aria-label="OpenClaw package highlights">
+      <span class="tag">architecture + setup</span>
+      <span class="tag">workflow approvals</span>
+      <span class="tag">recovery paths</span>
+      <span class="tag">runbook handoff</span>
     </div>
   </section>
 
-  <section class="split">
-    <article class="card pane">
-      <h2>What’s included</h2>
-      <ul>
-        <li><strong>Architecture + setup:</strong> gateway/runtime topology, adapters, access model, and env wiring.</li>
+  <section class="commercial-strip" aria-label="OpenClaw pricing">
+    <div>
+      <span class="commercial-label">setup</span>
+      <strong>$2,000 one-time</strong>
+    </div>
+    <div>
+      <span class="commercial-label">optional retainer</span>
+      <strong>$500 / month</strong>
+    </div>
+    <div>
+      <span class="commercial-label">default timeline</span>
+      <strong>about 1 week</strong>
+    </div>
+  </section>
+
+  <section class="service-grid">
+    <article class="service-panel">
+      <p class="kicker">Included</p>
+      <h2>What gets built.</h2>
+      <ul class="scope-list">
+        <li><strong>Architecture and setup:</strong> gateway/runtime topology, adapters, access model, and env wiring.</li>
         <li><strong>Execution workflows:</strong> intake, dispatch, approval gates, and role-specific conventions.</li>
-        <li><strong>Reliability baseline:</strong> heartbeat/cron strategy, failure recovery, and operational guardrails.</li>
+        <li><strong>Reliability baseline:</strong> heartbeat strategy, failure recovery, and operational guardrails.</li>
         <li><strong>Handoff package:</strong> practical documentation your team can operate daily.</li>
       </ul>
-      <p class="muted">Out of scope by default: unrelated product development and unmanaged on-call coverage.</p>
     </article>
 
-    <article class="card pane pane-accent">
-      <h2>Pricing</h2>
-      <div class="pricing-box">
-        <p class="price-line"><strong>Setup:</strong> $2,000 <span class="muted">(one-time)</span></p>
-        <p class="price-line"><strong>Ongoing:</strong> $500/month <span class="muted">(optional retainer)</span></p>
-      </div>
-      <p class="muted">Setup includes implementation + hardening. Retainer covers optimization and support.</p>
+    <aside class="service-panel service-panel--accent">
+      <p class="kicker">Boundary</p>
+      <h2>Clear scope keeps delivery fast.</h2>
+      <p>
+        The setup includes implementation and hardening. It does not include unrelated product development
+        or unmanaged on-call coverage unless a separate agreement covers it.
+      </p>
       <div class="button-row">
         <a class="button-link primary" href="#request-plan">Request implementation plan</a>
-        <a class="button-link" href="/services/mvp-done-for-you">See MVP service →</a>
+        <a class="button-link" href="/services/mvp-done-for-you">Compare MVP service</a>
       </div>
-    </article>
+    </aside>
   </section>
 
-  <section class="card">
-    <h2>Typical timeline</h2>
-    <ol>
-      <li><strong>Discovery (day 1):</strong> goals, constraints, tooling, and risk posture.</li>
-      <li><strong>Build (days 2-5):</strong> implementation, workflow wiring, and test runs.</li>
-      <li><strong>Hardening (days 6-7):</strong> incident paths, guardrails, and quality checks.</li>
-      <li><strong>Handoff:</strong> walkthrough, docs, and next-step recommendations.</li>
+  <section class="timeline-section">
+    <div>
+      <p class="kicker">Delivery sequence</p>
+      <h2>Typical timeline.</h2>
+    </div>
+    <ol class="timeline-list">
+      <li>
+        <span>day 1</span>
+        <strong>Discovery</strong>
+        <p>Goals, constraints, tooling, permissions, and risk posture.</p>
+      </li>
+      <li>
+        <span>days 2-5</span>
+        <strong>Build</strong>
+        <p>Implementation, workflow wiring, access rules, and test runs.</p>
+      </li>
+      <li>
+        <span>days 6-7</span>
+        <strong>Harden</strong>
+        <p>Failure paths, operational guardrails, and quality checks.</p>
+      </li>
+      <li>
+        <span>handoff</span>
+        <strong>Transfer</strong>
+        <p>Walkthrough, docs, and concrete next-step recommendations.</p>
+      </li>
     </ol>
-    <p class="muted">Most first implementations ship in ~1 week, depending on dependencies and approvals.</p>
   </section>
 
-  <section class="card">
-    <h2>FAQ</h2>
+  <section class="faq-section">
+    <div>
+      <p class="kicker">FAQ</p>
+      <h2>Common questions.</h2>
+    </div>
     <div class="faq-list">
       {faqs.map((faq) => (
         <details class="faq-item">
@@ -125,13 +162,18 @@ const serviceSchema = {
     </div>
   </section>
 
-  <section class="card" id="request-plan">
-    <h2>Request implementation plan</h2>
-    <p class="measure">
-      Share your setup and constraints. I’ll reply with scope, delivery sequence, and the right next step.
-    </p>
+  <section class="form-section" id="request-plan">
+    <div class="form-copy">
+      <p class="kicker">Implementation plan</p>
+      <h2>Send the constraints.</h2>
+      <p>
+        Share your current setup and what OpenClaw should run. Greg will reply with scope,
+        delivery sequence, and the right next step.
+      </p>
+      <p class="muted compact">No Stripe checkout in this flow. This is qualification and planning only.</p>
+    </div>
 
-    <div class="form-shell">
+    <div class="form-panel">
       <form id="openclaw-lead-form" class="lead-form" novalidate>
         <label>
           Name
@@ -195,22 +237,20 @@ const serviceSchema = {
         </label>
 
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-        <input type="hidden" name="renderedAt" value={Date.now().toString()} />
 
         <button type="submit">Send request</button>
       </form>
 
       <p class="status" id="openclaw-lead-status" role="status" aria-live="polite"></p>
 
-      <p class="fallback">
-        Prefer email? You can still
-        <a href={openclawServiceCta.href}>{openclawServiceCta.label.toLowerCase()}</a>
-        or email <a href={`mailto:${leadNotifyEmail}`}>{leadNotifyEmail}</a> directly.
-      </p>
+      {!leadFormEnabled && (
+        <p class="fallback">
+          Form is temporarily unavailable. You can still
+          <a href={openclawServiceCta.href}>{openclawServiceCta.label.toLowerCase()}</a>
+          or email <a href={`mailto:${leadNotifyEmail}`}>{leadNotifyEmail}</a> directly.
+        </p>
+      )}
     </div>
-
-    <p class="muted compact">No Stripe checkout in this flow. This is qualification + planning only.</p>
-    <p><a href="/">Back to homepage →</a></p>
   </section>
 
   <script
@@ -229,6 +269,7 @@ const serviceSchema = {
 
     const RATE_LIMIT_MS = 60_000;
     const LAST_SUBMIT_KEY = 'openclawDfyLead:lastSubmitAt';
+    const renderedAt = Date.now();
 
     const setStatus = (text, tone = 'neutral') => {
       statusEl.textContent = text;
@@ -255,6 +296,7 @@ const serviceSchema = {
       const payload = {
         source: 'gregagi.com/services/openclaw-done-for-you',
         submittedAt: new Date().toISOString(),
+        service: 'openclaw-done-for-you',
         name: String(data.get('name') || '').trim(),
         email: String(data.get('email') || '').trim(),
         company: String(data.get('company') || '').trim(),
@@ -265,14 +307,13 @@ const serviceSchema = {
       };
 
       const website = String(data.get('website') || '').trim();
-      const renderedAt = Number(data.get('renderedAt'));
 
       if (website) {
         setStatus('Thanks. Your request was ignored.', 'neutral');
         return;
       }
 
-      if (!Number.isFinite(renderedAt) || now - renderedAt < 3000) {
+      if (now - renderedAt < 3000) {
         setStatus('Please wait a few seconds and try again.', 'warn');
         return;
       }
@@ -282,7 +323,7 @@ const serviceSchema = {
         return;
       }
 
-      setStatus('Sending…', 'neutral');
+      setStatus('Sending...', 'neutral');
 
       try {
         const response = await fetch(leadWebhookUrl, {
@@ -302,205 +343,237 @@ const serviceSchema = {
 
         localStorage.setItem(LAST_SUBMIT_KEY, String(now));
         form.reset();
-        const renderedAtInput = form.querySelector('input[name="renderedAt"]');
-        if (renderedAtInput) renderedAtInput.value = Date.now().toString();
-        setStatus('Received. I’ll review and reply by email.', 'success');
+        setStatus("Received. I'll review and reply by email.", 'success');
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to send. Please try again.';
         setStatus(message, 'error');
       }
     });
   </script>
+
+  <style>
+    .service-hero {
+      min-height: clamp(420px, 58svh, 640px);
+      display: grid;
+      align-content: end;
+      gap: 1rem;
+      padding: clamp(1.2rem, 4vw, 3rem);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(132deg, color-mix(in oklch, var(--accent), transparent 78%), transparent 44%),
+        color-mix(in oklch, var(--surface), transparent 4%);
+      overflow: hidden;
+    }
+
+    .service-hero h1 {
+      max-width: 13ch;
+      font-size: clamp(2.8rem, 7.5vw, 5.2rem);
+    }
+
+    .service-hero p:not(.kicker) {
+      max-width: 70ch;
+      color: var(--muted-strong);
+      font-size: clamp(1.03rem, 1.55vw, 1.2rem);
+    }
+
+    .commercial-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .commercial-strip > div {
+      min-height: 7rem;
+      padding: 1rem;
+      border-right: 1px solid var(--line);
+    }
+
+    .commercial-strip > div:last-child {
+      border-right: 0;
+    }
+
+    .commercial-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: var(--accent-2);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .commercial-strip strong {
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      line-height: 1.1;
+    }
+
+    .service-grid,
+    .timeline-section,
+    .faq-section,
+    .form-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
+      gap: clamp(1rem, 3vw, 2rem);
+      align-items: start;
+      padding-block: clamp(1.2rem, 4vw, 3rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .service-panel,
+    .form-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(1rem, 2.3vw, 1.5rem);
+      background: color-mix(in oklch, var(--surface), transparent 7%);
+    }
+
+    .service-panel--accent {
+      min-height: 100%;
+      background:
+        linear-gradient(145deg, color-mix(in oklch, var(--accent), transparent 84%), transparent 56%),
+        color-mix(in oklch, var(--surface), transparent 4%);
+    }
+
+    .service-panel h2,
+    .timeline-section h2,
+    .faq-section h2,
+    .form-copy h2 {
+      max-width: 12ch;
+      margin-top: 0.55rem;
+    }
+
+    .service-panel p,
+    .form-copy p {
+      margin-top: 0.9rem;
+      color: var(--muted-strong);
+    }
+
+    .scope-list {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-left: 1rem;
+    }
+
+    .timeline-list {
+      list-style: none;
+      display: grid;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .timeline-list li {
+      display: grid;
+      grid-template-columns: 7.5rem 0.45fr 1fr;
+      gap: 1rem;
+      align-items: baseline;
+      margin: 0;
+      padding: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .timeline-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .timeline-list span {
+      color: var(--accent-2);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .faq-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1rem;
+      background: color-mix(in oklch, var(--surface), transparent 8%);
+    }
+
+    .faq-item summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .faq-item p {
+      margin-top: 0.7rem;
+    }
+
+    .lead-form {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .lead-form label {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin-top: 0.8rem;
+      font-weight: 700;
+    }
+
+    .fallback,
+    .compact {
+      margin-top: 0.75rem;
+    }
+
+    .hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .service-hero h1 {
+        max-width: 10ch;
+        font-size: clamp(2.55rem, 12vw, 3.7rem);
+      }
+
+      .commercial-strip,
+      .service-grid,
+      .timeline-section,
+      .faq-section,
+      .form-section {
+        grid-template-columns: 1fr;
+      }
+
+      .commercial-strip > div {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .commercial-strip > div:last-child {
+        border-bottom: 0;
+      }
+
+      .timeline-list li {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+    }
+  </style>
 </BaseLayout>
-
-<style>
-  .hero {
-    display: grid;
-    gap: 10px;
-  }
-
-  .eyebrow {
-    width: fit-content;
-    margin: 0;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .pill-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .pill {
-    border: 1px solid var(--line);
-    background: rgba(125, 249, 255, 0.09);
-    border-radius: 999px;
-    padding: 0.36rem 0.75rem;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .split {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
-
-  .pane {
-    height: 100%;
-  }
-
-  .pane-accent {
-    border-color: rgba(125, 249, 255, 0.4);
-    background: linear-gradient(170deg, rgba(125, 249, 255, 0.08), rgba(125, 249, 255, 0.02));
-  }
-
-  .pricing-box {
-    display: grid;
-    gap: 8px;
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(96, 196, 133, 0.45);
-    background: rgba(108, 214, 146, 0.16);
-  }
-
-  .price-line {
-    font-size: 1.05rem;
-    margin: 0;
-  }
-
-  :global(:root[data-theme='light']) .pricing-box {
-    border-color: rgba(67, 148, 95, 0.42);
-    background: rgba(98, 197, 128, 0.18);
-  }
-
-  .faq-list {
-    display: grid;
-    gap: 10px;
-  }
-
-  .faq-item {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0.8rem 0.95rem;
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  .faq-item summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .faq-item p {
-    margin: 0.7rem 0 0;
-  }
-
-  .form-shell {
-    margin-top: 10px;
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-  }
-
-  :global(:root[data-theme='light']) .form-shell {
-    background: rgba(255, 255, 255, 0.78);
-  }
-
-  .lead-form {
-    display: grid;
-    gap: 13px;
-    max-width: 760px;
-    margin-top: 2px;
-  }
-
-  .lead-form label {
-    display: grid;
-    gap: 6px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .lead-form input,
-  .lead-form textarea,
-  .lead-form select {
-    width: 100%;
-    border-radius: 11px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    padding: 10px 12px;
-    font: inherit;
-  }
-
-  .lead-form input:focus-visible,
-  .lead-form textarea:focus-visible,
-  .lead-form select:focus-visible {
-    outline: 2px solid var(--link-focus-ring);
-    outline-offset: 2px;
-    border-color: rgba(125, 249, 255, 0.45);
-  }
-
-  .scope-grid {
-    display: grid;
-    gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-
-  .lead-form button {
-    justify-self: start;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    padding: 9px 16px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .lead-form button:hover:enabled {
-    border-color: rgba(170, 190, 255, 0.35);
-    color: var(--text);
-  }
-
-  .lead-form button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .status {
-    min-height: 1.5rem;
-    margin-top: 12px;
-    font-weight: 600;
-  }
-
-  .status[data-tone='success'] { color: var(--accent-3); }
-  .status[data-tone='warn'] { color: #ffd27c; }
-  .status[data-tone='error'] { color: #ff8f8f; }
-
-  .fallback,
-  .compact {
-    margin-top: 10px;
-    max-width: 720px;
-  }
-
-  .hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-</style>
