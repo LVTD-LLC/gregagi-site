@@ -198,7 +198,8 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(payload?.message || 'Subscription failed.');
+          setStatus(payload?.message || 'Subscription failed.', 'error');
+          return;
         }
 
         form.reset();

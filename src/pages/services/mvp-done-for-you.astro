@@ -398,7 +398,8 @@ const serviceSchema = {
 
         if (!response.ok) {
           const message = result?.message || 'Failed to send. Please try again.';
-          throw new Error(message);
+          setStatus(message, 'error');
+          return;
         }
 
         storeLastSubmitAt(now);

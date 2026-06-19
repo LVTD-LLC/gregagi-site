@@ -151,7 +151,8 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 
         if (!response.ok) {
           const message = payload?.message || 'Subscription failed. Please try again.';
-          throw new Error(message);
+          setStatus(message, 'error');
+          return;
         }
 
         form.reset();
