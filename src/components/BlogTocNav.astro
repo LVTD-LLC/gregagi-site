@@ -152,7 +152,9 @@
     h2s.forEach((h2) => {
       if (!(h2 instanceof HTMLElement)) return;
       let id = h2.id?.trim();
-      if (!id) {
+      if (id) {
+        seen.set(id, (seen.get(id) || 0) + 1);
+      } else {
         const base = slugify(h2.textContent || 'section') || 'section';
         const count = (seen.get(base) || 0) + 1;
         seen.set(base, count);

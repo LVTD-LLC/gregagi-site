@@ -72,12 +72,13 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
       newsletterEnabled,
     }}
   >
+    (() => {
     const form = document.getElementById('newsletter-form');
     const statusEl = document.getElementById('newsletter-status');
     const submitButton = form?.querySelector('button[type="submit"]');
 
     if (!(form instanceof HTMLFormElement) || !(statusEl instanceof HTMLElement) || !(submitButton instanceof HTMLButtonElement)) {
-      throw new Error('Newsletter form not found');
+      return;
     }
 
     const setStatus = (text, tone = 'neutral') => {
@@ -167,6 +168,7 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         submitButton.disabled = false;
       }
     });
+    })();
   </script>
 
   <style>

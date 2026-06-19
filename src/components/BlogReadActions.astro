@@ -2,10 +2,10 @@
 interface Props {
   title: string;
   url: string;
-  markdown: string;
+  markdown?: string;
 }
 
-const { title, url, markdown } = Astro.props;
+const { title, url, markdown = '' } = Astro.props;
 const readActionData = JSON.stringify({ markdown, title, url }).replace(/</g, '\\u003c');
 ---
 
