@@ -3,22 +3,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReadActions from '../../components/BlogReadActions.astro';
 import BlogNewsletterInline from '../../components/BlogNewsletterInline.astro';
 import BlogTocNav from '../../components/BlogTocNav.astro';
-import { getCollection } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublishedBlogPosts } from '../../utils/blog';
 import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
 
 const slug = Astro.params.slug;
-const posts = await getCollection('blog', ({ data }) => !data.draft);
-const post = posts.find((entry) => entry.slug === slug);
+const posts = await getPublishedBlogPosts();
+const post = posts.find((entry) => entry.id === slug);
 
 if (!post) {
   return Astro.redirect('/404');
 }
 
-const { Content } = await post.render();
-const canonicalPath = `/blog/${post.slug}/`;
+const { Content } = await render(post);
+const canonicalPath = `/blog/${post.id}/`;
 const updatedDate = post.data.updatedDate ?? post.data.pubDate;
 const relatedPosts = posts
-  .filter((entry) => entry.slug !== post.slug)
+  .filter((entry) => entry.id !== post.id)
   .map((entry) => ({
     entry,
     score: entry.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
@@ -107,7 +108,7 @@ const articleSchema = {
               <h2>Related field notes</h2>
               <ul>
                 {relatedPosts.map(({ entry }) => (
-                  <li><a href={`/blog/${entry.slug}/`}>{entry.data.title}</a></li>
+                  <li><a href={`/blog/${entry.id}/`}>{entry.data.title}</a></li>
                 ))}
               </ul>
             </div>
@@ -163,7 +164,7 @@ const articleSchema = {
 
     .post-meta {
       margin-top: 1rem;
-      color: var(--accent-2);
+      color: var(--accent-2-text);
       font-family: var(--font-mono);
       font-size: 0.85rem;
       font-weight: 700;
@@ -183,9 +184,12 @@ const articleSchema = {
 
     .post-tags a,
     .post-tags a:visited {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 0.48rem 0.82rem;
       color: var(--text);
       text-decoration: none;
       font-size: 0.86rem;

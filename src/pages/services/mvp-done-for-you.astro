@@ -182,7 +182,15 @@ const serviceSchema = {
 
         <label>
           Work email
-          <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            maxlength="254"
+            placeholder="you@company.com"
+          />
         </label>
 
         <label>
@@ -282,8 +290,9 @@ const serviceSchema = {
   >
     const form = document.getElementById('mvp-lead-form');
     const statusEl = document.getElementById('mvp-lead-status');
+    const submitButton = form?.querySelector('button[type="submit"]');
 
-    if (!form || !statusEl) {
+    if (!(form instanceof HTMLFormElement) || !(statusEl instanceof HTMLElement) || !(submitButton instanceof HTMLButtonElement)) {
       throw new Error('MVP lead form not found');
     }
 
@@ -291,13 +300,29 @@ const serviceSchema = {
     const LAST_SUBMIT_KEY = 'mvpDfyLead:lastSubmitAt';
     const renderedAt = Date.now();
 
+    const getLastSubmitAt = () => {
+      try {
+        return Number(localStorage.getItem(LAST_SUBMIT_KEY) || 0);
+      } catch {
+        return 0;
+      }
+    };
+
+    const storeLastSubmitAt = (value) => {
+      try {
+        localStorage.setItem(LAST_SUBMIT_KEY, String(value));
+      } catch {
+        // Browser storage can be blocked; the server remains the source of truth.
+      }
+    };
+
     const setStatus = (text, tone = 'neutral') => {
       statusEl.textContent = text;
       statusEl.dataset.tone = tone;
     };
 
     if (!mvpLeadFormEnabled) {
-      form.querySelector('button')?.setAttribute('disabled', 'true');
+      submitButton.disabled = true;
       setStatus('Lead form is temporarily unavailable. Please use email fallback.', 'warn');
     }
 
@@ -306,7 +331,7 @@ const serviceSchema = {
       if (!mvpLeadFormEnabled) return;
 
       const now = Date.now();
-      const lastSubmitAt = Number(localStorage.getItem(LAST_SUBMIT_KEY) || 0);
+      const lastSubmitAt = getLastSubmitAt();
       if (Number.isFinite(lastSubmitAt) && now - lastSubmitAt < RATE_LIMIT_MS) {
         setStatus('Please wait about a minute before sending another request.', 'warn');
         return;
@@ -345,14 +370,26 @@ const serviceSchema = {
         return;
       }
 
+      const emailField = form.elements.namedItem('email');
+      if (emailField instanceof HTMLInputElement && !emailField.checkValidity()) {
+        setStatus('Please enter a valid work email.', 'error');
+        emailField.focus();
+        return;
+      }
+
+      submitButton.disabled = true;
       setStatus('Sending...', 'neutral');
 
+      let timeout = 0;
       try {
+        const controller = new AbortController();
+        timeout = window.setTimeout(() => controller.abort(), 10000);
         const response = await fetch(mvpLeadWebhookUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
+          signal: controller.signal,
           body: JSON.stringify(payload),
         });
 
@@ -363,12 +400,17 @@ const serviceSchema = {
           throw new Error(message);
         }
 
-        localStorage.setItem(LAST_SUBMIT_KEY, String(now));
+        storeLastSubmitAt(now);
         form.reset();
         setStatus("Received. I'll review and reply by email.", 'success');
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to send. Please try again.';
+        const message = error instanceof DOMException && error.name === 'AbortError'
+          ? 'Request timed out. Please try again.'
+          : error instanceof Error ? error.message : 'Failed to send. Please try again.';
         setStatus(message, 'error');
+      } finally {
+        if (timeout) window.clearTimeout(timeout);
+        submitButton.disabled = false;
       }
     });
   </script>
@@ -421,7 +463,7 @@ const serviceSchema = {
     .commercial-label {
       display: block;
       margin-bottom: 0.45rem;
-      color: var(--accent-2);
+      color: var(--accent-2-text);
       font-family: var(--font-mono);
       font-size: 0.76rem;
       font-weight: 700;
@@ -505,7 +547,7 @@ const serviceSchema = {
     }
 
     .timeline-list span {
-      color: var(--accent-2);
+      color: var(--accent-2-text);
       font-family: var(--font-mono);
       font-size: 0.82rem;
       font-weight: 700;
@@ -524,6 +566,9 @@ const serviceSchema = {
     }
 
     .faq-item summary {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
       cursor: pointer;
       color: var(--text);
       font-weight: 700;

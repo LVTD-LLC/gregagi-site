@@ -1,11 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../../utils/blog';
 import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
 
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const posts = await getPublishedBlogPosts();
 
 const topicTags = Array.from(new Set(posts.flatMap((post) => post.data.tags))) as string[];
 const topics = topicTags

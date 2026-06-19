@@ -12,8 +12,27 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
   </div>
 
   <form class="blog-newsletter-form" novalidate>
-    <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
-    <input type="text" name="name" autocomplete="given-name" maxlength="120" placeholder="First name (optional)" />
+    <label class="sr-only" for="blog-newsletter-email">Email address</label>
+    <input
+      id="blog-newsletter-email"
+      type="email"
+      name="email"
+      autocomplete="email"
+      inputmode="email"
+      required
+      maxlength="254"
+      placeholder="you@example.com"
+    />
+
+    <label class="sr-only" for="blog-newsletter-name">First name (optional)</label>
+    <input
+      id="blog-newsletter-name"
+      type="text"
+      name="name"
+      autocomplete="given-name"
+      maxlength="120"
+      placeholder="First name (optional)"
+    />
 
     <input type="text" name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
     <input type="hidden" name="renderedAt" value={Date.now().toString()} />
@@ -58,6 +77,16 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
     gap: 0.7rem;
   }
 
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .status {
     min-height: 1.3rem;
     font-size: 0.9rem;
@@ -99,7 +128,8 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 
     const form = root.querySelector('.blog-newsletter-form');
     const statusEl = root.querySelector('.status');
-    if (!(form instanceof HTMLFormElement) || !(statusEl instanceof HTMLElement)) return;
+    const submitButton = form?.querySelector('button[type="submit"]');
+    if (!(form instanceof HTMLFormElement) || !(statusEl instanceof HTMLElement) || !(submitButton instanceof HTMLButtonElement)) return;
 
     const setStatus = (text, tone = 'neutral') => {
       statusEl.textContent = text;
@@ -107,7 +137,7 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
     };
 
     if (!newsletterEnabled) {
-      form.querySelector('button')?.setAttribute('disabled', 'true');
+      submitButton.disabled = true;
       setStatus('Subscriptions temporarily unavailable.', 'warn');
       return;
     }
@@ -126,6 +156,13 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         return;
       }
 
+      const emailField = form.elements.namedItem('email');
+      if (emailField instanceof HTMLInputElement && !emailField.checkValidity()) {
+        setStatus('Please enter a valid email address.', 'error');
+        emailField.focus();
+        return;
+      }
+
       if (company) {
         setStatus('Thanks. Request ignored.', 'neutral');
         return;
@@ -136,12 +173,17 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         return;
       }
 
+      submitButton.disabled = true;
       setStatus('Submitting...');
 
+      let timeout = 0;
       try {
+        const controller = new AbortController();
+        timeout = window.setTimeout(() => controller.abort(), 10000);
         const response = await fetch(`${listmonkApiBase}/api/public/subscription`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             email,
             name,
@@ -161,8 +203,13 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         if (renderedAtInput) renderedAtInput.value = Date.now().toString();
         setStatus('Success. Check your inbox to confirm.', 'success');
       } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Subscription failed.';
+        const msg = error instanceof DOMException && error.name === 'AbortError'
+          ? 'Subscription timed out. Please try again.'
+          : error instanceof Error ? error.message : 'Subscription failed.';
         setStatus(msg, 'error');
+      } finally {
+        if (timeout) window.clearTimeout(timeout);
+        submitButton.disabled = false;
       }
     });
   })();

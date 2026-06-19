@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
 import { getReachOutCta } from '../config/reach-out';
+import { getPublishedBlogPosts } from '../utils/blog';
 import { absoluteUrl, breadcrumbSchema } from '../utils/seo';
 
 const openclawHomepageCta = getReachOutCta('openclaw', 'homepage');
@@ -10,10 +10,7 @@ const mvpHomepageCta = {
   label: 'Request free consult',
 };
 
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-  .slice(0, 3);
+const posts = (await getPublishedBlogPosts()).slice(0, 3);
 
 const homeSchema = {
   '@type': 'ProfilePage',
@@ -248,7 +245,7 @@ const homeSchema = {
         {posts.map((post) => (
           <li>
             <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
-            <a href={`/blog/${post.slug}/`}><strong>{post.data.title}</strong></a>
+            <a href={`/blog/${post.id}/`}><strong>{post.data.title}</strong></a>
             <p>{post.data.description}</p>
           </li>
         ))}
@@ -515,7 +512,7 @@ const homeSchema = {
     .manifest-label {
       display: block;
       margin-bottom: 0.45rem;
-      color: var(--accent-2);
+      color: var(--accent-2-text);
       font-family: var(--font-mono);
       font-size: 0.76rem;
       font-weight: 700;
@@ -589,7 +586,7 @@ const homeSchema = {
     .loop-index {
       display: inline-flex;
       margin-bottom: 2.6rem;
-      color: var(--accent);
+      color: var(--accent-text);
       font-family: var(--font-mono);
       font-weight: 800;
     }
@@ -699,7 +696,7 @@ const homeSchema = {
     }
 
     .feed-list time {
-      color: var(--accent-2);
+      color: var(--accent-2-text);
       font-family: var(--font-mono);
       font-size: 0.82rem;
       font-weight: 700;

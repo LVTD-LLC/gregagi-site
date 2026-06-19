@@ -22,6 +22,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.85rem;
+    min-height: 2.75rem;
     padding: 0.78rem 0.95rem;
     color: var(--text);
     cursor: pointer;
@@ -75,7 +76,9 @@
 
   .blog-toc-list a,
   .blog-toc-list a:visited {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: 0.56rem 0.65rem;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
@@ -94,7 +97,7 @@
   .blog-toc-list a.active,
   .blog-toc-list a.active:visited {
     color: var(--text);
-    border-color: color-mix(in oklch, var(--accent), transparent 45%);
+    border-color: var(--accent-border);
     background: color-mix(in oklch, var(--accent), transparent 86%);
   }
 
