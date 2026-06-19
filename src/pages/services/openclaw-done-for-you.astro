@@ -268,12 +268,13 @@ const serviceSchema = {
       leadFormEnabled,
     }}
   >
+    (() => {
     const form = document.getElementById('openclaw-lead-form');
     const statusEl = document.getElementById('openclaw-lead-status');
     const submitButton = form?.querySelector('button[type="submit"]');
 
     if (!(form instanceof HTMLFormElement) || !(statusEl instanceof HTMLElement) || !(submitButton instanceof HTMLButtonElement)) {
-      throw new Error('Lead form not found');
+      return;
     }
 
     const RATE_LIMIT_MS = 60_000;
@@ -391,6 +392,7 @@ const serviceSchema = {
         submitButton.disabled = false;
       }
     });
+    })();
   </script>
 
   <style>
