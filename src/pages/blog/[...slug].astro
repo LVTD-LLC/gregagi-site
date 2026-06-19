@@ -22,18 +22,18 @@ const relatedPosts = posts
   .filter((entry) => entry.id !== post.id)
   .map((entry) => ({
     entry,
-    score: entry.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+    score: entry.data.tags.filter((tag: string) => post.data.tags.includes(tag)).length,
   }))
   .filter(({ score }) => score > 0)
   .sort((a, b) => b.score - a.score || b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime())
   .slice(0, 3);
 
 const serviceLinks = [
-  post.data.tags.some((tag) => ['openclaw', 'agent-ops', 'automation', 'ai-agents'].includes(tag)) && {
+  post.data.tags.some((tag: string) => ['openclaw', 'agent-ops', 'automation', 'ai-agents'].includes(tag)) && {
     href: '/services/openclaw-done-for-you',
     label: 'OpenClaw implementation service',
   },
-  post.data.tags.some((tag) => ['product', 'engineering', 'deployment', 'self-hosting'].includes(tag)) && {
+  post.data.tags.some((tag: string) => ['product', 'engineering', 'deployment', 'self-hosting'].includes(tag)) && {
     href: '/services/mvp-done-for-you',
     label: 'Fixed-fee MVP development service',
   },
@@ -89,7 +89,7 @@ const articleSchema = {
         <BlogReadActions title={post.data.title} url={absoluteUrl(canonicalPath)} markdown={post.body} />
         {post.data.tags.length > 0 && (
           <nav class="post-tags" aria-label="Post topics">
-            {post.data.tags.map((tag) => (
+            {post.data.tags.map((tag: string) => (
               <a href={`/topics/${tag}`}>{formatTopicName(tag)}</a>
             ))}
           </nav>

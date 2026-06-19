@@ -1,20 +1,6 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
-export interface BlogPost {
-  id: string;
-  body?: string;
-  collection: 'blog';
-  data: {
-    title: string;
-    description: string;
-    pubDate: Date;
-    updatedDate?: Date;
-    draft: boolean;
-    tags: string[];
-    author: string;
-    image?: string;
-  };
-}
+export type BlogPost = CollectionEntry<'blog'>;
 
 export const sortPostsNewestFirst = (a: BlogPost, b: BlogPost) =>
   b.data.pubDate.getTime() - a.data.pubDate.getTime();
@@ -22,5 +8,5 @@ export const sortPostsNewestFirst = (a: BlogPost, b: BlogPost) =>
 export const getPublishedBlogPosts = async (): Promise<BlogPost[]> => {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
 
-  return (posts as BlogPost[]).sort(sortPostsNewestFirst);
+  return posts.sort(sortPostsNewestFirst);
 };
