@@ -9,11 +9,15 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/node": "^8.3.4",
-    "astro": "^4.15.8"
+    "@astrojs/node": "^10.1.4",
+    "astro": "^6.4.8"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4"
+    "@astrojs/check": "^0.9.9"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1",
+    "volar-service-yaml": "0.0.71"
   },
   "engines": {
     "node": ">=18.18.0"

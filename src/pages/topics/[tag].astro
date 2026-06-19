@@ -1,12 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../../utils/blog';
 import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
 
 const tag = Astro.params.tag;
-const allPosts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const allPosts = await getPublishedBlogPosts();
 
 const posts = allPosts.filter((post) => tag && post.data.tags.includes(tag));
 
@@ -30,7 +28,7 @@ const topicSchema = {
       '@type': 'ListItem',
       position: index + 1,
       name: post.data.title,
-      url: absoluteUrl(`/blog/${post.slug}/`),
+      url: absoluteUrl(`/blog/${post.id}/`),
     })),
   },
 };
@@ -59,7 +57,7 @@ const topicSchema = {
     <ul>
       {posts.map((post) => (
         <li class="post-item">
-          <a href={`/blog/${post.slug}/`}><strong>{post.data.title}</strong></a>
+          <a href={`/blog/${post.id}/`}><strong>{post.data.title}</strong></a>
           <div class="muted">{post.data.pubDate.toISOString().slice(0, 10)} · {post.data.description}</div>
         </li>
       ))}

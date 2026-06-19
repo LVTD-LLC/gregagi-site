@@ -12,7 +12,7 @@
 
   .code-fence-shell pre.astro-code {
     margin: 0 !important;
-    padding: 1.15rem 1rem 1rem !important;
+    padding: 3.25rem 1rem 1rem !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -26,10 +26,10 @@
 
   .code-fence-shell .copy-code-btn {
     position: absolute;
-    top: 0.62rem;
-    right: 0.62rem;
-    width: 32px;
-    height: 32px;
+    top: 0.55rem;
+    right: 0.55rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--line-strong);
     background: var(--surface);
@@ -43,7 +43,7 @@
 
   .code-fence-shell .copy-code-btn:hover {
     color: var(--text);
-    border-color: var(--accent-2);
+    border-color: var(--accent-2-border);
     background: color-mix(in oklch, var(--surface-2), transparent 18%);
   }
 
@@ -53,11 +53,11 @@
     outline-offset: 2px;
   }
 
-  .code-fence-shell .copy-code-btn svg { width: 16px; height: 16px; }
+  .code-fence-shell .copy-code-btn svg { width: 1rem; height: 1rem; }
 
   .code-fence-shell .copy-code-btn.copied {
     color: var(--ink-on-accent);
-    border-color: var(--accent);
+    border-color: var(--accent-border);
     background: var(--accent);
   }
 </style>
@@ -86,7 +86,8 @@
         ta.style.top = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        const copied = document.execCommand('copy');
+        const execCopy = Reflect.get(document, 'execCommand');
+        const copied = typeof execCopy === 'function' ? execCopy.call(document, 'copy') : false;
         document.body.removeChild(ta);
         return copied;
       } catch {

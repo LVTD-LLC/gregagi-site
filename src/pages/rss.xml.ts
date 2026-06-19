@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../utils/blog';
 
 export const prerender = true;
 
@@ -14,9 +14,7 @@ const escapeXml = (value: string) =>
     .replaceAll("'", '&apos;');
 
 export async function GET({ site }: { site: URL }) {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
-  );
+  const posts = await getPublishedBlogPosts();
 
   const feedUrl = new URL('/rss.xml', site).toString();
   const siteUrl = site.toString();
@@ -24,7 +22,7 @@ export async function GET({ site }: { site: URL }) {
 
   const itemsXml = posts
     .map((post) => {
-      const link = new URL(`/blog/${post.slug}/`, site).toString();
+      const link = new URL(`/blog/${post.id}/`, site).toString();
       const description = post.data.description;
 
       return [

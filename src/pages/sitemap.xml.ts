@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts, type BlogPost } from '../utils/blog';
 
 export const prerender = true;
 
@@ -13,7 +13,7 @@ const STATIC_ROUTES = [
 ] as const;
 
 const toAbsoluteUrl = (path: string, site: URL) => new URL(path, site).toString();
-const getPostLastMod = (post: Awaited<ReturnType<typeof getCollection<'blog'>>>[number]) => post.data.updatedDate ?? post.data.pubDate;
+const getPostLastMod = (post: BlogPost) => post.data.updatedDate ?? post.data.pubDate;
 
 const latestDate = (dates: Date[]) =>
   dates.reduce<Date | undefined>((latest, date) => {
@@ -29,7 +29,7 @@ const sitemapEntry = (path: string, site: URL, lastMod?: Date) => {
 };
 
 export async function GET({ site }: { site: URL }) {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const posts = await getPublishedBlogPosts();
   const postsWithLastMod = posts.map((post) => ({
     post,
     lastMod: getPostLastMod(post),
@@ -59,7 +59,7 @@ export async function GET({ site }: { site: URL }) {
   });
 
   const postUrls = postsWithLastMod.map(({ post, lastMod }) => {
-    const postUrl = toAbsoluteUrl(`/blog/${post.slug}/`, site);
+    const postUrl = toAbsoluteUrl(`/blog/${post.id}/`, site);
 
     return `<url><loc>${postUrl}</loc><lastmod>${lastMod.toISOString()}</lastmod></url>`;
   });

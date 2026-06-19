@@ -1,11 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../../utils/blog';
 import { absoluteUrl, breadcrumbSchema, formatTopicName } from '../../utils/seo';
 
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const posts = await getPublishedBlogPosts();
 
 const topicTags = Array.from(new Set(posts.flatMap((post) => post.data.tags))) as string[];
 const topics = topicTags
@@ -24,7 +22,7 @@ const blogSchema = {
   name: 'GregAGI Blog',
   description: 'Practical field notes on AI automation, agent operations, product shipping, and deployment.',
   blogPost: posts.slice(0, 10).map((post) => ({
-    '@id': `${absoluteUrl(`/blog/${post.slug}/`)}#article`,
+    '@id': `${absoluteUrl(`/blog/${post.id}/`)}#article`,
   })),
 };
 ---
@@ -64,7 +62,7 @@ const blogSchema = {
           <li>
             <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
             <div>
-              <a href={`/blog/${post.slug}/`}><strong>{post.data.title}</strong></a>
+              <a href={`/blog/${post.id}/`}><strong>{post.data.title}</strong></a>
               <p>{post.data.description}</p>
             </div>
           </li>
@@ -114,7 +112,7 @@ const blogSchema = {
     }
 
     .posts-ledger time {
-      color: var(--accent-2);
+      color: var(--accent-2-text);
       font-family: var(--font-mono);
       font-size: 0.82rem;
       font-weight: 700;
@@ -156,9 +154,13 @@ const blogSchema = {
 
     .topic-pill,
     .topic-pill:visited {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.75rem;
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 6px 11px;
+      padding: 0.48rem 0.82rem;
       color: var(--text);
       text-decoration: none;
       background: color-mix(in oklch, var(--surface-strong), transparent 16%);

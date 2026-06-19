@@ -27,7 +27,15 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
       <form id="newsletter-form" class="newsletter-form" novalidate>
         <label>
           Email
-          <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            maxlength="254"
+            placeholder="you@example.com"
+          />
         </label>
 
         <label>
@@ -64,11 +72,13 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
       newsletterEnabled,
     }}
   >
+    (() => {
     const form = document.getElementById('newsletter-form');
     const statusEl = document.getElementById('newsletter-status');
+    const submitButton = form?.querySelector('button[type="submit"]');
 
-    if (!form || !statusEl) {
-      throw new Error('Newsletter form not found');
+    if (!(form instanceof HTMLFormElement) || !(statusEl instanceof HTMLElement) || !(submitButton instanceof HTMLButtonElement)) {
+      return;
     }
 
     const setStatus = (text, tone = 'neutral') => {
@@ -77,7 +87,7 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
     };
 
     if (!newsletterEnabled) {
-      form.querySelector('button')?.setAttribute('disabled', 'true');
+      submitButton.disabled = true;
       setStatus('Subscriptions are temporarily unavailable. Please use email fallback.', 'warn');
     }
 
@@ -96,6 +106,13 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         return;
       }
 
+      const emailField = form.elements.namedItem('email');
+      if (emailField instanceof HTMLInputElement && !emailField.checkValidity()) {
+        setStatus('Please enter a valid email address.', 'error');
+        emailField.focus();
+        return;
+      }
+
       if (company) {
         setStatus('Thanks. Your request was ignored.', 'neutral');
         return;
@@ -107,13 +124,18 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
       }
 
       setStatus('Submitting...', 'neutral');
+      submitButton.disabled = true;
 
+      let timeout = 0;
       try {
+        const controller = new AbortController();
+        timeout = window.setTimeout(() => controller.abort(), 10000);
         const response = await fetch(`${listmonkApiBase}/api/public/subscription`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
+          signal: controller.signal,
           body: JSON.stringify({
             email,
             name,
@@ -129,7 +151,8 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
 
         if (!response.ok) {
           const message = payload?.message || 'Subscription failed. Please try again.';
-          throw new Error(message);
+          setStatus(message, 'error');
+          return;
         }
 
         form.reset();
@@ -137,10 +160,16 @@ const newsletterEnabled = Boolean(listmonkApiBase && listmonkListId);
         if (renderedAtInput) renderedAtInput.value = Date.now().toString();
         setStatus('Success. Please check your inbox to confirm your subscription.', 'success');
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Subscription failed. Please try again.';
+        const message = error instanceof DOMException && error.name === 'AbortError'
+          ? 'Subscription timed out. Please try again.'
+          : error instanceof Error ? error.message : 'Subscription failed. Please try again.';
         setStatus(message, 'error');
+      } finally {
+        if (timeout) window.clearTimeout(timeout);
+        submitButton.disabled = false;
       }
     });
+    })();
   </script>
 
   <style>
