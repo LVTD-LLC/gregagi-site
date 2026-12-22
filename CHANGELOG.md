@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22
+- Added optional PostHog pageviews (`POSTHOG_PROJECT_TOKEN`) and Sentry server error reporting (`SENTRY_DSN`). Neither receives form contents.
+
 ## 2026-06-12
 - Added new gregagi.com blog post: `Deploying Plane on CapRover: the AIO, storage, and Plane AI gotchas`.
 - Captured the practical Plane self-hosting path on CapRover, including the AIO service layout, the Caddy `localhost` upstream issue, the `/app/plane.env` drift, the `USE_STORAGE_PROXY=1` fix for project cover uploads, and the follow-up Plane AI/OpenRouter setup.

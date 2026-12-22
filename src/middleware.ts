@@ -1,16 +1,26 @@
 import { defineMiddleware } from 'astro:middleware';
 import { normalizeCanonicalPath } from './utils/seo';
+import { reportError } from './utils/sentry';
 
 const CANONICAL_HOST = 'gregagi.com';
 const WWW_HOST = `www.${CANONICAL_HOST}`;
 
 const splitHeaderValue = (value: string | null) => value?.split(',')[0]?.trim() ?? '';
 
+const handle = async (path: string, next: () => Promise<Response>) => {
+  try {
+    return await next();
+  } catch (error) {
+    reportError(error, path);
+    throw error;
+  }
+};
+
 export const onRequest = defineMiddleware((context, next) => {
   const { url } = context;
   const isFileLikeRoute = url.pathname.startsWith('/api/') || /\.[^/]+$/.test(url.pathname);
   if (isFileLikeRoute) {
-    return next();
+    return handle(url.pathname, next);
   }
 
   const { request } = context;
@@ -44,5 +54,5 @@ export const onRequest = defineMiddleware((context, next) => {
     return Response.redirect(target.toString(), 301);
   }
 
-  return next();
+  return handle(url.pathname, next);
 });

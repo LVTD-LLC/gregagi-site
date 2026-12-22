@@ -39,6 +39,9 @@ const {
   schema,
 } = Astro.props;
 
+const posthogToken = process.env.POSTHOG_PROJECT_TOKEN;
+const posthogHost = process.env.POSTHOG_HOST || 'https://us.i.posthog.com';
+
 const pathname = Astro.url.pathname;
 const canonicalUrl = absoluteUrl(normalizeCanonicalPath(canonicalPath ?? pathname));
 const imageUrl = absoluteUrl(image);
@@ -150,6 +153,7 @@ const jsonLd = serializeJsonLd({
     <script is:inline>
       window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     </script>
+    {posthogToken && <script is:inline defer src="/analytics.js" data-token={posthogToken} data-host={posthogHost}></script>}
 
     <script is:inline>
       (() => {

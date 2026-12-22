@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { reportError } from '../../../utils/sentry';
 
 const MAILGUN_API_URL = 'https://api.mailgun.net/v3';
 const REQUIRED_FIELDS = [
@@ -102,6 +103,7 @@ export const POST: APIRoute = async ({ request }) => {
       status: response.status,
       errorText,
     });
+    reportError(new Error(`Lead email send failed with status ${response.status}`), '/api/leads/openclaw.json');
     return badRequest('Failed to send. Please try again or email greg@gregagi.com directly.', 502);
   }
 
