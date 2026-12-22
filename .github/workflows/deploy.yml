@@ -41,6 +41,11 @@ jobs:
           push: true
           file: Dockerfile
           tags: ${{ steps.image.outputs.name }}
+          build-args: BUILD_REVISION=${{ github.sha }}
+
+      # Lets the notification below include pages this deploy removes.
+      - name: Save the current sitemap
+        run: python3 scripts/indexnow.py --site-url https://gregagi.com --snapshot indexnow-before.json
 
       - name: Deploy to CapRover
         uses: caprover/deploy-from-github@main
@@ -49,3 +54,13 @@ jobs:
           app: ${{ env.PROJECT_NAME }}
           token: ${{ secrets.APP_TOKEN }}
           image: ${{ steps.image.outputs.name }}
+
+      # To retry a failed notification without redeploying:
+      # python3 scripts/indexnow.py --site-url https://gregagi.com
+      - name: Verify the live revision and notify IndexNow
+        timeout-minutes: 15
+        env:
+          EXPECTED_REVISION: ${{ github.sha }}
+        run: >-
+          python3 scripts/indexnow.py --site-url https://gregagi.com
+          --previous indexnow-before.json --expected-revision "$EXPECTED_REVISION"
