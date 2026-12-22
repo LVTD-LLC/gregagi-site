@@ -38,10 +38,12 @@ export const onRequest = defineMiddleware((context, next) => {
     shouldRedirect = true;
   }
 
-  if (hostWithoutPort === CANONICAL_HOST && forwardedProto === 'http') {
+  // TLS ends at the proxy, so the app sees http. Redirects must still point at https.
+  if (hostWithoutPort === CANONICAL_HOST) {
+    target.hostname = CANONICAL_HOST;
     target.protocol = 'https:';
     target.port = '';
-    shouldRedirect = true;
+    if (forwardedProto === 'http') shouldRedirect = true;
   }
 
   const normalizedPathname = normalizeCanonicalPath(url.pathname);

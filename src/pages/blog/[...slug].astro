@@ -12,7 +12,7 @@ const posts = await getPublishedBlogPosts();
 const post = posts.find((entry) => entry.id === slug);
 
 if (!post) {
-  return Astro.redirect('/404');
+  return new Response(null, { status: 404 });
 }
 
 const { Content } = await render(post);
@@ -237,6 +237,10 @@ const articleSchema = {
       max-width: 72ch;
       margin-bottom: 1.05rem;
       color: var(--muted-strong);
+    }
+
+    .post-content :global(:not(pre) > code) {
+      overflow-wrap: anywhere;
     }
 
     .post-content :global(blockquote) {
