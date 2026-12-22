@@ -39,6 +39,9 @@ const serviceLinks = [
   },
 ].filter(Boolean) as Array<{ href: string; label: string }>;
 
+// Only Greg's own posts may name him as the author.
+const isGregPost = ['Greg', 'GregAGI'].includes(post.data.author);
+
 const articleSchema = {
   '@type': 'BlogPosting',
   '@id': `${absoluteUrl(canonicalPath)}#article`,
@@ -47,9 +50,9 @@ const articleSchema = {
   image: post.data.image ? absoluteUrl(post.data.image) : absoluteUrl('/og/gregagi.png'),
   datePublished: post.data.pubDate.toISOString(),
   dateModified: updatedDate.toISOString(),
-  author: {
-    '@id': absoluteUrl('/#person'),
-  },
+  author: isGregPost
+    ? { '@id': absoluteUrl('/#person') }
+    : { '@type': 'Organization', name: post.data.author },
   publisher: {
     '@id': absoluteUrl('/#person'),
   },

@@ -34,6 +34,8 @@ After updating to `2026.4.26`, most OpenClaw owners should care about five thing
 4. **Local and OpenAI-compatible models should behave better** — fewer adapter surprises, better reasoning-mode handling, better timeouts, and less startup friction.
 5. **Subagent permissions are stricter** — if you rely on explicit `sessions_spawn(agentId=...)`, check your `subagents.allowAgents` config.
 
+Before any update, make a [full OpenClaw backup you can restore](/blog/openclaw-backup-and-restore/).
+
 The normal upgrade move still applies:
 
 ```bash
