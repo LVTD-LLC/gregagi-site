@@ -9,7 +9,7 @@ const allPosts = await getPublishedBlogPosts();
 const posts = allPosts.filter((post) => tag && post.data.tags.includes(tag));
 
 if (!tag || posts.length === 0) {
-  return Astro.redirect('/404');
+  return new Response(null, { status: 404 });
 }
 
 const topicName = formatTopicName(tag);
