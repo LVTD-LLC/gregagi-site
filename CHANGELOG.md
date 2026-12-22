@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-22
+- Added a new guide, `OpenClaw backup and restore: a tested guide`, run on OpenClaw 2026.12.18, with links from two existing OpenClaw posts.
+- Posts not written by Greg now name their own author in the structured data instead of Greg.
 - Redirects go straight to https instead of passing through http, and missing posts and topics return a 404 instead of redirecting to one.
 - Code blocks are readable in light mode, long inline code wraps on phones, and links to a section no longer hide its heading under the menu.
 - Corrected the Hermes on CapRover guide: the May wrapper image restart-loops on the current Hermes image, and its Codex sign-in command and dashboard setup no longer work. Added a tested replacement and a fix for existing installs.

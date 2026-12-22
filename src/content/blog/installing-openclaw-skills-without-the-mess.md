@@ -112,6 +112,8 @@ Best for:
 
 This is a strong place for shared host behavior, but it is not automatically the right place for multi-host distribution.
 
+This folder is part of OpenClaw's state directory, so a [full OpenClaw backup](/blog/openclaw-backup-and-restore/) includes it.
+
 #### `skills.load.extraDirs`
 
 Best for:
