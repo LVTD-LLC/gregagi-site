@@ -1,7 +1,8 @@
 ---
 title: "Deploying Hermes on CapRover with Codex"
-description: "A practical runbook for running Hermes Agent on CapRover with persistent state, a wrapper image, Codex auth, and the permission fixes that keep the gateway alive after restarts."
+description: "Run Hermes Agent on CapRover with persistent state and Codex sign-in. Retested on Hermes v1.0.8, with a fix for wrapper images that restart-loop."
 pubDate: 2026-05-21
+updatedDate: 2026-12-22
 author: Greg
 draft: false
 tags:
@@ -12,6 +13,8 @@ tags:
   - ai-agents
   - docker
 ---
+
+**Updated December 22, 2026.** I retested this guide with the Hermes v1.0.8 image, and the wrapper I published in May no longer works. If your container started restart-looping after an image update, go to [Fixing the May wrapper](#fixing-the-may-wrapper).
 
 I wanted a Hermes Agent running like a normal service.
 
@@ -25,7 +28,7 @@ The target shape was simple:
 - all state survives image upgrades,
 - Codex is available inside the container,
 - ChatGPT/Codex auth survives restarts,
-- the dashboard is reachable behind basic auth,
+- the web interface is reachable behind a login,
 - and redeploying the image does not require redoing setup by hand.
 
 That shape is achievable, but there are a few gotchas worth avoiding.
@@ -77,186 +80,168 @@ That meant a thin wrapper image was the right abstraction.
 
 ## The wrapper image
 
-The wrapper image keeps Hermes itself upstream, while adding the operational conveniences I need.
+The official image now includes most of what my first wrapper added. The only thing left to add is the Codex CLI, plus a default command:
 
 ```Dockerfile
 FROM nousresearch/hermes-agent:latest
 
 USER root
 
-RUN npm install -g @openai/codex \
-    && ln -sf /opt/hermes/.venv/bin/hermes /usr/local/bin/hermes \
+RUN npm install -g --prefix /usr/local @openai/codex \
     && npm cache clean --force
 
-COPY docker/hermes-entrypoint.sh /usr/local/bin/hermes-entrypoint.sh
-RUN chmod +x /usr/local/bin/hermes-entrypoint.sh
-
-ENV PATH="/opt/hermes/.venv/bin:/usr/local/bin:${PATH}" \
-    HOME="/opt/data/home"
-
-ENTRYPOINT ["/usr/local/bin/hermes-entrypoint.sh"]
+CMD ["gateway", "run"]
 ```
 
 The important pieces:
 
-- `@openai/codex` is installed at build time, not manually inside a live container.
-- `hermes` is symlinked into `/usr/local/bin`.
-- `HOME=/opt/data/home`, so tool auth like `~/.codex` persists on the mounted volume.
-- a wrapper entrypoint handles permission normalization before delegating to Hermes' official entrypoint.
+- `--prefix /usr/local` puts `codex` on `PATH`. Without it, npm installs into a Hermes tools directory that is not on `PATH`, and you get `codex: not found`.
+- `CMD ["gateway", "run"]` starts the gateway without a command override in CapRover.
+- There is no `ENTRYPOINT`, `PATH` or `HOME` line. The official image needs its own values for all three.
+
+Hermes does not need the Codex CLI to use a Codex subscription. It has its own sign-in, covered below. Install the CLI only if you want the agent to run `codex` as a tool. If you don't, you can deploy the official image and set the command to `gateway run`.
 
 This lets upgrades stay boring.
 Rebuild the image from the latest upstream base, redeploy, keep `/opt/data` untouched.
 
 ---
 
-## The entrypoint permission fix
+## Fixing the May wrapper
 
-This was the gotcha that actually mattered.
-
-CapRover `docker exec` sessions often land you in the container as root.
-If you run setup commands there, files like these can become root-owned:
+The wrapper I published in May ended with this line:
 
 ```bash
-/opt/data/auth.json
-/opt/data/config.yaml
-```
-
-But the official Hermes entrypoint drops privileges before running the gateway.
-That is good.
-Running the gateway as root would create more problems later.
-
-The failure mode is subtle:
-
-- `hermes -z` works when you test it as root,
-- Slack connects,
-- the gateway starts,
-- but Slack requests fail with provider/auth errors.
-
-The logs tell the truth:
-
-```text
-Permission denied: /opt/data/auth.json
-No Codex credentials stored
-No inference provider configured
-```
-
-The fix is to normalize the persistent volume before the official entrypoint drops privileges:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-if [ "$(id -u)" = "0" ]; then
-  mkdir -p /opt/data /opt/data/home
-
-  if getent passwd hermes >/dev/null 2>&1; then
-    chown -R hermes:hermes /opt/data || true
-  fi
-
-  chmod -R u+rwX,go+rX /opt/data || true
-fi
-
 exec /opt/hermes/docker/entrypoint.sh "$@"
 ```
 
-That extra `chmod` is intentionally boring.
-If ownership changes are restricted by the mount, the gateway can still read config and auth.
+That script used to prepare the volume and then start Hermes. The image now runs on s6-overlay, and the same script only prepares the volume. It never starts your command.
+
+In my test the old wrapper finished its setup, exited with code 0 and restarted six times in 45 seconds. There was no error at the end of the logs, just this:
+
+```text
+[stage2] Setup complete; starting user services
+```
+
+To fix it:
+
+1. delete the `ENTRYPOINT` line and the custom entrypoint script,
+2. delete the `ENV PATH` and `ENV HOME` lines,
+3. delete the `ln -sf` line that links `hermes` into `/usr/local/bin`,
+4. remove any command override in CapRover that calls `/opt/hermes/docker/entrypoint.sh`,
+5. rebuild from the Dockerfile above and redeploy.
+
+Your `/opt/data` volume can stay as it is.
+
+### What happened to the permission problem
+
+The old entrypoint existed because running `hermes` as root left `auth.json` unreadable to the gateway. The image now handles that in two ways:
+
+- `docker exec <container> hermes ...` switches to the `hermes` user before it writes anything,
+- each boot returns files such as `auth.json`, `.env` and `config.yaml` to the `hermes` user.
+
+I started the new image on a volume with a root-owned `auth.json`, and it came up owned by `hermes`.
+
+The old `PATH` line put the real binary ahead of the one that switches users. That brings the permission problem back, so make sure it is gone.
 
 ---
 
 ## The command CapRover should run
 
-Another easy trap: if the container starts the default interactive CLI, it exits immediately because there is no TTY.
+With the Dockerfile above, you don't need to set a command.
 
-The logs look like this:
+If you deploy the official image directly, the arguments are:
+
+```text
+gateway run
+```
+
+In a Docker service definition, those belong in `Args`. Setting `Command` replaces the image's entrypoint, and the gateway loses its supervisor.
+
+Without `gateway run`, the container starts the interactive CLI, which has no terminal to use and exits. The logs look like this:
 
 ```text
 Warning: Input is not a terminal (fd=0).
 Goodbye!
 ```
 
-Then CapRover keeps restarting it.
-
-For gateway mode, run:
-
-```bash
-gateway run
-```
-
-If you are setting a CapRover service override manually, make sure it still goes through the entrypoint.
-The safe shape is:
-
-```bash
-/opt/hermes/docker/entrypoint.sh gateway run
-```
-
-With the wrapper image above, the default entrypoint can also receive:
-
-```bash
-gateway run
-```
-
-The key is: do not accidentally boot the interactive CLI in a non-interactive container.
+Keep the app at one instance. Two containers must never share the same `/opt/data` directory.
 
 ---
 
-## CapRover environment variables
+## Exposing the web interface
 
-For the dashboard and API server, I used:
+My first version published the Hermes dashboard on port `9119` and relied on CapRover's nginx basic auth. Don't copy that. The dashboard is deprecated, and it now refuses to start on a public address unless Hermes has its own login configured.
+
+The replacement is the Webapp on port `9120`. Find the container on the CapRover server first:
 
 ```bash
-API_SERVER_ENABLED=true
-API_SERVER_HOST=0.0.0.0
-API_SERVER_KEY=...
-API_SERVER_CORS_ORIGINS=https://hermes.example.com
-
-HERMES_DASHBOARD=1
-HERMES_DASHBOARD_HOST=0.0.0.0
-HERMES_DASHBOARD_PORT=9119
-HERMES_HEADLESS=1
+C=$(docker ps -q -f name=srv-captain--hermes.1)
 ```
 
-The app exposed port `9119` because the dashboard was the public surface.
+Then turn the Webapp on, using your own address:
 
-The dashboard itself was also behind CapRover nginx basic auth.
-That is separate from Hermes' own configuration.
-If the browser prompts for credentials before the dashboard loads, that is nginx basic auth, not Hermes auth.
+```bash
+docker exec $C hermes config set webapp.enabled true
+docker exec $C hermes config set webapp.host 0.0.0.0
+docker exec $C hermes config set webapp.port 9120
+docker exec $C hermes config set webapp.public_url https://hermes.example.com
+```
+
+Add a login. This command asks for the password:
+
+```bash
+docker exec -it $C hermes webapp password --username admin
+```
+
+Restart the app, then in CapRover set the container HTTP port to `9120`, turn on Websocket Support and enable HTTPS.
+
+Without a login the Webapp does not start, and the log says why:
+
+```text
+Webapp unavailable: Refusing to bind dashboard to 0.0.0.0
+```
+
+The Hermes docs recommend Nous Portal sign-in over a password for anything on the public internet. They also ask you to list your proxy's network under `dashboard.trusted_proxies`. Both are covered in the [Hermes Docker guide](https://hermesagent.com/docs/user-guide/docker). I would keep nginx basic auth as a second layer.
+
+If you only talk to Hermes through Slack, skip this section and turn on "Do not expose as web-app" in CapRover.
 
 ---
 
 ## Configuring Codex
 
-Once the container is running with persistent `/opt/data`, exec into it and authenticate Hermes with Codex.
+Sign Hermes in to Codex:
 
 ```bash
-hermes auth add codex-oauth
+docker exec -it $C hermes auth add openai-codex
 ```
 
-Then choose Codex as the inference provider:
+It prints a link and a code to enter in your browser. The provider was called `codex-oauth` when I first wrote this. That name now fails with `Unknown provider`.
+
+Then choose the provider and model:
 
 ```bash
-hermes model
+docker exec -it $C hermes model
 ```
 
 Pick OpenAI Codex and the model your subscription exposes.
 
-Then test from inside the container:
+Then test it:
 
 ```bash
-hermes -z "Reply with exactly: codex-ok"
+docker exec $C hermes -z "Reply with exactly: codex-ok"
 ```
 
-If that returns:
+If that returns `codex-ok`, Hermes can use your subscription. If it says Hermes is not connected to any AI provider, repeat the `hermes model` step.
 
-```text
-codex-ok
+### Signing in the Codex CLI
+
+The CLI keeps a separate login. The agent runs its shell commands with `HOME=/opt/data/home`, so sign in with the same user and home directory:
+
+```bash
+docker exec -it -u hermes -e HOME=/opt/data/home $C codex login --device-auth
 ```
 
-Codex works for that shell.
-
-But do not stop there.
-The gateway runs as the non-root Hermes user, so verify that Slack or gateway-triggered requests can read the same auth/config files.
-If Slack says “No Codex credentials stored” while `hermes -z` works in your root shell, you almost certainly have a file ownership problem under `/opt/data`.
+That login lives in `/opt/data/home/.codex`, on the persistent volume. It is the same place my first wrapper used, so an existing login should carry over.
 
 ---
 
@@ -290,55 +275,45 @@ I also allowed a CapRover password secret as a fallback before a per-app token e
 App tokens are better long-term.
 
 One small workflow gotcha: include every file that affects the image in the path trigger.
-I initially triggered only on `Dockerfile.hermes`, then changed the entrypoint script and wondered why the fix had not deployed.
-The workflow should include both:
+I initially triggered only on `Dockerfile.hermes`, then changed a script it copied and wondered why the fix had not deployed.
 
 ```yaml
 paths:
   - Dockerfile.hermes
-  - docker/hermes-entrypoint.sh
   - .github/workflows/deploy-hermes-image.yml
 ```
 
+`latest` moves with every stable Hermes release, so a rebuild can change more than your own files. The restart loop above arrived that way. Pin a version tag or digest in `FROM` if you want to choose when that happens.
+
 ---
 
-## How I verified the deployment
+## How to verify the deployment
 
-The checks that mattered were:
+Check these in order:
 
 1. the CapRover app deployed the new image,
-2. the container did not restart-loop,
-3. logs showed gateway mode, not interactive mode,
-4. the dashboard started,
-5. Hermes could answer through Codex,
-6. Slack requests used the same credentials the CLI test used.
+2. the container is not restart-looping,
+3. `docker exec $C hermes gateway status` says the gateway is running,
+4. `docker exec $C hermes -z "Reply with exactly: codex-ok"` answers,
+5. a real Slack message gets a reply.
 
-Good logs look like this:
+Good logs include these lines:
 
 ```text
-Dropping root privileges
-Starting hermes dashboard on 0.0.0.0:9119
+gateway is now running under s6 supervision
 Hermes Gateway Starting...
 ```
 
-Bad logs look like this:
+Two bad patterns and their fixes:
 
-```text
-Warning: Input is not a terminal
-Goodbye!
-```
+- the log stops at `Setup complete; starting user services` and the container restarts: an old entrypoint is still in use,
+- `Input is not a terminal`, then `Goodbye!`: the `gateway run` command is missing.
 
-or:
+Gateway logs are also saved to `/opt/data/logs/gateways/default/current`, so they survive a redeploy.
 
-```text
-Permission denied: /opt/data/auth.json
-No Codex credentials stored
-```
+For the December update I ran the old and new images in Docker, and the new one as a Docker Swarm service, which is how CapRover runs apps. I tested the gateway, the volume, the Codex sign-in prompt and the Webapp login page. I did not complete a Codex login or put it behind a live CapRover domain this time.
 
-Those two failures point to different fixes:
-
-- interactive CLI failure → fix the container command,
-- auth/config permission failure → fix `/opt/data` ownership/permissions.
+To add Slack next, follow [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/).
 
 ---
 
@@ -347,11 +322,11 @@ Those two failures point to different fixes:
 The deployment I would repeat is:
 
 - official Hermes image as the base,
-- tiny wrapper image for Codex and PATH ergonomics,
+- a wrapper only if you want the Codex CLI,
+- the image's own entrypoint, left alone,
+- `gateway run` as the command,
 - persistent `/opt/data`,
-- `HOME=/opt/data/home`,
-- gateway mode as the container command,
-- entrypoint-level volume permission normalization,
+- a Hermes login on anything public,
 - GitHub Actions rebuild and deploy to CapRover.
 
 That keeps the setup easy to upgrade.
