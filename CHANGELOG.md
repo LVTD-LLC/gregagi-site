@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-22
+- Notify IndexNow about sitemap pages, including removed ones, after each deploy.
 - Added optional PostHog pageviews (`POSTHOG_PROJECT_TOKEN`) and Sentry server error reporting (`SENTRY_DSN`). Neither receives form contents.
 
 ## 2026-06-12

@@ -5,6 +5,8 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+ARG BUILD_REVISION=development
+RUN printf '%s\n' "$BUILD_REVISION" > public/deployment.txt
 RUN npm run build
 
 FROM node:24-alpine AS runtime
