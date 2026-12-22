@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-22
+- Corrected the Hermes on CapRover guide: the May wrapper image restart-loops on the current Hermes image, and its Codex sign-in command and dashboard setup no longer work. Added a tested replacement and a fix for existing installs.
+- Updated the Hermes Slack guide for Hermes v1.0.8: Agent view manifest, current scopes and events, and what a bad token looks like in the logs.
+- Blog posts now show the date they were last updated.
 - Notify IndexNow about sitemap pages, including removed ones, after each deploy.
 - Added optional PostHog pageviews (`POSTHOG_PROJECT_TOKEN`) and Sentry server error reporting (`SENTRY_DSN`). Neither receives form contents.
 

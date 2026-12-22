@@ -1,7 +1,8 @@
 ---
-title: "Configuring Hermes to use Slack"
-description: "A practical guide to connecting Hermes Agent to Slack with Socket Mode, the generated app manifest, required tokens, allowlists, and the debugging checks that prove messages are really reaching the gateway."
+title: "Hermes Agent Slack setup: manifest, scopes and Socket Mode"
+description: "Connect Hermes Agent to Slack: generate the app manifest, set the two tokens and the allowlist, and fix a bot that stays silent. Checked against Hermes v1.0.8."
 pubDate: 2026-05-21
+updatedDate: 2026-12-22
 author: Greg
 draft: false
 tags:
@@ -11,6 +12,8 @@ tags:
   - self-hosting
   - socket-mode
 ---
+
+**Updated December 22, 2026** for Hermes v1.0.8. New Slack apps now need the `--agent-view` manifest, and the scope and event lists are longer than they were in May.
 
 Once Hermes is running as a gateway, Slack is the next useful surface.
 
@@ -45,7 +48,9 @@ Hermes also needs an allowlist:
 SLACK_ALLOWED_USERS=U...
 ```
 
-Use Slack member IDs, not display names.
+Use Slack member IDs, not display names. To find yours, open your Slack profile, click the three dots and choose "Copy member ID".
+
+If you still need to get Hermes running, start with [Deploying Hermes on CapRover with Codex](/blog/deploying-hermes-on-caprover-with-codex/).
 
 ---
 
@@ -54,22 +59,24 @@ Use Slack member IDs, not display names.
 Hermes can generate a Slack app manifest for you.
 Use it.
 
-Inside the Hermes container:
+For a new Slack app:
 
 ```bash
-hermes slack manifest --write
+hermes slack manifest --agent-view --write
 ```
 
-That writes the manifest to the Hermes data directory:
+If Hermes runs in Docker, run it in the container:
 
 ```bash
-/opt/data/slack-manifest.json
+docker exec <container> hermes slack manifest --agent-view --write
 ```
 
-You can print it with:
+`--agent-view` selects Slack's Agent messaging experience, which the Hermes docs require for new apps. Without the flag you get the older Assistant view. An existing app can stay on that until you choose to move it, but Slack does not let you switch back afterwards.
+
+The command writes `slack-manifest.json` to the Hermes data directory. That is `~/.hermes` on a normal install and `/opt/data` in the Docker image. Print it with:
 
 ```bash
-cat /opt/data/slack-manifest.json
+docker exec <container> cat /opt/data/slack-manifest.json
 ```
 
 Then create the Slack app:
@@ -81,7 +88,7 @@ Then create the Slack app:
 5. paste the manifest JSON,
 6. create the app.
 
-The manifest handles most of the tedious setup: scopes, Socket Mode, event subscriptions, and slash commands.
+The manifest sets the scopes, event subscriptions, slash commands, Messages Tab and Socket Mode. You still have to create the app-level token and install the app yourself.
 
 If Slack rejects the manifest, inspect the error rather than guessing.
 Slack is strict about command names and app configuration.
@@ -90,43 +97,50 @@ Slack is strict about command names and app configuration.
 
 ## Required Slack scopes and events
 
-If you configure manually, the important bot scopes are:
+If you used the manifest, skip this section. If you configure the app by hand or want to compare an older one, these are the bot scopes Hermes v1.0.8 generates:
 
 ```text
-chat:write
 app_mentions:read
+assistant:write
 channels:history
 channels:read
+chat:write
+commands
+files:read
+files:write
 groups:history
+groups:read
 im:history
 im:read
 im:write
+mpim:history
+mpim:read
+reactions:read
 users:read
-files:read
-files:write
 ```
 
-The most commonly missed ones are:
+And these are the bot events with `--agent-view`:
 
 ```text
-channels:history
-groups:history
-files:read
-```
-
-Without channel history events, the bot may work in DMs but not in channels.
-Without file read access, attachments will be unreliable.
-
-The important bot events are:
-
-```text
-message.im
+app_context_changed
+app_home_opened
+app_mention
 message.channels
 message.groups
-app_mention
+message.im
+message.mpim
+reaction_added
+reaction_removed
 ```
 
-If the app can DM but does not see channel messages, check event subscriptions first.
+What breaks when one is missing:
+
+- **Works in DMs, silent in public channels:** `message.channels` or `channels:history`.
+- **Silent in private channels:** `message.groups` or `groups:history`.
+- **Silent in group DMs:** `message.mpim` or `mpim:history`.
+- **Can't read attachments:** `files:read`.
+
+After you change scopes or events, reinstall the app to the workspace. Until you do, nothing changes.
 
 ---
 
@@ -152,7 +166,7 @@ This is what lets Hermes connect to Slack without a public webhook endpoint.
 
 ## Enable the Slack app messages tab
 
-This is an easy one to miss.
+The manifest turns this on. If you set the app up by hand, it is an easy one to miss.
 
 In Slack app settings:
 
@@ -160,7 +174,7 @@ In Slack app settings:
 2. enable the Messages Tab,
 3. enable “Allow users to send Slash commands and messages from the messages tab”.
 
-If this is off, users may see a Slack-side message saying they cannot DM the app.
+If this is off, users see “Sending messages to this app has been turned off” when they try to DM the bot.
 That is not a Hermes bug.
 It is a Slack app setting.
 
@@ -182,18 +196,19 @@ You should already have the app-level token:
 SLACK_APP_TOKEN=xapp-...
 ```
 
-Then add these to the CapRover Hermes app environment:
+Then add these to the Hermes environment. That is the app's environment variables in CapRover, or `~/.hermes/.env` on a normal install:
 
 ```bash
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
-SLACK_ALLOWED_USERS=U094404ABFW
-SLACK_HOME_CHANNEL=C094404JJCU
+SLACK_ALLOWED_USERS=U01ABC2DEF3
+SLACK_HOME_CHANNEL=C01234567890
 SLACK_HOME_CHANNEL_NAME=general
 ```
 
-The exact IDs will be different for your workspace.
-The key point is that `SLACK_ALLOWED_USERS` must be Slack member IDs.
+Replace the IDs with your own. Separate several users with commas.
+
+`SLACK_HOME_CHANNEL` is optional. It is where Hermes posts scheduled job results.
 
 After changing env vars, restart or redeploy the Hermes app.
 
@@ -217,19 +232,25 @@ In channels, Hermes generally responds when mentioned:
 @Hermes are you live?
 ```
 
-In threads, once Hermes is participating, it can continue the thread naturally depending on the gateway behavior.
+It replies in a thread. Once it is active in that thread, you can keep going without mentioning it again.
+
+If that is too chatty for a busy workspace, make it wait for a mention every time. In `config.yaml`:
+
+```yaml
+slack:
+  strict_mention: true
+```
 
 ---
 
-## Verify the gateway side
+## Why Hermes is not responding in Slack
 
-The Hermes logs should show clean gateway startup:
+Check that the gateway is up, then follow the logs while you send a fresh message:
 
-```text
-Hermes Gateway Starting...
+```bash
+docker exec <container> hermes gateway status
+docker exec <container> hermes logs --follow
 ```
-
-If Slack is configured but Hermes does not respond, check logs while sending a fresh message.
 
 There are three broad classes of failure.
 
@@ -237,20 +258,27 @@ There are three broad classes of failure.
 
 Likely causes:
 
-- wrong `SLACK_APP_TOKEN`,
+- wrong `SLACK_BOT_TOKEN` or `SLACK_APP_TOKEN`,
 - Socket Mode disabled,
 - missing `connections:write`,
+- a missing event subscription,
 - app not restarted after env changes.
+
+I started Hermes with fake tokens to see what a bad one looks like. The container keeps running, so the only sign is in the logs:
+
+```text
+[Slack] Connection failed: The request to the Slack API failed.
+{'ok': False, 'error': 'invalid_auth'}
+✗ slack failed to connect
+```
+
+When the connection works, Hermes logs `[Slack] Socket Mode connected`.
 
 ### 2) Hermes sees the message but rejects the user
 
-Likely cause:
+The log shows `Unauthorized user` with the sender's ID. Add that ID to `SLACK_ALLOWED_USERS` and restart.
 
-```bash
-SLACK_ALLOWED_USERS
-```
-
-Make sure it contains the sender's Slack member ID, not their username.
+It must be the Slack member ID, not the username. Once you set an allowlist, anyone else who sends the bot a DM gets no reply, so it looks broken from their side.
 
 ### 3) Hermes receives the message but model inference fails
 
@@ -261,27 +289,25 @@ Examples:
 ```text
 No inference provider configured
 No Codex credentials stored
-Permission denied: /opt/data/auth.json
 ```
 
 Those are not Slack failures.
 They mean Hermes got the Slack event and then failed when trying to answer.
 
-For a CapRover deployment, the permission-denied version usually means someone ran `hermes model` or `hermes auth` as root inside the container, and the gateway user can no longer read `/opt/data/auth.json` or `/opt/data/config.yaml`.
+Run `hermes model` to choose a provider. For Codex, sign in with `hermes auth add openai-codex`.
 
-Fix file ownership/permissions on `/opt/data`, then restart the gateway.
+`Permission denied: /opt/data/auth.json` is an older Docker problem, caused by running `hermes` as root in the container. Current images fix the file's owner when they start, so update the image and restart. If you built a custom image from my May guide, it needs [a different fix](/blog/deploying-hermes-on-caprover-with-codex/#fixing-the-may-wrapper).
 
 ---
 
 ## Slash commands
 
-The generated manifest registers Hermes commands as Slack slash commands.
+The generated manifest registers Hermes commands as Slack slash commands. Version 1.0.8 registers 50 of them.
 
-After updates, regenerate and re-apply the manifest:
+After updates, regenerate and re-apply the manifest. Keep `--agent-view` if your app was created with it:
 
 ```bash
-hermes slack manifest --write
-cat /opt/data/slack-manifest.json
+hermes slack manifest --agent-view --write
 ```
 
 Then in Slack app settings:
@@ -304,7 +330,7 @@ Hermes supports a `!` prefix workaround for commands in threads, so a command li
 
 Before calling Slack done, I want these checks to pass:
 
-1. app manifest applied,
+1. app manifest applied and the app installed,
 2. Socket Mode enabled,
 3. bot token and app token added to Hermes env,
 4. `SLACK_ALLOWED_USERS` contains the real Slack member ID,
@@ -327,3 +353,5 @@ A bot that connects to Slack but cannot call its model is not done.
 A model that works in the container but fails through Slack is not done either.
 
 The integration is done when a real Slack message produces a real model-backed reply.
+
+For this update I generated the manifest and tested the bad-token failure on the v1.0.8 Docker image. I did not connect a live workspace again. The mention and thread behavior comes from the [Hermes Slack docs](https://hermesagent.com/docs/user-guide/messaging/slack).

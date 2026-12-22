@@ -85,7 +85,7 @@ const articleSchema = {
       <header class="post-header">
         <p class="kicker">Field note</p>
         <h1>{post.data.title}</h1>
-        <p class="post-meta">{post.data.pubDate.toISOString().slice(0, 10)} / {post.data.author}</p>
+        <p class="post-meta">{post.data.pubDate.toISOString().slice(0, 10)}{post.data.updatedDate && ` / Updated ${post.data.updatedDate.toISOString().slice(0, 10)}`} / {post.data.author}</p>
         <BlogReadActions title={post.data.title} url={absoluteUrl(canonicalPath)} markdown={post.body} />
         {post.data.tags.length > 0 && (
           <nav class="post-tags" aria-label="Post topics">
