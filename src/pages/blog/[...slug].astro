@@ -220,6 +220,7 @@ const articleSchema = {
     .post-content :global(h2),
     .post-content :global(h3) {
       max-width: 18ch;
+      scroll-margin-top: 6rem;
       margin-top: clamp(1.6rem, 4vw, 2.7rem);
       margin-bottom: 0.7rem;
     }
@@ -326,6 +327,11 @@ const articleSchema = {
     }
 
     @media (max-width: 740px) {
+      .post-content :global(h2),
+      .post-content :global(h3) {
+        scroll-margin-top: 13rem;
+      }
+
       .post {
         padding-inline: 1rem;
       }

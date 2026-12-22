@@ -2,7 +2,7 @@
 
 ## 2026-12-22
 - Redirects go straight to https instead of passing through http, and missing posts and topics return a 404 instead of redirecting to one.
-- Long inline code in blog posts wraps on phones.
+- Code blocks are readable in light mode, long inline code wraps on phones, and links to a section no longer hide its heading under the menu.
 - Corrected the Hermes on CapRover guide: the May wrapper image restart-loops on the current Hermes image, and its Codex sign-in command and dashboard setup no longer work. Added a tested replacement and a fix for existing installs.
 - Updated the Hermes Slack guide for Hermes v1.0.8: Agent view manifest, current scopes and events, and what a bad token looks like in the logs.
 - Blog posts now show the date they were last updated.
