@@ -68,6 +68,8 @@ Before, a broken computer-use setup could feel like a model problem, a browser p
 
 That is the right direction. Powerful agent capabilities should come with boring setup checks.
 
+If your agent only needs web pages, not a whole desktop, a [headless browser on the server](/blog/how-i-gave-my-openclaw-agent-a-browser-on-a-headless-vps-with-browserless-and-caprover/) is a smaller thing to set up.
+
 If you use Codex for desktop control, this is the first thing I would test after updating.
 
 ---

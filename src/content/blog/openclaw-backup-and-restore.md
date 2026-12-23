@@ -54,6 +54,8 @@ If you run OpenClaw in Docker, copy the archive out of the container or write it
 | Log files | No | Reported as skipped, "volatile" |
 | Plugin `node_modules` | No | Not tested; the restore output tells you to reinstall them |
 
+Environment variables that you set outside OpenClaw are not files, so they are not in the archive. One example is the Browserless token from [the headless browser setup](/blog/how-i-gave-my-openclaw-agent-a-browser-on-a-headless-vps-with-browserless-and-caprover/). Store those separately.
+
 Treat the archive like a password file. The [official backup reference](https://docs.openclaw.ai/cli/backup) says there is no option to remove saved sign-ins from a full archive.
 
 `--only-config` is not a small full backup. It saved `openclaw.json` and nothing else.
