@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+- Rewrote the OpenClaw headless browser guide with a tested setup for OpenClaw 2026.12.18: local Chromium, Browserless 2.67.0, the `allowedHostnames` setting that private hostnames need, session limits, and what each "Remote CDP is not reachable" error means. Greg's April notes stay, shortened, with one claim about `attachOnly` corrected.
+- Linked the guide from the OpenClaw backup guide and the OpenClaw 2026.4.27 post.
+
 ## 2026-12-22
 - Added a new guide, `OpenClaw backup and restore: a tested guide`, run on OpenClaw 2026.12.18, with links from two existing OpenClaw posts.
 - Posts not written by Greg now name their own author in the structured data instead of Greg.
