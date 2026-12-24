@@ -159,6 +159,8 @@ Once the upload is detached, your next job is validation:
 - did the app come up healthy,
 - did the public URL behave correctly?
 
+Allow for slow first starts. In a test on December 24, 2026, [Plane's commercial image](/blog/deploying-plane-on-caprover-the-aio-storage-and-plane-ai-gotchas/) needed about 17 minutes before its API answered, and replacing the container during that time broke the database setup.
+
 ---
 
 ## When not to bother fighting the CLI

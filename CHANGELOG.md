@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+- Rewrote the Plane on CapRover guide with settings tested on Plane's community v1.5.3 and commercial v4.2.1 all-in-one images: what fixes uploads on each, the slow first start, the `[::1]:3004` errors that stop on their own, and Silo in place of the `minio/minio` image that no longer downloads. Greg's June notes stay, shortened.
+- Linked the guide from the Postiz and CapRover API posts.
+
 ## 2026-12-23
 - Rewrote the OpenClaw headless browser guide with a tested setup for OpenClaw 2026.12.18: local Chromium, Browserless 2.67.0, the `allowedHostnames` setting that private hostnames need, session limits, and what each "Remote CDP is not reachable" error means. Greg's April notes stay, shortened, with one claim about `attachOnly` corrected.
 - Linked the guide from the OpenClaw backup guide and the OpenClaw 2026.4.27 post.

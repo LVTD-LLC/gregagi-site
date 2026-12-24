@@ -121,6 +121,8 @@ So the rule here was straightforward:
 
 Nothing fancy. Just operator hygiene.
 
+Plane needs the same split, plus S3-compatible file storage. [The guide to Plane on CapRover](/blog/deploying-plane-on-caprover-the-aio-storage-and-plane-ai-gotchas/) lists the apps and the folders to keep.
+
 ---
 
 ## The first CapRover-specific gotcha: `forceSsl`

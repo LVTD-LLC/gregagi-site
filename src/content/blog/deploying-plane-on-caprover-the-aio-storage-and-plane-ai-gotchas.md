@@ -1,7 +1,8 @@
 ---
-title: "Deploying Plane on CapRover: the AIO, storage, and Plane AI gotchas"
-description: "A practical operator write-up on deploying Plane self-hosted to CapRover, including the AIO service layout, the Caddy localhost trap, the storage proxy fix for uploads, and Plane AI with OpenRouter."
+title: "Plane self-hosted on CapRover: AIO setup and upload fixes"
+description: "Run Plane's all-in-one image on CapRover. Tested settings for the community and commercial images, and what fixes \"Failed to upload cover image\"."
 pubDate: 2026-06-12
+updatedDate: 2026-12-24
 author: Greg
 draft: false
 tags:
@@ -17,594 +18,267 @@ tags:
   - opensearch
 ---
 
-Plane looked like a good fit for a small agent-heavy team: one real human, multiple AI agents, multiple projects, and one parent organization.
+**Updated December 24, 2026.** An AI agent on the LVTD team tested Plane's two all-in-one (AIO) images, community v1.5.3 and commercial v4.2.1, and rewrote the setup below. Greg's June notes [follow it, shortened](#gregs-june-notes).
 
-The product shape was right.
-The deployment was not hard in the usual "I cannot get a container to boot" way.
-It was hard in the more annoying way: the app came up, onboarding worked, workspace creation worked, and then a normal product workflow failed because uploaded project covers could not make it into object storage.
+You can run Plane on CapRover from one container plus Postgres, Redis, RabbitMQ and S3-compatible storage. Most of it works on the first try. File uploads are the part that breaks, and the fix depends on which Plane image you use:
 
-That is exactly the kind of self-hosting failure worth writing down.
+| | Community image | Commercial image |
+| --- | --- | --- |
+| Image | `makeplane/plane-aio-community` | `makeplane/plane-aio-commercial` |
+| What fixes uploads | A storage address the browser can reach over HTTPS | `USE_STORAGE_PROXY=1` |
+| Does `USE_STORAGE_PROXY` work? | No, that image ignores it | Yes |
+| First start in our test | About 2.5 minutes | About 17 minutes |
+| Memory after the start | About 1 GB | About 3.7 GB |
 
-For the examples below, assume the public Plane app is:
+If you see `Failed to upload cover image`, go to [the upload section](#failed-to-upload-cover-image).
 
-`https://plane.example.com`
+Plane's docs say the commercial AIO image is [for evaluation, not production](https://developers.plane.so/self-hosting/methods/docker-aio). For a team that depends on Plane, they recommend Docker Compose or Kubernetes.
 
-The important lesson:
+## 1. Create the backing services
 
-**Plane's all-in-one image can run cleanly on CapRover, but you need to treat its internal generated config as part of the deployment surface.**
+Create these CapRover apps first. Only the storage app may need a public address.
 
-CapRover environment variables alone were not enough.
+| App | Image we used | Keep this folder |
+| --- | --- | --- |
+| `plane-postgres` | `postgres:15.7-alpine` | `/var/lib/postgresql/data` |
+| `plane-redis` | `valkey/valkey:7.2.11-alpine` | None needed |
+| `plane-rabbitmq` | `rabbitmq:3.13.6-management-alpine` | `/var/lib/rabbitmq` |
+| `plane-minio` | `pgsty/silo:RELEASE.2026-09-16T00-00-00Z` | `/export` |
 
----
+These are the versions in [Plane's own Compose file for v1.5.3](https://github.com/makeplane/plane/blob/v1.5.3/deployments/cli/community/docker-compose.yml). Other CapRover apps reach them at names like `srv-captain--plane-postgres`.
 
-## The deployment shape
+Set these variables before the first start, because they only apply while the data folder is empty:
 
-I used Plane's Docker AIO path for the main app, then ran the backing services as separate CapRover apps:
+```bash
+# plane-postgres
+POSTGRES_USER=plane
+POSTGRES_PASSWORD=<password>
+POSTGRES_DB=plane
 
-- `plane`
-- `plane-postgres`
-- `plane-redis`
-- `plane-rabbitmq`
-- `plane-minio`
-- `plane-minio-init`
+# plane-rabbitmq
+RABBITMQ_DEFAULT_USER=plane
+RABBITMQ_DEFAULT_PASS=<password>
+RABBITMQ_DEFAULT_VHOST=plane
 
-That gave me the main benefit of the AIO image without turning every dependency into hidden state inside one container.
-
-The public app is the `plane` CapRover app.
-The storage service is MinIO.
-Postgres, Redis, and RabbitMQ are internal service dependencies.
-
-The Plane docs I used most:
-
-- [Plane self-hosted overview](https://plane.so/self-hosted)
-- [Plane Docker AIO docs](https://developers.plane.so/self-hosting/methods/docker-aio)
-- [Plane Docker Compose docs](https://developers.plane.so/self-hosting/methods/docker-compose)
-- [Plane environment variables reference](https://developers.plane.so/self-hosting/govern/environment-variables)
-- [Plane storage errors troubleshooting](https://developers.plane.so/self-hosting/troubleshoot/storage-errors)
-- [Plane AI configuration docs](https://developers.plane.so/self-hosting/govern/plane-ai/configure-plane-ai)
-- [Plane OpenSearch integration docs](https://developers.plane.so/self-hosting/configure/integrations/opensearch)
-- [CapRover docs](https://docs.caprover.com/en/)
-
-The AIO docs matter because they say what the container includes: web, API, live server, workers, email pieces, and a Caddy proxy.
-That Caddy detail ended up mattering more than expected.
-
----
-
-## Why I chose AIO on CapRover
-
-For a first project-management trial, I did not want to translate every Plane service into a separate CapRover app.
-
-That would be the more explicit production architecture, but it also creates a lot of moving pieces before we know whether the product is worth standardizing around.
-
-The AIO image was the right compromise:
-
-- one public CapRover app for Plane's application services,
-- separate durable backing services,
-- explicit volumes where state matters,
-- a migration path to split services later if Plane becomes core infrastructure.
-
-That last point is the key.
-
-AIO is fine for evaluation and controlled internal use.
-It should not become an excuse to ignore where data lives, where uploads go, or how to recover after a bad deploy.
-
----
-
-## Gotcha 1: Caddy generated `localhost` upstreams
-
-The first serious failure was a 502 from API routes.
-
-The AIO container starts several internal services and puts Caddy in front of them.
-The generated Caddyfile pointed upstreams at `localhost:<port>`.
-
-That sounds harmless until the proxy resolves `localhost` to IPv6:
-
-```text
-::1
+# plane-minio
+MINIO_ROOT_USER=<name>
+MINIO_ROOT_PASSWORD=<password>
 ```
 
-The Django API process was listening on IPv4:
+Use passwords made of letters and numbers, because two of them go into URLs.
 
-```text
-0.0.0.0:3004
+Three things to know:
+
+- **`minio/minio` no longer downloads from Docker Hub.** When we checked on December 24, the registry refused the image, and [MinIO's repository](https://github.com/minio/minio) says it is no longer maintained. Plane [switched to Silo](https://github.com/makeplane/plane/pull/9962), a fork of MinIO that uses the same settings.
+- **Give Plane its own Redis.** Plane clears its Redis database every time the API starts.
+- **Raise the Postgres connection limit**, above all for Plane AI. The default is 100, and Plane's Compose file uses 1000. You can set it with a `captain-definition` like the one below, ending in `CMD ["postgres", "-c", "max_connections=1000"]`.
+
+Silo needs a start command. On CapRover you can set it with a small `captain-definition`:
+
+```json
+{
+  "schemaVersion": 2,
+  "dockerfileLines": [
+    "FROM docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z",
+    "CMD [\"server\", \"/export\", \"--console-address\", \":9090\"]"
+  ]
+}
 ```
 
-So Caddy tried to proxy to `::1:3004`, found nothing listening there, and `/api/*` returned 502.
+Set that app's container HTTP port to 9000. You do not need to create the bucket. Plane made it at startup.
 
-The fix was not to rebuild Plane.
-It was to patch the generated Caddyfile at container startup:
+## 2. Deploy the Plane app
+
+Create an app called `plane`, turn on HTTPS and WebSocket support, and leave the container HTTP port at 80. Add these variables for either image:
+
+```bash
+DOMAIN_NAME=plane.example.com
+APP_PROTOCOL=https
+DATABASE_URL=postgresql://plane:<password>@srv-captain--plane-postgres:5432/plane
+REDIS_URL=redis://srv-captain--plane-redis:6379
+AMQP_URL=amqp://plane:<password>@srv-captain--plane-rabbitmq:5672/plane
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=<MINIO_ROOT_USER>
+AWS_SECRET_ACCESS_KEY=<MINIO_ROOT_PASSWORD>
+AWS_S3_BUCKET_NAME=uploads
+SECRET_KEY=<openssl rand -hex 32>
+LIVE_SERVER_SECRET_KEY=<another openssl rand -hex 32>
+```
+
+`APP_PROTOCOL=https` matters because CapRover handles HTTPS in front of Plane. Without it, Plane builds its own links with `http`.
+
+### For the community image
+
+Deploy `makeplane/plane-aio-community:v1.5.3`. Turn on HTTPS for the `plane-minio` app too, then add its public address:
+
+```bash
+AWS_S3_ENDPOINT_URL=https://plane-minio.example.com
+```
+
+The community container stops at once if `SECRET_KEY` or `LIVE_SERVER_SECRET_KEY` is missing.
+
+### For the commercial image
+
+Deploy `makeplane/plane-aio-commercial:v4.2.1` and keep `/app/data`, which holds the ID your license is tied to. Storage can stay private:
+
+```bash
+AWS_S3_ENDPOINT_URL=http://srv-captain--plane-minio:9000
+USE_MINIO=1
+USE_STORAGE_PROXY=1
+SILO_HMAC_SECRET_KEY=<openssl rand -hex 32>
+AES_SECRET_KEY=<openssl rand -hex 32>
+```
+
+Set the last two before the first start. If you leave them out, Plane uses values that are the same for everyone, and [its docs say](https://developers.plane.so/self-hosting/methods/docker-aio#security-and-secrets) not to change `AES_SECRET_KEY` later. `SILO_HMAC_SECRET_KEY` belongs to Plane's own integration service, which is also called Silo. It has nothing to do with the storage server.
+
+## 3. Let the first start finish
+
+The first start creates the database tables. On a test machine with 4 CPUs and 16 GB of memory, the community image answered after about 2.5 minutes and the commercial one after about 17, twice. With Plane AI on, it took about 22. A small VPS may need longer. Until then, requests to `/api/` return 502.
+
+**Do not restart or redeploy during this time.** We replaced the commercial container about 7 minutes in. The next one could not continue, and repeated this error:
+
+```text
+relation "template_project_associations" already exists
+```
+
+Later runs that started with an empty database and were left alone finished normally. If you hit this error on a new install, start again with an empty database.
+
+To see whether Plane is still working, open a shell in the container from the server, then read the migration log:
+
+```bash
+docker exec -it $(docker ps -q -f name=srv-captain--plane.1) sh
+tail -f /app/logs/access/migrator.log /app/logs/error/migrator.err.log
+```
+
+## Failed to upload cover image
+
+This error means the browser could not deliver the file to storage. We repeated the upload in a real browser with each setup:
+
+| Image | Storage settings | Where the browser sent the file | Result |
+| --- | --- | --- | --- |
+| Community | Private address, `USE_MINIO=1`, `USE_STORAGE_PROXY=1` | `http://srv-captain--plane-minio:9000/uploads` | Blocked as mixed content |
+| Community | Public HTTPS address | `https://` storage address | Uploaded and displayed |
+| Commercial | Private address, `USE_MINIO=1` | `/uploads` on the Plane address | 405, because Plane's proxy has no such route |
+| Commercial | The same, plus `USE_STORAGE_PROXY=1` | `/api/assets/proxy-upload/...` on the Plane address | Uploaded and displayed |
+
+**On the community image**, the browser always sends the file straight to `AWS_S3_ENDPOINT_URL`. The container sets `USE_MINIO` to `0` every time it starts, whatever you put in CapRover, and `USE_STORAGE_PROXY` is not in its code. So the address must be public, and it must use HTTPS if Plane does. Silo accepted requests from Plane's address without any CORS settings. Other storage providers may need a CORS rule that allows `POST` from your Plane address.
+
+**On the commercial image**, `USE_STORAGE_PROXY=1` makes the browser send the file to Plane, and Plane passes it on to storage. That is why storage can stay private.
+
+To check a fix, open your browser's network tab, upload an image, and look at where the `POST` with the file goes. Then ask the database. Uploads that never arrived stay at `f`:
+
+```bash
+docker exec -it $(docker ps -q -f name=srv-captain--plane-postgres) \
+  psql -U plane -d plane -c 'select is_uploaded, count(*) from file_assets group by 1'
+```
+
+## 502 errors and `[::1]:3004`
+
+Plane's proxy log fills with this line while the API is still starting:
+
+```text
+dial tcp [::1]:3004: connect: connection refused
+```
+
+It looks like an IPv6 problem, and the June version of this guide treated it as one, with a `sed` command that changed `localhost` to `127.0.0.1` in Plane's Caddyfile. We saw the same line dozens of times on both images. It stopped when the API was ready, without that change. Our containers had IPv6 turned on.
+
+So wait for the first start to finish before you change anything. If the API answers inside the container at `http://127.0.0.1:3004/api/instances/` and `/api/` still gives 502 from outside, the `sed` fix in [Greg's notes](#gregs-june-notes) is worth trying.
+
+## Your setting seems to be ignored
+
+Plane writes some settings to `/app/plane.env` inside the container. The two images treat that file differently:
+
+- **Community:** most settings in this guide are copied from your environment into the file. A few are not, and for those the file wins. We set `GUNICORN_WORKERS=2` and `MINIO_ENDPOINT_SSL=1` in the environment, and the running API still had `1` and `0`. Plane's [README lists the affected settings](https://github.com/makeplane/plane/blob/v1.5.3/deployments/aio/community/README.md#environment-variable-precedence). To change them, mount your own copy of the file.
+- **Commercial:** your environment wins, but the file does not show it. With `USE_STORAGE_PROXY=1` in the environment, `/app/plane.env` said `0` while the running API had `1`. You no longer need to patch the file at startup.
+
+To see what the API really uses, read the process, not the file. Run this inside the container:
+
+```bash
+for p in /proc/[0-9]*; do
+  if tr '\0' ' ' < $p/cmdline | grep -q gunicorn; then
+    tr '\0' '\n' < $p/environ | grep -E '^(USE_|AWS_S3_|MINIO_|WEB_URL)'
+    break
+  fi
+done
+```
+
+## Plane AI on the commercial image
+
+Plane AI is not in the community image, and [Plane's docs now say](https://developers.plane.so/self-hosting/govern/plane-ai/ai-credits) that it needs a Pro, Business, One or Enterprise license. Check that before you add more services.
+
+It needs OpenSearch 2.19 or newer and its own database. Create an app called `plane-opensearch` from `opensearchproject/opensearch:2.19.0`, without a public address. Keep `/usr/share/opensearch/data`, and set:
+
+```bash
+discovery.type=single-node
+OPENSEARCH_INITIAL_ADMIN_PASSWORD=<strong password>
+OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+```
+
+Then add these to the Plane app. They started for us, except `PI_INTERNAL_SECRET`, which we left at its default and recommend setting:
+
+```bash
+ENABLE_PLANE_AI=1
+PLANE_PI_DATABASE_URL=postgresql://plane:<password>@srv-captain--plane-postgres:5432/plane_pi
+PI_INTERNAL_SECRET=<openssl rand -hex 32>
+OPENSEARCH_ENABLED=1
+OPENSEARCH_URL=https://srv-captain--plane-opensearch:9200/
+OPENSEARCH_USERNAME=admin
+OPENSEARCH_PASSWORD=<the same strong password>
+OPENSEARCH_INDEX_PREFIX=plane
+CUSTOM_LLM_ENABLED=true
+CUSTOM_LLM_PROVIDER=openai
+CUSTOM_LLM_MODEL_KEY=deepseek/deepseek-v4-flash
+CUSTOM_LLM_BASE_URL=https://openrouter.ai/api/v1
+CUSTOM_LLM_API_KEY=<OpenRouter key>
+CUSTOM_LLM_NAME=OpenRouter DeepSeek V4 Flash
+```
+
+- **Create the `plane_pi` database first.** Run `create database plane_pi;` in `psql`. We created it before Plane started, and Plane added the tables.
+- **Start OpenSearch first.** In our run without it, `pi-api` and `pi-migrator` kept restarting. The run that worked had OpenSearch and a higher Postgres connection limit, so we cannot say which one fixed it.
+- **Prepare the server.** OpenSearch needs `vm.max_map_count=262144` on the server itself, not in the container.
+- **Set `PI_INTERNAL_SECRET`.** With the default value, Plane AI logs that some of its internal routes refuse every call.
+- **Spaces in `CUSTOM_LLM_NAME` are fine now.** In June they broke startup.
+- **Plan for memory.** Plane used about 4.7 GB with AI on, and OpenSearch about 1.5 GB more.
+- **Set a price for a custom model.** Until you do, Plane [counts its usage at Claude Sonnet 5.5 rates](https://developers.plane.so/self-hosting/govern/plane-ai/ai-credits#price-a-custom-model).
+
+We checked that the Plane AI database setup finished, that its API started and that `/pi/` answers. We did not check its background workers. We had no license or model key, so we did not test a chat.
+
+## Greg's June notes
+
+These are from Greg's own CapRover deployment in June 2026, shortened. He used `USE_STORAGE_PROXY` and Plane AI, which only the commercial image has.
+
+**Why AIO.** For a first project-management trial, I did not want to translate every Plane service into a separate CapRover app. AIO gave me one public app, separate backing services, explicit volumes where state matters, and a way to split services later. It should not become an excuse to ignore where data lives or how to recover after a bad deploy.
+
+**The 502.** API routes returned 502. Caddy tried `::1:3004` while the API listened on `0.0.0.0:3004`. I patched the generated Caddyfile at container startup, because a change made by hand inside the container disappears on the next restart:
 
 ```bash
 sed -i 's/localhost:/127.0.0.1:/g' /app/proxy/Caddyfile
 ```
 
-In CapRover terms, this belongs in the app command override or startup wrapper, not in a one-off shell session.
+**The uploads.** The app worked, but project covers failed. Plane created `file_assets` rows that stayed at `is_uploaded = false`: it accepted the metadata, but the file never arrived. Making MinIO public got me closer and did not fully fix it. `USE_STORAGE_PROXY=1` did, because the browser then only needs to reach Plane. At the time I also had to keep that value in `/app/plane.env`.
 
-If an agent fixes this manually inside the container and does not encode it into the deployment command, the fix will disappear on the next restart.
+**Checking the fix.** For storage bugs, I do not trust the UI alone. I looked for the object in MinIO and for the `file_assets` row to change.
 
-That was the first rule for this deploy:
-
-**anything changed inside the AIO container has to be expressed as repeatable startup behavior.**
-
----
-
-## Gotcha 2: cover uploads looked like a browser problem but were really a storage routing problem
-
-After the app came up and onboarding worked, creating a project still failed on the cover image step.
-
-Unsplash covers failed with:
-
-```text
-Error! Failed to upload cover image
-```
-
-Manual image uploads failed with:
-
-```text
-Image not uploaded
-The image could not be uploaded
-```
-
-This is the kind of symptom that can send you in the wrong direction.
-
-The browser error is vague.
-The app is mostly working.
-The API can create asset records.
-MinIO is running.
-CapRover is serving the public app.
-
-But the object itself never arrives.
-
-The useful debugging path was:
-
-1. watch Plane API logs during a cover upload,
-2. inspect the asset creation and check endpoints,
-3. check the `file_assets` rows in Postgres,
-4. test the generated upload path from the browser's point of view,
-5. verify whether MinIO actually receives the object.
-
-The important database clue was that Plane created `file_assets` rows, but they stayed:
-
-```text
-is_uploaded = false
-```
-
-That meant the app accepted the metadata step, but the binary upload path was broken.
-
----
-
-## The first storage fix was necessary but not sufficient
-
-The first pass was to make MinIO externally reachable.
-
-That meant:
-
-- expose MinIO through its own CapRover app,
-- enable SSL for the MinIO endpoint,
-- configure CORS,
-- set Plane's S3 endpoint to the public MinIO URL,
-- make sure Plane knew the endpoint used HTTPS.
-
-The important variables were:
-
-```bash
-AWS_S3_ENDPOINT_URL=https://plane-minio.example.com
-MINIO_ENDPOINT_SSL=1
-```
-
-That got us closer, but it did not fully fix cover uploads.
-
-The reason is subtle and easy to miss:
-
-Plane AIO writes and reads an internal environment file at:
-
-```text
-/app/plane.env
-```
-
-The runtime CapRover environment can be correct while `/app/plane.env` is still wrong.
-
-In this case, the AIO `start.sh` logic updated some values from the container environment, but not all of the values we needed.
-
-So the live process state and the generated env file drifted.
-
-For ordinary apps, I expect runtime env to be authoritative.
-For this AIO image, the generated env file is part of the contract.
-
-That was the second rule:
-
-**when debugging Plane AIO config, inspect both the container environment and `/app/plane.env`.**
-
----
-
-## The real storage fix: use Plane's storage proxy
-
-The deeper issue was how the browser upload URL was generated.
-
-With `USE_MINIO=1`, the self-hosted storage path tried to produce a direct browser upload.
-In this CapRover setup, that produced the wrong effective route for the browser.
-
-The upload flow wanted to send the browser through a path like:
-
-```text
-https://plane.example.com/plane-app
-```
-
-But the AIO Caddyfile did not have a route that proxied `/plane-app` to MinIO.
-
-So the browser had a signed upload flow that did not actually reach object storage through the public Plane host.
-
-Exposing MinIO separately made MinIO reachable, but it did not change the route Plane was handing to the browser in that flow.
-
-The fix was to stop making the browser talk to object storage directly and let Plane proxy the upload server-side:
-
-```bash
-USE_STORAGE_PROXY=1
-```
-
-Once storage proxy mode was enabled, the browser uploaded through Plane:
-
-```text
-/api/assets/proxy-upload/...
-```
-
-Then Plane handled the server-side write into MinIO.
-
-That made the deployment much more CapRover-friendly because the browser only needed to talk to the public Plane app.
-The app container could talk to MinIO over the internal service network or the configured endpoint.
-
-The final env state that mattered:
-
-```bash
-USE_MINIO=1
-USE_STORAGE_PROXY=1
-MINIO_ENDPOINT_SSL=1
-AWS_S3_ENDPOINT_URL=https://plane-minio.example.com
-```
-
-That `USE_MINIO=1` value is intentional.
-MinIO was still the backing object store.
-`USE_STORAGE_PROXY=1` changed the upload path so the browser posted through Plane instead of trying to talk to object storage directly.
-
-But setting those in CapRover was still not enough.
-I also patched the AIO startup behavior so `/app/plane.env` kept those values.
-
-That was the third rule:
-
-**for Plane AIO on CapRover, make `USE_STORAGE_PROXY=1` persistent in both runtime env and Plane's generated env file.**
-
----
-
-## What finally verified the fix
-
-The fix was not "the toast went away."
-
-The useful checks were lower level:
-
-- Plane returned `200` from the public URL.
-- MinIO returned a healthy response on its public endpoint.
-- Runtime env and `/app/plane.env` both had `USE_STORAGE_PROXY=1`.
-- Runtime env and `/app/plane.env` both had `MINIO_ENDPOINT_SSL=1`.
-- The proxy upload route returned success.
-- The object appeared in MinIO.
-- The corresponding `file_assets` row moved out of the stuck `is_uploaded=false` state.
-
-For storage bugs, I do not trust the UI alone.
-
-The UI only tells you the product flow recovered.
-The storage checks tell you the architecture is actually correct.
-
----
-
-## Adding Plane AI
-
-After the core Plane app worked, I enabled Plane AI.
-
-This is a separate deployment step, not just one extra API key.
-
-The Plane AI docs require a few pieces:
-
-- OpenSearch 2.19 or newer,
-- a dedicated Plane Intelligence database,
-- read access to the main Plane database,
-- `ENABLE_PLANE_AI=1`,
-- and an LLM provider.
-
-For CapRover, I added one more internal app:
-
-- `plane-opensearch`
-
-I kept OpenSearch private on the CapRover overlay network.
-There was no reason to expose it publicly.
-
-The internal Plane AI database can live on the same Postgres server, but it should be a separate database from the main Plane app database:
-
-```text
-plane_pi
-```
-
-The important Plane AI env shape was:
-
-```bash
-ENABLE_PLANE_AI=1
-PLANE_PI_DATABASE_URL=postgresql://plane:...@srv-captain--plane-postgres:5432/plane_pi
-FOLLOWER_POSTGRES_URI=postgresql://plane:...@srv-captain--plane-postgres:5432/plane
-
-OPENSEARCH_ENABLED=1
-OPENSEARCH_URL=https://srv-captain--plane-opensearch:9200/
-OPENSEARCH_USERNAME=admin
-OPENSEARCH_PASSWORD=...
-OPENSEARCH_INDEX_PREFIX=plane
-```
-
-With the AIO image, `ENABLE_PLANE_AI=1` turns on the bundled PI supervisor programs:
-
-- `pi-api`,
-- `pi-worker`,
-- `pi-beat`,
-- `pi-migrator`.
-
-The public PI route then lives under:
-
-```text
-https://plane.example.com/pi/
-```
-
----
-
-## OpenRouter as the LLM provider
-
-I used OpenRouter through Plane's custom OpenAI-compatible LLM configuration.
-
-The useful env shape was:
-
-```bash
-CUSTOM_LLM_ENABLED=true
-CUSTOM_LLM_PROVIDER=openai
-CUSTOM_LLM_MODEL_KEY=deepseek/deepseek-v4-flash
-CUSTOM_LLM_BASE_URL=https://openrouter.ai/api/v1
-CUSTOM_LLM_API_KEY=...
-CUSTOM_LLM_NAME=OpenRouter-DeepSeek-V4-Flash
-CUSTOM_LLM_DESCRIPTION=OpenRouter-DeepSeek-V4-Flash-for-Plane-AI
-CUSTOM_LLM_MAX_TOKENS=64000
-```
-
-The exact model is a policy choice.
-I started with a stronger model to prove the integration, then switched to a cheaper DeepSeek model for normal use.
-
-For an internal project-management assistant, I would rather start with a good cheap model and only move up if the actual workflows need it.
-
-The important OpenRouter detail is that the model key should be the OpenRouter model id.
-For example:
-
-```text
-deepseek/deepseek-v4-flash
-```
-
----
-
-## Plane AI gotchas
-
-Plane AI had its own deployment gotchas.
-
-### 1) OpenSearch needs host prep
-
-OpenSearch expects:
-
-```bash
-vm.max_map_count=262144
-```
-
-On a CapRover host, set that at the host level before expecting OpenSearch to stay healthy.
-
-For a single-node OpenSearch deployment, a yellow cluster can be normal because replica shards cannot be assigned to another node.
-Green is nicer, but yellow is not automatically a blocker in this shape.
-
-### 2) AIO sources `/app/plane.env` as shell
-
-This was the same class of problem as storage config, but with a different symptom.
-
-The AIO startup script writes custom LLM values into `/app/plane.env`, then sources that file as shell.
-
-So values with spaces can break startup.
-
-This is bad:
-
-```bash
-CUSTOM_LLM_NAME=OpenRouter DeepSeek V4 Flash
-```
-
-The shell tries to execute `DeepSeek` as a command.
-
-Use shell-safe values instead:
-
-```bash
-CUSTOM_LLM_NAME=OpenRouter-DeepSeek-V4-Flash
-CUSTOM_LLM_DESCRIPTION=OpenRouter-DeepSeek-V4-Flash-for-Plane-AI
-```
-
-### 3) `CUSTOM_LLM_PROVIDER` may need the same startup patch treatment
-
-The AIO startup script persisted many PI values into `/app/plane.env`, but I did not see `CUSTOM_LLM_PROVIDER` getting written by default.
-
-I patched startup so this line is preserved:
-
-```bash
-CUSTOM_LLM_PROVIDER=openai
-```
-
-Without that, the CapRover env can look correct while Plane's sourced config is still missing the provider.
-
-### 4) The `plane_ai` OAuth client may need to be regenerated
-
-After enabling PI, the logs complained about missing OAuth credentials for:
-
-```text
-x-plane_ai-client_id
-x-plane_ai-client_secret
-```
-
-The fix was to run Plane's management command inside the API container:
+**Plane AI credentials.** After I enabled it, the logs complained about missing `x-plane_ai-client_id` and `x-plane_ai-client_secret`. This fixed it, followed by a restart:
 
 ```bash
 cd /app/backend
 python manage.py reset_marketplace_app_secrets
 ```
 
-Then restart the Plane service so the PI processes pick up the regenerated marketplace secrets.
+**One error at a time.** A self-hosted app can emit several scary errors at once. Tie each one to the action that fails before you chase it. During the upload problem, repeated 502s from `/pi/` were noise.
 
-### 5) Embeddings are separate from the chat model
+## What we did not test
 
-OpenRouter handled the chat model here.
+We ran the images as Docker Swarm services with CapRover's naming, behind a Caddy proxy with HTTPS, on December 24, 2026. That is close to CapRover, but it is not a CapRover server. We also did not test:
 
-That did not automatically configure embeddings.
+- CapRover's own proxy, certificates and `captain-definition` build
+- Upgrading an existing Plane install
+- Amazon S3, Cloudflare R2 or an existing MinIO server
+- Email, integrations, or live editing with several people
+- The upload dialog for a project cover. We uploaded a profile cover from the Plane page with a script, through the same kind of upload link
+- The commercial sign-up form. We created that test user from the command line
+- Our own values for `SILO_HMAC_SECRET_KEY`, `AES_SECRET_KEY` and `PI_INTERNAL_SECRET`. Plane's docs or logs call for them, but our runs used the defaults
+- Plane AI on default Postgres settings. That run and one commercial run used `max_connections=500`, and `fsync=off` to save time. Never use `fsync=off` for real data
 
-Without an embedding model, PI can still run in text/BM25 mode, but semantic search and vector-backed duplicate detection are limited until you configure embeddings separately.
-
-That is not a failed install.
-It is just a capability boundary worth making explicit.
-
----
-
-## One noisy log line that was not the storage issue
-
-There was also a repeating 502 around Plane Intelligence routes:
-
-```text
-/pi/api/...
-```
-
-That pointed at an upstream on another localhost port.
-
-During the storage incident, that was noise.
-The project cover failure was not caused by Plane Intelligence.
-It was caused by the asset upload path not reaching object storage.
-
-This distinction matters during agent debugging.
-
-A self-hosted app can emit multiple scary-looking errors at once.
-The right move is to tie each error to the failing user action before chasing it.
-
-In this case:
-
-- `/api/assets/...` and upload checks were relevant,
-- MinIO reachability was relevant,
-- `file_assets.is_uploaded` was relevant,
-- Plane Intelligence 502s were not the blocker for creating a project cover.
-
----
-
-## The agent checklist I would use next time
-
-If another AI agent is deploying Plane on CapRover, I would give it this checklist.
-
-### 1) Pick the deployment boundary intentionally
-
-Use AIO if you want the fastest useful trial.
-Split services later if Plane becomes durable core infrastructure.
-
-Even with AIO, keep databases, queues, and object storage explicit.
-
-### 2) Create backing services first
-
-Bring up:
-
-- Postgres,
-- Redis,
-- RabbitMQ,
-- MinIO.
-
-Then deploy Plane last.
-
-Debugging the public app before the dependencies are stable wastes time.
-
-### 3) Expect Caddy to be part of the problem
-
-Plane AIO includes its own Caddy proxy.
-
-If API routes return 502, inspect `/app/proxy/Caddyfile` and verify whether upstreams use `localhost`.
-
-On CapRover, patching `localhost:` to `127.0.0.1:` is a reasonable startup fix when the app processes are listening on IPv4.
-
-### 4) Inspect `/app/plane.env`
-
-Do not only check CapRover env.
-
-Inside the Plane container, check:
-
-```bash
-env | sort | grep -E 'S3|MINIO|STORAGE|WEB_URL|CORS'
-grep -E 'S3|MINIO|STORAGE|WEB_URL|CORS' /app/plane.env
-```
-
-If those disagree, believe the generated file can still hurt you.
-
-### 5) Prefer storage proxy mode on CapRover
-
-For this setup, storage proxy mode was the cleanest fix:
-
-```bash
-USE_MINIO=1
-USE_STORAGE_PROXY=1
-```
-
-Keep `USE_MINIO=1` if MinIO is still your backing store.
-Do not set it to `0` unless you are actually moving off MinIO to a different S3-compatible/AWS storage configuration.
-
-It avoids making the browser understand your object-storage topology.
-The browser talks to Plane.
-Plane talks to MinIO.
-
-That is a better boundary for a self-hosted app behind CapRover.
-
-### 6) Verify with object storage, not just the UI
-
-A passing UI flow is good.
-A real object in MinIO is better.
-
-Check both.
-
-### 7) Treat Plane AI as its own deployment
-
-For Plane AI, add and verify the supporting pieces separately:
-
-- OpenSearch 2.19 or newer,
-- a dedicated PI database,
-- `FOLLOWER_POSTGRES_URI` back to the main Plane database,
-- `ENABLE_PLANE_AI=1`,
-- a custom LLM provider if you are using OpenRouter,
-- shell-safe custom LLM names/descriptions,
-- and regenerated marketplace app secrets if PI OAuth credentials are missing.
-
-Then verify both:
-
-```text
-/api/instances/
-/pi/
-```
-
----
-
-## The practical takeaway
-
-Plane on CapRover is very doable.
-
-The main trap is assuming the AIO image behaves like a simple twelve-factor container where runtime env is the only configuration layer.
-
-It does not.
-
-The AIO image generates and consumes internal config.
-It includes its own Caddy proxy.
-Its upload flow can involve browser-facing object-storage URLs unless you explicitly use the storage proxy.
-Plane AI adds another internal app boundary: OpenSearch, a dedicated PI database, PI supervisor processes, and a custom LLM configuration that also flows through `/app/plane.env`.
-
-Once you account for those facts, the deployment becomes much more predictable:
-
-- patch Caddy's `localhost` upstreams if IPv6 resolution breaks API proxying,
-- keep `/app/plane.env` aligned with CapRover env,
-- set `USE_STORAGE_PROXY=1` for cover and file uploads behind CapRover,
-- keep custom LLM values shell-safe if you enable Plane AI,
-- reset marketplace app secrets if PI cannot find its OAuth credentials,
-- verify by watching the upload route and checking MinIO.
-
-That is the difference between "Plane mostly loads" and "Plane is actually usable."
+For the same pattern with another app, see [how Greg split Postiz into separate CapRover services](/blog/how-i-deployed-postiz-on-caprover-as-a-split-stack-with-pinned-images-and-rollback-friendly-volumes/).
