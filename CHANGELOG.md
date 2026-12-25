@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25
+- Added a new guide, `Hermes Agent Docker Compose: tested file, Webapp and Ollama`, run on Hermes v1.1.1: a working compose file, file ownership, which `.env` wins, upgrades and rollback, and the Ollama context setting that stops the prompt from being cut.
+- Checked the Hermes CapRover and Slack guides against v1.1.1 and linked them to the new guide.
+
 ## 2026-12-24
 - Rewrote the Plane on CapRover guide with settings tested on Plane's community v1.5.3 and commercial v4.2.1 all-in-one images: what fixes uploads on each, the slow first start, the `[::1]:3004` errors that stop on their own, and Silo in place of the `minio/minio` image that no longer downloads. Greg's June notes stay, shortened.
 - Linked the guide from the Postiz and CapRover API posts.
