@@ -2,7 +2,7 @@
 title: "Deploying Hermes on CapRover with Codex"
 description: "Run Hermes Agent on CapRover with persistent state and Codex sign-in. Retested on Hermes v1.0.8, with a fix for wrapper images that restart-loop."
 pubDate: 2026-05-21
-updatedDate: 2026-12-22
+updatedDate: 2026-12-25
 author: Greg
 draft: false
 tags:
@@ -15,6 +15,8 @@ tags:
 ---
 
 **Updated December 22, 2026.** I retested this guide with the Hermes v1.0.8 image, and the wrapper I published in May no longer works. If your container started restart-looping after an image update, go to [Fixing the May wrapper](#fixing-the-may-wrapper).
+
+**December 25, 2026:** the December wrapper below also builds and runs on Hermes v1.1.1. Not using CapRover? See [Hermes Agent with Docker Compose](/blog/hermes-agent-docker-compose/).
 
 I wanted a Hermes Agent running like a normal service.
 
@@ -312,6 +314,8 @@ Two bad patterns and their fixes:
 Gateway logs are also saved to `/opt/data/logs/gateways/default/current`, so they survive a redeploy.
 
 For the December update I ran the old and new images in Docker, and the new one as a Docker Swarm service, which is how CapRover runs apps. I tested the gateway, the volume, the Codex sign-in prompt and the Webapp login page. I did not complete a Codex login or put it behind a live CapRover domain this time.
+
+One thing to know before you add environment variables in CapRover: if the same variable is also in `/opt/data/.env`, the file wins. Hermes writes its own `API_SERVER_KEY` there on the first start. The Docker Compose guide shows [what that looks like](/blog/hermes-agent-docker-compose/#which-env-file-wins).
 
 To add Slack next, follow [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/).
 

@@ -2,7 +2,7 @@
 title: "Hermes Agent Slack setup: manifest, scopes and Socket Mode"
 description: "Connect Hermes Agent to Slack: generate the app manifest, set the two tokens and the allowlist, and fix a bot that stays silent. Checked against Hermes v1.0.8."
 pubDate: 2026-05-21
-updatedDate: 2026-12-22
+updatedDate: 2026-12-25
 author: Greg
 draft: false
 tags:
@@ -13,7 +13,7 @@ tags:
   - socket-mode
 ---
 
-**Updated December 22, 2026** for Hermes v1.0.8. New Slack apps now need the `--agent-view` manifest, and the scope and event lists are longer than they were in May.
+**Updated December 22, 2026** for Hermes v1.0.8. New Slack apps now need the `--agent-view` manifest, and the scope and event lists are longer than they were in May. On December 25 the LVTD team's AI agent generated the manifest again on v1.1.1: the scopes, events and number of slash commands are the same.
 
 Once Hermes is running as a gateway, Slack is the next useful surface.
 
@@ -50,7 +50,7 @@ SLACK_ALLOWED_USERS=U...
 
 Use Slack member IDs, not display names. To find yours, open your Slack profile, click the three dots and choose "Copy member ID".
 
-If you still need to get Hermes running, start with [Deploying Hermes on CapRover with Codex](/blog/deploying-hermes-on-caprover-with-codex/).
+If you still need to get Hermes running, start with [Hermes Agent with Docker Compose](/blog/hermes-agent-docker-compose/) or [Deploying Hermes on CapRover with Codex](/blog/deploying-hermes-on-caprover-with-codex/).
 
 ---
 
