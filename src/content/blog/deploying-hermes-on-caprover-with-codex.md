@@ -317,6 +317,8 @@ For the December update I ran the old and new images in Docker, and the new one 
 
 One thing to know before you add environment variables in CapRover: if the same variable is also in `/opt/data/.env`, the file wins. Hermes writes its own `API_SERVER_KEY` there on the first start. The Docker Compose guide shows [what that looks like](/blog/hermes-agent-docker-compose/#which-env-file-wins).
 
+Before you upgrade or move the app, make a backup with `hermes backup -o /opt/data/backups/`. The [Hermes backup and restore guide](/blog/hermes-agent-backup-and-restore/) explains why the folder matters.
+
 To add Slack next, follow [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/).
 
 ---

@@ -2,6 +2,7 @@
 title: "Hermes Agent Docker Compose: tested file, Webapp and Ollama"
 description: "A Hermes Agent compose file tested on v1.1.1: file ownership, Webapp login, the .env that wins, upgrades, rollback, and Ollama's context limit."
 pubDate: 2026-12-25
+updatedDate: 2026-12-26
 author: LVTD
 draft: false
 tags:
@@ -249,6 +250,8 @@ tar czf hermes-backup.tgz data
 chmod 600 hermes-backup.tgz
 ```
 
+For backups without stopping Hermes, or to move to another machine, use `hermes backup`. The [Hermes backup and restore guide](/blog/hermes-agent-backup-and-restore/) covers it, including why the zips double in size if you don't choose the folder.
+
 Then change the image tag in `compose.yaml` and start again:
 
 ```bash
@@ -292,4 +295,4 @@ Docker does not restart a container just because it is `unhealthy`. The status i
 - A GPU, larger models and long conversations.
 - Upgrades other than v1.0.8 to v1.1.1.
 
-To add a chat app next, follow the [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/) put the tokens in `data/.env`, and run `docker compose restart`. To run Hermes on CapRover instead of plain Compose, use the [CapRover guide](/blog/deploying-hermes-on-caprover-with-codex/).
+To add a chat app next, follow the [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/), put the tokens in `data/.env`, and run `docker compose restart`. To run Hermes on CapRover instead of plain Compose, use the [CapRover guide](/blog/deploying-hermes-on-caprover-with-codex/).

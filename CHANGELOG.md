@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26
+- Added a new guide, `Hermes Agent backup and restore: a tested guide`, run on Hermes v1.1.1 in a normal Linux install and in Docker: what the zip leaves out, restoring, moving to a new machine or into Docker, quick snapshots, and why default Docker backups double in size.
+- Linked it from the Hermes Docker Compose, Hermes on CapRover and OpenClaw backup guides, and fixed a missing comma in the Compose guide.
+
 ## 2026-12-25
 - Added a new guide, `Hermes Agent Docker Compose: tested file, Webapp and Ollama`, run on Hermes v1.1.1: a working compose file, file ownership, which `.env` wins, upgrades and rollback, and the Ollama context setting that stops the prompt from being cut.
 - Checked the Hermes CapRover and Slack guides against v1.1.1 and linked them to the new guide.
