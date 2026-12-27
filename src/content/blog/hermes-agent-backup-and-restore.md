@@ -148,7 +148,7 @@ On a server, check that `gateway install` reports `Systemd linger is enabled`. O
 
 In our test, the chat, memory, model key and scheduled job all worked under a different username. The job was switched on. The linked skill was missing, as expected.
 
-**If the old machine has to keep running for a while,** skip `hermes gateway uninstall` and add `--routines-paused` to `hermes backup`. The jobs arrive paused, and the old machine's own jobs keep running. Bots are not switched off, so don't start the gateway on the new machine while both use the same bot token. When you switch over, uninstall the old gateway, then run `hermes cron resume <job>` for each job on the new machine.
+**If the old machine has to keep running for a while,** skip `hermes gateway uninstall` and add `--routines-paused` to `hermes backup`. The jobs arrive paused, and the old machine's own jobs keep running. Bots are not switched off, so don't start the gateway on the new machine while both use the same bot token. When you switch over, uninstall the old gateway, then run `hermes cron resume <job>` for each job on the new machine. If they run at the wrong hour there, [check the timezone](/blog/hermes-agent-cron-job-not-working/#set-the-timezone-then-restart).
 
 **Sign-ins may need repeating.** The zip includes `auth.json`, but the [Hermes docs](https://hermesagent.com/docs/user-guide/profiles) say Codex, Claude, xAI and Nous logins use single-use refresh tokens. If two machines share one, the first to refresh it signs the other out. We did not test this with a real login.
 

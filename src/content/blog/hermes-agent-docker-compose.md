@@ -2,7 +2,7 @@
 title: "Hermes Agent Docker Compose: tested file, Webapp and Ollama"
 description: "A Hermes Agent compose file tested on v1.1.1: file ownership, Webapp login, the .env that wins, upgrades, rollback, and Ollama's context limit."
 pubDate: 2026-12-25
-updatedDate: 2026-12-26
+updatedDate: 2026-12-27
 author: LVTD
 draft: false
 tags:
@@ -294,5 +294,7 @@ Docker does not restart a container just because it is `unhealthy`. The status i
 - The SSH tunnel, a public domain and an HTTPS proxy. We signed in to the Webapp in a browser on the same machine.
 - A GPU, larger models and long conversations.
 - Upgrades other than v1.0.8 to v1.1.1.
+
+If a scheduled job does not run, see [Hermes Agent cron job not working](/blog/hermes-agent-cron-job-not-working/).
 
 To add a chat app next, follow the [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/), put the tokens in `data/.env`, and run `docker compose restart`. To run Hermes on CapRover instead of plain Compose, use the [CapRover guide](/blog/deploying-hermes-on-caprover-with-codex/).
