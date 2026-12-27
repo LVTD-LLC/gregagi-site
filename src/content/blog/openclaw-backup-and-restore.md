@@ -134,7 +134,7 @@ tail ~/.openclaw/workspace/MEMORY.md
 openclaw agent --agent main --message "Reply with one word: ready"
 ```
 
-The last command matters most. It makes the agent use its workspace, which the lists do not.
+The last command matters most. It makes the agent use its workspace, which the lists do not. If a scheduled job is listed but does not run, see [OpenClaw cron job not working](/blog/openclaw-cron-not-working/).
 
 Everything after the backup is gone. In the test, a message and a `MEMORY.md` line added later were missing after the restore, as expected. OpenClaw also warns that approvals and delivery records roll back, and that WhatsApp may need to be linked again.
 
