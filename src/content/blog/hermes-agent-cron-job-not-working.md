@@ -258,3 +258,5 @@ It depends on how Hermes is installed. Check `hermes cron runs` for a `running` 
 - Runs longer than about five minutes. The 900-second and one-hour defaults come from the Hermes code and docs; we lowered both to 60 seconds to test them.
 
 Before you change a lot of jobs, make a copy. The [Hermes backup and restore guide](/blog/hermes-agent-backup-and-restore/) shows how, and scheduled jobs are included.
+
+Running OpenClaw instead? Its scheduler has other traps. See [OpenClaw cron job not working](/blog/openclaw-cron-not-working/).
