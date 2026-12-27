@@ -208,7 +208,7 @@ SLACK_HOME_CHANNEL_NAME=general
 
 Replace the IDs with your own. Separate several users with commas.
 
-`SLACK_HOME_CHANNEL` is optional. It is where Hermes posts scheduled job results.
+`SLACK_HOME_CHANNEL` is optional. It is where Hermes posts scheduled job results when a job is set to deliver to Slack. If nothing arrives, see [Hermes Agent cron job not working](/blog/hermes-agent-cron-job-not-working/#it-runs-but-sends-nothing).
 
 After changing env vars, restart or redeploy the Hermes app.
 

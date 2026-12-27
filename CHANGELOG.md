@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27
+- Added a new guide, `Hermes Agent cron job not working: causes and tested fixes`, with each cause reproduced on Hermes v1.1.1: a stopped gateway, timezone changes, missed reminders, a different `PATH` on schedule, timeouts that still show `ok`, a refused model key, missing deliveries, blocked commands, restarts that kill a running job in Docker, and file ownership in Docker.
+- Linked it from the Hermes Docker Compose, Slack and backup guides.
+
 ## 2026-12-26
 - Added a new guide, `Hermes Agent backup and restore: a tested guide`, run on Hermes v1.1.1 in a normal Linux install and in Docker: what the zip leaves out, restoring, moving to a new machine or into Docker, quick snapshots, and why default Docker backups double in size.
 - Linked it from the Hermes Docker Compose, Hermes on CapRover and OpenClaw backup guides, and fixed a missing comma in the Compose guide.
