@@ -204,7 +204,7 @@ After updating, test the channel that matters most to you with:
 - a normal text reply,
 - a long reply,
 - a file/media flow,
-- an approval or command flow,
+- an approval or command flow (if a prompt never arrives, see [OpenClaw exec approval not working](/blog/openclaw-exec-approval-not-working/)),
 - and one restart/reconnect cycle.
 
 That is more useful than reading every channel bullet in the changelog.

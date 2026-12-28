@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28
+- Added a new guide, `OpenClaw exec approval not working: causes and tested fixes`, with each cause reproduced on OpenClaw 2026.12.22: `allowlist miss`, prompts that never arrive in Telegram, scheduled jobs that can't wait for approval, the two sets of rules, and old commands that no longer work.
+- Linked it from the OpenClaw cron, 2026.4.27 and 2026.4.29 posts.
+
 ## 2026-12-27
 - Added a new guide, `Hermes Agent cron job not working: causes and tested fixes`, with each cause reproduced on Hermes v1.1.1: a stopped gateway, timezone changes, missed reminders, a different `PATH` on schedule, timeouts that still show `ok`, a refused model key, missing deliveries, blocked commands, restarts that kill a running job in Docker, and file ownership in Docker.
 - Linked it from the Hermes Docker Compose, Slack and backup guides.

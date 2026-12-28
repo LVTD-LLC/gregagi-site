@@ -136,7 +136,7 @@ After updating, I would test:
 - one attachment or generated media flow,
 - one scheduled cron announcement if you use topics/threads (if nothing arrives, see [OpenClaw cron job not working](/blog/openclaw-cron-not-working/)),
 - one reset/new-session command,
-- and one approval flow if you rely on native approvals.
+- and one approval flow if you rely on native approvals (if no prompt arrives, see [OpenClaw exec approval not working](/blog/openclaw-exec-approval-not-working/)).
 
 ---
 
