@@ -45,6 +45,7 @@ openclaw cron runs <job-id> --limit 5
 | Status `ok (not delivered)` or `delivery unknown` | [It ran, but no message arrived](#it-ran-but-no-message-arrived) |
 | `job execution timed out` or `command timed out` | [It times out](#it-times-out) |
 | Status `error (4x)` and a late **Next** | [It keeps failing and slows down](#it-keeps-failing-and-slows-down) |
+| `Automation runs cannot wait for interactive exec approval` | [Approvals in scheduled jobs](/blog/openclaw-exec-approval-not-working/#approvals-in-scheduled-jobs) |
 | Exit code 127, `not found` | [OpenClaw cron in Docker](#openclaw-cron-in-docker) |
 
 To test a job without waiting for its time, run:
@@ -304,7 +305,6 @@ Set the check there to expect a call every 10 minutes, with a few minutes of gra
 - macOS, Windows and ARM.
 - The Gateway as a system service, and a computer that really sleeps.
 - Jobs you create by asking the agent in a chat. These normally remember that chat as their target.
-- Commands that need approval during a scheduled run.
 - The change to and from summer time.
 - Older versions. If your messages look different, check `openclaw --version` first.
 
