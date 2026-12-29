@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 - Rewrote the Postiz on CapRover guide with a setup tested on Postiz v2.31.0: a four-container Compose file without Elasticsearch, a start command that waits for Temporal so scheduled posts keep going out after Docker restarts, causes of 502 errors, upgrades and rollback, and a CapRover version. Greg's April notes stay, shortened, without a private address. His note that v2.21.7 needs `OPENAI_API_KEY` could not be confirmed, and the guide says so.
+- Updated the Postiz upgrade section: the database step was tested twice with an account, an image and posts, and kept them.
 - Linked the guide from the Hermes Docker Compose post, and updated the link in the Plane post.
 
 ## 2026-12-28
