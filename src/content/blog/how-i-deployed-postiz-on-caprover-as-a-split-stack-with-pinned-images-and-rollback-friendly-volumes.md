@@ -333,7 +333,7 @@ docker compose run --rm --no-deps postiz pnpm dlx prisma@6.5.0 db push --accept-
 docker compose up -d
 ```
 
-We ran it on a v2.21.7 database without accounts or posts. The change went through and the container stopped restarting. We have not confirmed it on a database with real data, so try it on a copy first.
+We ran this twice, each time on a v2.21.7 install with one account, one image and two posts. All of it was still there afterwards, and a post scheduled before the upgrade went out on time. The backend returned 502 for the first seconds. We have not tried it on a large or old database.
 
 If an upgrade did change the tables, go back with the backup and not only the old image. We tested this restore on v2.21.7, after the failed upgrade. The account was there, and a new post went out:
 
