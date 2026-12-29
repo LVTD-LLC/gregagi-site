@@ -281,4 +281,4 @@ We ran the images as Docker Swarm services with CapRover's naming, behind a Cadd
 - Our own values for `SILO_HMAC_SECRET_KEY`, `AES_SECRET_KEY` and `PI_INTERNAL_SECRET`. Plane's docs or logs call for them, but our runs used the defaults
 - Plane AI on default Postgres settings. That run and one commercial run used `max_connections=500`, and `fsync=off` to save time. Never use `fsync=off` for real data
 
-For the same pattern with another app, see [how Greg split Postiz into separate CapRover services](/blog/how-i-deployed-postiz-on-caprover-as-a-split-stack-with-pinned-images-and-rollback-friendly-volumes/).
+For the same pattern with another app, see [the tested Postiz setup for Docker Compose and CapRover](/blog/how-i-deployed-postiz-on-caprover-as-a-split-stack-with-pinned-images-and-rollback-friendly-volumes/).

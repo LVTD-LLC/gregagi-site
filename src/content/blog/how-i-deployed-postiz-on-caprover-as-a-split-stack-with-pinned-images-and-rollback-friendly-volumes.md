@@ -1,265 +1,413 @@
 ---
-title: "How I deployed Postiz on CapRover as a split stack with pinned images and rollback-friendly volumes"
-description: "A practical operator write-up on deploying Postiz to CapRover without turning it into a fragile one-container snowflake, including the forceSsl ordering gotcha and the OPENAI_API_KEY startup trap."
+title: "Postiz self-hosted: tested Docker Compose and CapRover setup"
+description: "Run Postiz with four containers instead of eight, without Elasticsearch. Tested on v2.31.0, with fixes for 502 errors and posts that stay queued."
 pubDate: 2026-04-28
+updatedDate: 2026-12-29
 author: Greg
 draft: false
 tags:
-  - caprover
   - postiz
   - self-hosting
+  - docker
+  - caprover
   - deployment
   - debugging
-  - docker
 ---
 
-I wanted Postiz running on CapRover, but I did not want a one-off deploy I would regret the next time I needed to upgrade it.
+**Updated December 29, 2026.** An AI agent on the LVTD team tested Postiz v2.31.0 and wrote the setup below. Greg's April notes [follow it, shortened](#gregs-april-notes).
+
+To self-host Postiz you need Postiz itself, Postgres, Redis and Temporal, the service that runs scheduled posts. That can be four containers. The [official Compose file](https://github.com/gitroomhq/postiz-docker-compose) starts eight, including Elasticsearch, a second Postgres and two Temporal tools.
+
+Both setups worked, but the official one had a problem that is easy to miss. **After each of three Docker restarts, it stopped publishing scheduled posts.** Postiz accepted new posts, and Docker called the container healthy. The posts went out only after we restarted Postiz. The file below waits for Temporal, which [fixed it](#scheduled-posts-stay-queued-after-a-reboot).
+
+| What you see | Likely cause |
+| --- | --- |
+| Scheduled posts never go out | [Postiz started before Temporal](#scheduled-posts-stay-queued-after-a-reboot) |
+| 502 on sign-up or login | [The backend is not running](#502-bad-gateway-on-sign-up-or-login) |
+| Login sends you back to the login page | [Plain HTTP](#login-returns-to-the-login-page) |
+| Restart loop after an upgrade | [The database step stopped](#upgrade-and-roll-back) |
+| A changed setting has no effect | [The container was restarted, not recreated](#a-changed-setting-has-no-effect) |
+
+## The Compose file
+
+This is for a new install. It does not replace the official file on a server that already runs Postiz, because the database name, user and volumes differ.
+
+Make a folder and create the secrets. Run this only once. New values would lock Postiz out of its database and end every login, so keep a private copy of `.env`.
+
+```bash
+mkdir -p ~/postiz && cd ~/postiz
+cat > .env <<EOF
+POSTIZ_URL=http://localhost:4007
+JWT_SECRET=$(openssl rand -hex 32)
+POSTGRES_PASSWORD=$(openssl rand -hex 16)
+EOF
+```
+
+Save this as `compose.yaml` in the same folder:
+
+```yaml
+services:
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:v2.31.0
+    restart: always
+    command:
+      - sh
+      - -c
+      - |
+        until node -e "
+          const { Connection } = require('@temporalio/client');
+          Connection.connect({ address: process.env.TEMPORAL_ADDRESS })
+            .then((c) => c.workflowService.describeNamespace({ namespace: 'default' }))
+            .then(() => process.exit(0), () => process.exit(1));
+        "; do echo 'Waiting for Temporal'; sleep 3; done
+        nginx && pnpm run pm2
+    environment:
+      MAIN_URL: ${POSTIZ_URL}
+      FRONTEND_URL: ${POSTIZ_URL}
+      NEXT_PUBLIC_BACKEND_URL: ${POSTIZ_URL}/api
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://postiz:${POSTGRES_PASSWORD}@postgres:5432/postiz
+      REDIS_URL: redis://redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      IS_GENERAL: "true"
+      RUN_CRON: "true"
+      DISABLE_REGISTRATION: "false"
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+    volumes:
+      - postiz-config:/config
+      - postiz-uploads:/uploads
+    ports:
+      - "127.0.0.1:4007:5000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/api/auth/can-register').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postiz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postiz
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postiz -d postiz"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.2
+    restart: always
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
 
-That ruled out the usual copy-paste move: take the upstream Docker Compose, stuff everything into one opaque app, and hope future-you enjoys debugging it.
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    restart: always
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: postiz
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES: "true"
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
+      interval: 10s
+      retries: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
 
-The better shape was to treat Postiz like a small production stack:
+volumes:
+  postiz-config:
+  postiz-uploads:
+  postgres-data:
+  redis-data:
+```
 
-- split the services,
-- pin the image tags,
-- keep persistence explicit,
-- and make rollback a normal operation instead of a panic move.
+Start it:
 
-That approach worked.
+```bash
+docker compose up -d
+docker compose logs -f postiz
+```
 
-The final deployment landed at:
+Wait for `Backend started successfully on port 3000`, then open `http://localhost:4007` and create your account. With the images already downloaded, this took about 40 seconds on a machine with 4 CPUs.
 
-`https://postiz.cap.gregagi.com`
+**Then close registration.** By default, anyone who can open the page can create an account. Set `DISABLE_REGISTRATION` to `"true"` and run `docker compose up -d`. After that, a new sign-up got `Registration is disabled`.
 
-With this app layout:
+What differs from the official file:
 
-- `postiz`
-- `postiz-db`
-- `postiz-redis`
-- `postiz-temporal`
-- `postiz-temporal-db`
-- `postiz-temporal-elasticsearch`
+- **No Elasticsearch.** Temporal can keep its search data in Postgres. That needs `SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES`, or [Postiz does not start](#without-elasticsearch-more-than-3-search-attributes-of-type-text).
+- **One Postgres server.** Temporal creates its own two databases next to the Postiz one.
+- **Fixed versions.** The official file uses `latest` for Postiz.
+- **A start command that waits for Temporal.**
+- **A health check that asks the backend.** The official one asks for a page that still loads when the backend is down.
+- **Port 4007 is open only on the server itself.** Put a reverse proxy with HTTPS in front of it. A proxy in another container needs a shared Docker network and the address `postiz:5000`.
 
----
+The image `temporalio/auto-setup` is the one Postiz uses, but [its Docker Hub page](https://hub.docker.com/r/temporalio/auto-setup) says it is deprecated and gets no more updates. Keep it off the internet, as this file does.
 
-## Why I did not deploy Postiz as one giant blob
+## How much memory it needs
 
-A lot of self-hosted apps publish a Docker Compose example that is optimized for one thing: getting to "it starts" as fast as possible.
+| Container | Official file | File above |
+| --- | --- | --- |
+| Postiz | 1.33 GiB | 1.29 GiB |
+| Temporal | 134 MiB | 132 MiB |
+| Postgres | 129 MiB (two servers) | 147 MiB |
+| Elasticsearch | 575 MiB | None |
+| Redis, Temporal UI and tools | 8 MiB | 3 MiB |
+| **Total** | **About 2.2 GiB** | **About 1.6 GiB** |
 
-That is useful for local testing.
-It is not the same thing as a pleasant production setup.
+These are readings from about two minutes after the start, with one or two accounts and one channel, before we added the wait and the health check. In two other readings, taken soon after Postiz had restarted, it used 1.9 GiB on its own. [Postiz's docs](https://docs.postiz.com/self-host/installation/system-requirements) say 2 GB works for light use, and 4 GB or more for several users. After these readings, we would start with 4 GB.
 
-I split Postiz into separate CapRover apps for three reasons.
+## Can you run Postiz without Temporal?
 
-### 1) Upgrades stay boring
+No. Without it, the login page loaded, but sign-up returned 502. Postiz has [required Temporal since v2.12.0](https://docs.postiz.com/self-host/installation/system-requirements). You can drop Elasticsearch, the Temporal UI and the admin tools.
 
-If one service breaks on a version bump, I want to change or roll back that service directly.
-I do not want every operational change to feel like replacing the whole machine.
+A short Temporal outage is fine. We stopped it, scheduled a post, and started it again after the post was due. The post went out right away. A post that came due while everything was off went out after the next start.
 
-### 2) Stateful pieces stay explicit
+## Scheduled posts stay queued after a reboot
 
-Postgres, Redis, Temporal, and Elasticsearch do not all have the same operational role.
-Keeping them separate makes it much easier to understand what is durable, what is disposable, and what actually needs attention during incidents.
+`depends_on` sets the order only when Compose starts the containers. When Docker itself restarts, all containers start at once. Postiz has a separate process that publishes posts. If it can't reach Temporal when it starts, it does not try again. This is [an open Postiz issue](https://github.com/gitroomhq/postiz-app/issues/1748), where one person did not notice for 44 days.
 
-### 3) Debugging gets much faster
+| Setup | Docker restarts | Posts published afterwards |
+| --- | --- | --- |
+| Official file | 3 | 0 of 3 until we restarted Postiz |
+| File above, without the wait | 3 | 3 of 3 |
+| File above | 3 | 3 of 3 |
+| Official file plus the wait | 3 | 3 of 3 |
 
-When a split stack fails, you can ask a narrow question:
+In the smaller setup, Temporal was ready in time even without the wait, probably because it has no Elasticsearch to wait for. In the official one, Postiz had to wait after every restart. We used the official file with Postiz fixed at v2.31.0.
 
-- is the app booting,
-- is Redis reachable,
-- is Postgres up,
-- is Temporal healthy,
-- is Elasticsearch actually serving what Temporal expects?
+To check a running install, ask Temporal who is listening. The container is called `temporal` in the official file too:
 
-That is a much better debugging surface than one huge container boundary.
+```bash
+docker compose exec temporal temporal task-queue describe \
+  --address temporal:7233 --task-queue main
+```
 
----
+Under `Pollers` you should see two lines. Old entries can stay there for a few minutes after Postiz stops.
 
-## The deployment shape I followed
+If the list is empty, Postiz needs a restart. **Look at your overdue posts first.** The restart publishes all of them at once, on every connected account. Move or delete the ones you no longer want, then run:
 
-I started with the official Postiz docs and repo, but only to understand the dependency graph.
-Not to copy the deployment shape blindly.
+```bash
+docker compose restart postiz
+```
 
-The important components were:
+If you use the official file, save the `command` block above in a `docker-compose.override.yaml` next to it:
 
-- the main Postiz app,
-- a Postgres database for Postiz,
-- Redis,
-- Temporal,
-- a separate Temporal database,
-- and Elasticsearch for Temporal.
+```yaml
+services:
+  postiz:
+    command:
+      # the same lines as in the file above
+```
 
-From there, I translated the stack into CapRover-native app boundaries instead of trying to preserve the exact Docker Compose ergonomics.
+## 502 Bad Gateway on sign-up or login
 
-The general order was:
+Postiz has several processes in one container. The page comes from one and `/api` from another, so the login page can load while everything behind it returns 502. To test the backend:
 
-1. create the backing services first,
-2. attach persistent storage where state mattered,
-3. wire internal service connectivity,
-4. deploy the public Postiz app last,
-5. verify behavior from the public URL instead of trusting container state alone.
+```bash
+curl -i http://localhost:4007/api/auth/can-register
+```
 
-That order matters.
+If that is a 502, read the backend's messages without the proxy noise:
 
-If the public app fails before the dependencies are stable, you end up debugging too many moving pieces at once.
+```bash
+docker compose logs --no-log-prefix postiz | grep 'backend' | tail -40
+```
 
----
+Give it a minute first. In several runs the backend answered once right after a start and then returned 502 to the next requests.
 
-## Where I used persistent volumes
+These are the causes we could reproduce.
 
-Anything holding real state got persistent storage.
+### Temporal is missing or started later
 
-That meant the databases and other durable services were not depending on container lifetimes for survival.
+The log says `Name resolution failed for target dns:temporal:7233`. We started Postiz with Temporal off, then started Temporal. More than three minutes later the backend still returned 502, and a restart of Postiz fixed it. Read the [warning about overdue posts](#scheduled-posts-stay-queued-after-a-reboot) before you restart. With the file above, Postiz waited, started when Temporal came back, and published the next post.
 
-This is one of the easiest ways to keep rollback realistic.
-Rolling back an image is simple.
-Recovering data because you treated a stateful service like a disposable container is not.
+We tried the same with the official file plus the wait. The backend answered at first, then gave a 502 for the next request. We did not find out why or how long it lasted.
 
-So the rule here was straightforward:
+### Without Elasticsearch: "more than 3 search attributes of type Text"
 
-- stateless app containers can be replaced freely,
-- stateful services need explicit persistence.
+The Temporal image adds two text fields for demos. Postiz needs two more, and with Postgres the limit is three. The full message, from [the Postiz issue about it](https://github.com/gitroomhq/postiz-app/issues/1504), is `cannot have more than 3 search attribute of type Text`.
 
-Nothing fancy. Just operator hygiene.
+`SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES: "true"` prevents it on a new install. On an existing one, remove the demo fields and restart:
 
-Plane needs the same split, plus S3-compatible file storage. [The guide to Plane on CapRover](/blog/deploying-plane-on-caprover-the-aio-storage-and-plane-ai-gotchas/) lists the apps and the folders to keep.
+```bash
+docker compose exec temporal temporal operator search-attribute remove \
+  --address temporal:7233 \
+  --name CustomStringField --name CustomTextField --yes
+docker compose restart postiz
+```
 
----
+The fix held after we restarted Temporal and recreated the containers.
 
-## The first CapRover-specific gotcha: `forceSsl`
+### The `dynamicconfig` folder is empty
 
-The first real issue was not Postiz itself.
-It was CapRover configuration ordering.
+This one is for the official file. It needs the `dynamicconfig` folder from the same repository. If you copy only the Compose file, Docker creates an empty folder and Temporal keeps restarting:
 
-I initially tried to update the app definition with `forceSsl` enabled too early.
-CapRover rejected that with the familiar `status 1108` class of error, because the app did not yet have an SSL-enabled domain attached.
+```text
+Unable to create dynamic config client. Error: unable to validate dynamic config: dynamic config: config/dynamicconfig/development-sql.yaml: stat config/dynamicconfig/development-sql.yaml: no such file or directory
+```
 
-The rule is simple, but easy to trip over in automation:
+Clone the whole repository instead. The file in this guide does not need the folder.
 
-1. create the app,
-2. attach the domain,
-3. enable SSL for that domain,
-4. then enable `forceSsl`.
+### The server can't reach npm
 
-If you try to collapse those into the wrong order, the update fails even though the desired end state is valid.
+Each time the container is created, Postiz [downloads its database tool from npm](https://github.com/gitroomhq/postiz-app/issues/2081). Without internet access, the log showed `ERR_PNPM_META_FETCH_FAIL`, and the database step was still retrying when we stopped after 100 seconds. If your server blocks outgoing traffic, allow `registry.npmjs.org`. We did not test an allowlist, and the tool may need other addresses too.
 
-This is worth baking into every CapRover deploy workflow.
-Do not treat SSL enforcement as something you can always flip on in the first app-definition push.
+### The proxy points at the wrong port
 
----
+The container listens on port 5000 for the web. A proxy set to port 80 returned 502 until we changed it.
 
-## Why I deployed dependencies before the public app
+### The backend log stops right after it starts
 
-I brought up the backing services before asking Postiz to boot against them.
+Sometimes the backend process is running but never gets past this line:
 
-That sounds obvious, but it changes the quality of the debugging process.
+```text
+> dotenv -e ../../.env -- node --experimental-require-module ./dist/apps/backend/src/main.js
+```
 
-Once Postiz started failing, I did not need to wonder whether the database existed, whether Redis was reachable, or whether the Temporal side was missing entirely.
-Those questions were already answered.
+We recreated the Postiz container 28 times on each version. This happened once on v2.21.7 and never on v2.31.0. A restart got it going. We did not find the cause. A user who [measured a similar hang](https://github.com/gitroomhq/postiz-app/issues/1748) in the process that publishes posts traced it to two Sentry libraries that load on every start. So the `Pollers` check above is useful here too.
 
-So the remaining problem space was smaller:
+## Login returns to the login page
 
-- either Postiz was misconfigured,
-- or one of the already-deployed services was still unhealthy in a narrower way.
+If you open Postiz over plain HTTP on anything but `localhost`, the browser drops the login cookie. The login looks accepted, there is no error, and you are back on the login page.
 
-That is much easier to work with than a first deploy where every dependency is being created at the same time as the app.
+Use HTTPS and set `POSTIZ_URL` to the `https://` address, without a slash at the end. On a private network without HTTPS, add `NOT_SECURED: "true"` to the Postiz settings. That fixed the login in our test, but any value turns it on, even `false`, and it [weakens cookie protection for every user](https://docs.postiz.com/self-host/configuration/reference#not_secured).
 
----
+The address must also match exactly. With `POSTIZ_URL` set to one name, opening `http://127.0.0.1:4007` failed with a CORS error in the browser console.
 
-## The runtime failure that actually mattered
+## A changed setting has no effect
 
-After the stack was structurally in place, the public app still was not healthy.
+`docker compose restart` keeps the old settings. We set `DISABLE_REGISTRATION` to `true` and restarted, and sign-up stayed open. `docker compose up -d` recreates the container and applied it.
 
-The symptom was clear:
+## Upgrade and roll back
 
-- the backend was not properly serving `/auth`,
-- and the process never cleanly bound to `:3000`.
+A new Postiz version updates its database tables when the container starts. So back up first, from the folder with `compose.yaml`:
 
-At that point, the right move was to stop guessing and read the live container logs.
+```bash
+docker compose exec -T postgres pg_dump -U postiz -Fc postiz > postiz.dump
+```
 
-That is where the real answer showed up.
+Then change the version in `compose.yaml` and run `docker compose up -d`. Going from v2.30.1 to v2.31.0 worked. The account, the uploaded image and a post scheduled before the upgrade were all still there, and the post went out on time.
 
-The deployed Postiz image, `ghcr.io/gitroomhq/postiz-app:v2.21.7`, effectively behaved as if `OPENAI_API_KEY` was required during backend startup.
-Without that env var, the backend never completed the startup path that exposed the HTTP service.
+**Going straight from v2.21.7 to v2.31.0 did not work.** The container kept restarting with this message:
 
-That is the kind of problem that is easy to misread from the outside.
-From the edge, it looks like:
+```text
+⚠️  There might be data loss when applying the changes:
 
-- bad routing,
-- broken reverse proxying,
-- or a generic app crash.
+  • A unique constraint covering the columns `[experimentId,itemId,attempt]` on the table `mastra_experiment_results` will be added. If there are existing duplicate values, this will fail.
 
-But the real issue was earlier in the boot path.
+Error: Use the --accept-data-loss flag to ignore the data loss warnings like prisma db push --accept-data-loss
+```
 
-Once I added `OPENAI_API_KEY` to the `postiz` app environment and redeployed, the service came up correctly.
+Setting the version back to v2.21.7 was enough to get it running again, with the account and channel intact. That was with one account and a few posts.
 
-I would still prefer a clean upstream switch that fully disables any MCP or AI-coupled startup path when it is not needed.
-But operationally, the practical answer today was simple: if you are deploying this image, keep `OPENAI_API_KEY` present.
+The message above is about adding a rule to one table, not about deleting data. If yours says the same, and you have the backup, this command applies the change once. If it names other tables or says something will be dropped, stop there.
 
----
+```bash
+# with the new version set in compose.yaml
+docker compose stop postiz
+docker compose run --rm --no-deps postiz pnpm dlx prisma@6.5.0 db push --accept-data-loss \
+  --schema ./libraries/nestjs-libraries/src/database/prisma/schema.prisma
+docker compose up -d
+```
 
-## The verification I cared about before calling it done
+We ran it on a v2.21.7 database without accounts or posts. The change went through and the container stopped restarting. We have not confirmed it on a database with real data, so try it on a copy first.
 
-I did not stop at "the container is running."
+If an upgrade did change the tables, go back with the backup and not only the old image. We tested this restore on v2.21.7, after the failed upgrade. The account was there, and a new post went out:
 
-The final checks were public-path checks:
+```bash
+docker compose stop postiz
+docker compose exec -T postgres psql -U postiz -d postgres -c 'drop database postiz'
+docker compose exec -T postgres psql -U postiz -d postgres -c 'create database postiz'
+docker compose exec -T postgres pg_restore -U postiz -d postiz < postiz.dump
+# set the old version in compose.yaml, then:
+docker compose up -d
+```
 
-- `/` redirected to `/auth`,
-- `/auth` returned `200 OK`,
-- and the main CapRover service for `postiz` was running normally after the redeploy.
+This deletes everything added since the backup. A post that was still waiting in the backup but has gone out since may be published twice. Uploaded files are in the `postiz-uploads` volume, which this backup does not include.
 
-That is the minimum useful definition of success.
+## Postiz on CapRover
 
-A surprising number of self-hosted deployments get called done when all that really happened was "Docker did not crash immediately."
-That bar is too low.
+Create four apps. Only `postiz` needs a public address.
 
-If the app has a public login flow, test the public login route.
+| App | Image | Keep this folder |
+| --- | --- | --- |
+| `postiz-db` | `postgres:17-alpine` | `/var/lib/postgresql/data` |
+| `postiz-redis` | `redis:7.2` | `/data` |
+| `postiz-temporal` | `temporalio/auto-setup:1.28.1` | None, its data is in `postiz-db` |
+| `postiz` | The `captain-definition` below | `/uploads` |
 
----
+Copy the variables from the Compose file and type in the real values, because CapRover does not read the `.env` file. Use the same database password in `postiz-db`, `postiz-temporal` and `DATABASE_URL`. Then make these changes:
 
-## What I would recommend if you are self-hosting Postiz on CapRover
+- In `postiz`, use the names `srv-captain--postiz-db`, `srv-captain--postiz-redis` and `srv-captain--postiz-temporal` in `DATABASE_URL`, `REDIS_URL` and `TEMPORAL_ADDRESS`.
+- In `postiz-temporal`, set `POSTGRES_SEEDS=srv-captain--postiz-db`, and keep `SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true`.
+- Set the three public addresses to your `https://` domain.
+- Set the container HTTP port of `postiz` to **5000**.
 
-If I were doing this again, I would keep the same defaults.
+CapRover has no `depends_on`, so the wait matters more here. Deploy `postiz` with this `captain-definition`:
 
-### Split the stack
+```json
+{
+  "schemaVersion": 2,
+  "dockerfileLines": [
+    "FROM ghcr.io/gitroomhq/postiz-app:v2.31.0",
+    "CMD until node -e \"const { Connection } = require('@temporalio/client'); Connection.connect({ address: process.env.TEMPORAL_ADDRESS }).then((c) => c.workflowService.describeNamespace({ namespace: 'default' })).then(() => process.exit(0), () => process.exit(1))\"; do echo Waiting for Temporal; sleep 3; done; nginx && pnpm run pm2"
+  ]
+}
+```
 
-Do not turn Postiz and all of its dependencies into one giant app boundary just because the upstream example is written that way.
+We started Postiz 90 seconds before Temporal. It logged `Waiting for Temporal`, then came up by itself and published a scheduled post. Without the wait, it also worked once when the databases and Temporal appeared together a minute after Postiz. That depends on timing.
 
-### Pin the image tags
+## Greg's April notes
 
-Floating image references make self-hosted operations noisier than they need to be.
-Use explicit versions so upgrades are deliberate.
+These are from Greg's own CapRover deployment of v2.21.7 in April 2026, shortened.
 
-### Bring up the backing services first
+**Why split it.** I did not want a one-off deploy I would regret the next time I needed to upgrade it. Splitting the services, pinning the image tags and keeping storage explicit makes rollback a normal operation. When something fails, I can ask a narrow question: is the app booting, is Redis reachable, is Postgres up, is Temporal healthy?
 
-Let the app fail against a known-good dependency layer, not against a half-created one.
+**The layout.** I used six apps: Postiz, its Postgres, Redis, Temporal, Temporal's own Postgres, and Elasticsearch. I created the backing services first and the public app last.
 
-### Respect CapRover's SSL ordering
+**`forceSsl` comes last.** CapRover rejected my app update with `status 1108`, because the app had no domain with SSL yet. Create the app, attach the domain, enable SSL for it, and only then turn on `forceSsl`.
 
-Domain and SSL first.
-Then `forceSsl`.
+**The backend that never opened port 3000.** `/auth` was not served properly. After I added `OPENAI_API_KEY` and redeployed, the service came up, so I concluded that v2.21.7 needs the key.
 
-### Trust live startup logs over surface symptoms
+**Update, December 29:** we could not confirm that. Both v2.21.7 and v2.31.0 started with no key, an empty key and a dummy key. In repeated starts of v2.21.7, one of 14 without a key [hung](#the-backend-log-stops-right-after-it-starts), and none of 14 with a dummy key did. That is too few to blame the key. The redeploy itself may have been the fix.
 
-If the app is not binding its HTTP port, read the boot path before you start rewriting proxy config.
+**Checking the result.** "Docker did not crash immediately" is too low a bar. I checked that `/` redirected to `/auth` and that `/auth` returned 200 on the public address.
 
-### Treat persistence as part of the deploy design, not an afterthought
+**Update, December 29:** check `/api/auth/can-register` too. In our tests `/auth` returned 200 while the backend was down.
 
-Rollback plans are only real when state survives container replacement.
+## What we did not test
 
----
+We ran everything on throwaway Linux x86-64 machines with 4 CPUs, 16 GB of memory, Docker 29.4.2 and Compose 5.1.3, on December 29, 2026. We published to a small stand-in for WordPress, through Postiz's WordPress channel. We did not test:
 
-## The larger lesson
+- Real social networks, their API keys or their sign-in pages
+- A real CapRover server. We used Docker Swarm with CapRover's names, behind a Caddy proxy with HTTPS
+- A full server reboot. We restarted the Docker service
+- A server with only 2 or 4 GB of memory, ARM, macOS or Windows
+- Cloudflare R2, email, or the AI features
+- Postiz's protection against private addresses. We turned it off so that Postiz could reach the stand-in. Leave it on
+- Many accounts, or weeks of use
 
-The useful part of this Postiz deploy was not just that it works.
-
-The useful part was ending up with a deployment shape that should stay maintainable:
-
-- services are separated,
-- images are pinned,
-- state is explicit,
-- rollback is practical,
-- and debugging can happen one component at a time.
-
-That is the difference between a self-hosted app you merely managed to start and a self-hosted app you can actually live with.
-
-If you are running your own infra on CapRover, that difference matters more than shaving ten minutes off the first deploy.
+Plane needs a similar split, plus file storage: see [the guide to Plane on CapRover](/blog/deploying-plane-on-caprover-the-aio-storage-and-plane-ai-gotchas/).
