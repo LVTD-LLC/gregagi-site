@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29
+- Rewrote the Postiz on CapRover guide with a setup tested on Postiz v2.31.0: a four-container Compose file without Elasticsearch, a start command that waits for Temporal so scheduled posts keep going out after Docker restarts, causes of 502 errors, upgrades and rollback, and a CapRover version. Greg's April notes stay, shortened, without a private address. His note that v2.21.7 needs `OPENAI_API_KEY` could not be confirmed, and the guide says so.
+- Linked the guide from the Hermes Docker Compose post, and updated the link in the Plane post.
+
 ## 2026-12-28
 - Added a new guide, `OpenClaw exec approval not working: causes and tested fixes`, with each cause reproduced on OpenClaw 2026.12.22: `allowlist miss`, prompts that never arrive in Telegram, scheduled jobs that can't wait for approval, the two sets of rules, and old commands that no longer work.
 - Linked it from the OpenClaw cron, 2026.4.27 and 2026.4.29 posts.
