@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+- Added a new guide, `OpenClaw Telegram not working: pairing, groups and fixes`, with each cause reproduced on OpenClaw 2026.12.24: pairing codes that are sent only once, allowlists that silently drop messages, group rules, commands refused after an owner is set, refused tokens, two programs on one bot, and model errors that look like Telegram errors.
+- Linked it from the OpenClaw cron, exec approvals and 2026.4.29 posts.
+
 ## 2026-12-29
 - Rewrote the Postiz on CapRover guide with a setup tested on Postiz v2.31.0: a four-container Compose file without Elasticsearch, a start command that waits for Temporal so scheduled posts keep going out after Docker restarts, causes of 502 errors, upgrades and rollback, and a CapRover version. Greg's April notes stay, shortened, without a private address. His note that v2.21.7 needs `OPENAI_API_KEY` could not be confirmed, and the guide says so.
 - Updated the Postiz upgrade section: the database step was tested twice with an account, an image and posts, and kept them.

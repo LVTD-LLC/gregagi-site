@@ -189,6 +189,8 @@ Slack got a lot of Block Kit hardening: button/select limits, fallback text caps
 
 Telegram got durable streaming edits, bounded Bot API calls, proxy handling, webhook and polling liveness warnings, safe-send retries, topic/session metadata fixes, native command and exec approval improvements, and fewer duplicate-looking draft transitions.
 
+If your bot is silent on a newer version, start with [OpenClaw Telegram not working](/blog/openclaw-telegram-not-working/).
+
 Discord got startup/rate-limit handling, duplicate monitor suppression, better DM policy resolution, long CJK chunking, thread/session resolution, command privacy routing, and less “stuck in processing” behavior around Codex/ACP flows.
 
 WhatsApp got stronger liveness signals, reconnect behavior, outbound delivery verification, pairing verification constraints, and better handling of unstable network sessions.
