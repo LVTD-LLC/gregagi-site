@@ -177,7 +177,7 @@ openclaw cron edit <job-id> --announce \
   --channel telegram --to 123456789
 ```
 
-After this, our blocked job delivered on its next run. To cover every job that has no target of its own, set a default once:
+After this, our blocked job delivered on its next run. If the Telegram bot doesn't answer your own messages either, fix that first: [OpenClaw Telegram not working](/blog/openclaw-telegram-not-working/). To cover every job that has no target of its own, set a default once:
 
 ```bash
 openclaw config set cron.delivery \

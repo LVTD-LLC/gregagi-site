@@ -119,7 +119,7 @@ This was the most confusing one. We set the mode to `ask`, then sent the bot a m
 exec denied: Headless runs cannot wait for interactive exec approval.
 ```
 
-The chat wasn't headless. Here the message meant that **nobody was set up to approve**. `channels.telegram.allowFrom` lets a person talk to the bot. It doesn't let them approve commands. Name the approver, with your own numeric Telegram ID:
+The chat wasn't headless. Here the message meant that **nobody was set up to approve**. `channels.telegram.allowFrom` lets a person talk to the bot. It doesn't let them approve commands. (If the bot doesn't answer at all, see [OpenClaw Telegram not working](/blog/openclaw-telegram-not-working/).) Name the approver, with your own numeric Telegram ID:
 
 ```bash
 openclaw config set channels.telegram.execApprovals \
