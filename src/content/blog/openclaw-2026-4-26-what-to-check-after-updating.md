@@ -186,6 +186,7 @@ After updating to OpenClaw `2026.4.26`:
 - Verify the gateway starts cleanly.
 - If something breaks, check plugin/channel diagnostics before editing state files manually.
 - If you use plugins or multiple profiles, confirm installs land in the expected profile.
+- Run `openclaw skills check`. If a skill is gone or ignored, see [OpenClaw skills not working](/blog/installing-openclaw-skills-without-the-mess/).
 - If you use local/custom models, test a normal prompt, a tool-using prompt, and your fallback path.
 - If you use subagents, test the delegation flows you rely on and fix `subagents.allowAgents` intentionally.
 
