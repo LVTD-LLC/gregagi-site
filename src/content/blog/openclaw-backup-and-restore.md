@@ -284,6 +284,6 @@ The official backup guide covers the remaining options, including continuous rep
 
 Your install probably has at least one of these, so do one practice restore before you need it. Use a spare machine or user account, and stop your real Gateway while the copy is running. A good time is just before an update; the [post-update checks for OpenClaw](/blog/openclaw-2026-4-26-what-to-check-after-updating/) are a useful list for what to try afterwards.
 
-If you keep skills or other agent files in a repository as well, see [the guide to managing OpenClaw skills](/blog/installing-openclaw-skills-without-the-mess/). It means one less thing to depend on the archive for.
+If you keep skills or other agent files in a repository as well, see [where OpenClaw looks for skills, and which copy wins](/blog/installing-openclaw-skills-without-the-mess/#where-openclaw-looks-and-which-copy-wins). It means one less thing to depend on the archive for.
 
 Running Hermes Agent instead? Its backup command behaves differently. See the [Hermes Agent backup and restore guide](/blog/hermes-agent-backup-and-restore/).

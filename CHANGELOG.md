@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31
+- Rewrote the OpenClaw skills guide as `OpenClaw skills not working: causes and tested fixes`, with each cause reproduced on OpenClaw 2026.12.25: tool profiles that hide every skill while `skills check` calls them visible, a global `skills` command that hides the built-in skills, files that are skipped without an error, installs that land in the wrong folder, missing programs and keys, and allowlists. Greg's April advice stays, shortened, with the folder order updated.
+- Linked it from the OpenClaw exec approvals, backup and 2026.4.26 posts.
+
 ## 2026-12-30
 - Added a new guide, `OpenClaw Telegram not working: pairing, groups and fixes`, with each cause reproduced on OpenClaw 2026.12.24: pairing codes that are sent only once, allowlists that silently drop messages, group rules, commands refused after an owner is set, refused tokens, two programs on one bot, and model errors that look like Telegram errors.
 - Linked it from the OpenClaw cron, exec approvals and 2026.4.29 posts.

@@ -245,7 +245,7 @@ If the agent says it can't run commands at all, approvals may not be the problem
 openclaw exec-policy show
 ```
 
-It answered `exec: Excluded by policy`, named the `messaging` profile, and suggested adding `exec` and `process` to `alsoAllow` for that agent.
+It answered `exec: Excluded by policy`, named the `messaging` profile, and suggested adding `exec` and `process` to `alsoAllow` for that agent. On 2026.12.25 the same profile also [hid every skill from the agent](/blog/installing-openclaw-skills-without-the-mess/#ready-but-the-agent-ignores-it).
 
 ## What this test did not cover
 
