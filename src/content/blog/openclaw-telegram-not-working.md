@@ -309,3 +309,5 @@ openclaw config set plugins.entries.telegram.enabled true --strict-json
 - Older versions. We only looked for one message in the code of 2026.6.6.
 
 If the bot answers you but your scheduled messages don't arrive, see [OpenClaw cron job not working](/blog/openclaw-cron-not-working/#it-ran-but-no-message-arrived).
+
+Running Hermes instead? Its pairing and group rules are different. See [Hermes Telegram not working](/blog/hermes-agent-telegram-not-working/).

@@ -297,6 +297,6 @@ Docker does not restart a container just because it is `unhealthy`. The status i
 
 If a scheduled job does not run, see [Hermes Agent cron job not working](/blog/hermes-agent-cron-job-not-working/).
 
-To add a chat app next, follow the [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/), put the tokens in `data/.env`, and run `docker compose restart`. To run Hermes on CapRover instead of plain Compose, use the [CapRover guide](/blog/deploying-hermes-on-caprover-with-codex/).
+To add a chat app next, follow the [Hermes Agent Slack setup](/blog/configuring-hermes-to-use-slack/), put the tokens in `data/.env`, and run `docker compose restart`. If you use Telegram and the bot stays silent, see [Hermes Telegram not working](/blog/hermes-agent-telegram-not-working/). To run Hermes on CapRover instead of plain Compose, use the [CapRover guide](/blog/deploying-hermes-on-caprover-with-codex/).
 
 If you want to schedule social posts from your own server too, see the [tested Postiz Docker Compose setup](/blog/how-i-deployed-postiz-on-caprover-as-a-split-stack-with-pinned-images-and-rollback-friendly-volumes/).
