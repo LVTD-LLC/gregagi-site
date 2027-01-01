@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01
+- Added a new guide, `Hermes Telegram not working: pairing, groups and tested fixes`, with each cause reproduced on Hermes v1.1.2: `/start` that never gets a reply, pairing codes sent once per 10 minutes, allowlists that drop people silently, `.env` edits that need a restart while `hermes config set` doesn't, group rules, refused tokens that `hermes status` doesn't show, two programs on one bot, and model errors.
+- Linked it from the Hermes Docker Compose, Hermes cron and OpenClaw Telegram posts.
+
 ## 2026-12-31
 - Rewrote the OpenClaw skills guide as `OpenClaw skills not working: causes and tested fixes`, with each cause reproduced on OpenClaw 2026.12.25: tool profiles that hide every skill while `skills check` calls them visible, a global `skills` command that hides the built-in skills, files that are skipped without an error, installs that land in the wrong folder, missing programs and keys, and allowlists. Greg's April advice stays, shortened, with the folder order updated.
 - Linked it from the OpenClaw exec approvals, backup and 2026.4.26 posts.

@@ -196,7 +196,7 @@ Jobs created in the terminal save their result to a file and send it nowhere. `h
 hermes cron edit morning-report --deliver telegram
 ```
 
-The app has to be connected, and it needs a home channel, such as `TELEGRAM_HOME_CHANNEL` in `~/.hermes/.env`. You can also name the chat: `--deliver telegram:123456`. For Slack, see our [Hermes Slack setup](/blog/configuring-hermes-to-use-slack/).
+The app has to be connected, and it needs a home channel, such as `TELEGRAM_HOME_CHANNEL` in `~/.hermes/.env`. You can also name the chat: `--deliver telegram:123456`. For Slack, see our [Hermes Slack setup](/blog/configuring-hermes-to-use-slack/). If the Telegram bot doesn't answer at all, see [Hermes Telegram not working](/blog/hermes-agent-telegram-not-working/).
 
 Hermes accepts any target when you create the job, even a typo like `telegrm`. The mistake shows up only when the job runs, as `blocked_config`. The model is not called, so the work isn't done either.
 
