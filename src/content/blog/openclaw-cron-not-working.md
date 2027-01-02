@@ -66,7 +66,7 @@ openclaw gateway status
 openclaw gateway start
 ```
 
-On a Linux server, the Gateway can stop when you log out. The [Gateway docs](https://docs.openclaw.ai/gateway) fix that with `sudo loginctl enable-linger $(whoami)`. We did not test the service itself.
+On a Linux server, the Gateway can stop when you log out. The [Gateway docs](https://docs.openclaw.ai/gateway) fix that with `sudo loginctl enable-linger $(whoami)`. We tested this later: see [It stops when you log out](/blog/openclaw-gateway-not-running/#it-stops-when-you-log-out).
 
 If the Gateway is up, the scheduler may be switched off. In that case `openclaw cron list` starts with:
 

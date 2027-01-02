@@ -98,7 +98,7 @@ Only three people can wait at once. The fourth got `This bot is not taking new a
 
 ## The bot is silent in a private chat
 
-First check that the Gateway is running. If it isn't, the status command says `Gateway not reachable`. Start it, and wait. A message we sent while it was stopped was answered after the start. Telegram [keeps messages for a bot for up to 24 hours](https://core.telegram.org/bots/api#getting-updates).
+First check that the Gateway is running. If it isn't, the status command says `Gateway not reachable`. Start it, and wait. If it doesn't start, see [OpenClaw gateway not running](/blog/openclaw-gateway-not-running/). A message we sent while it was stopped was answered after the start. Telegram [keeps messages for a bot for up to 24 hours](https://core.telegram.org/bots/api#getting-updates).
 
 Then run `openclaw pairing list telegram`. If you are on the list, [approve the code](#approve-the-pairing-code).
 
