@@ -183,7 +183,7 @@ That is the kind of boundary that matters more as OpenClaw setups become real ag
 After updating to OpenClaw `2026.4.26`:
 
 - Run `openclaw doctor --fix`.
-- Verify the gateway starts cleanly.
+- Verify the gateway starts cleanly. If it doesn't, see [OpenClaw gateway not running](/blog/openclaw-gateway-not-running/).
 - If something breaks, check plugin/channel diagnostics before editing state files manually.
 - If you use plugins or multiple profiles, confirm installs land in the expected profile.
 - Run `openclaw skills check`. If a skill is gone or ignored, see [OpenClaw skills not working](/blog/installing-openclaw-skills-without-the-mess/).

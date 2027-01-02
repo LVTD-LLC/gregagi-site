@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02
+- Added a new guide, `OpenClaw gateway not running: causes and tested fixes`, with each cause reproduced on OpenClaw 2026.12.27 as a Linux service, in the official Docker image and by hand: a missing service, a Gateway that stops when you log out, a taken port, a broken config, a changed port, a removed Node version, wrong tokens, browser approval, and five Docker problems.
+- Linked it from the OpenClaw cron, Telegram and 2026.4.26 posts.
+
 ## 2027-01-01
 - Added a new guide, `Hermes Telegram not working: pairing, groups and tested fixes`, with each cause reproduced on Hermes v1.1.2: `/start` that never gets a reply, pairing codes sent once per 10 minutes, allowlists that drop people silently, `.env` edits that need a restart while `hermes config set` doesn't, group rules, refused tokens that `hermes status` doesn't show, two programs on one bot, and model errors.
 - Linked it from the Hermes Docker Compose, Hermes cron and OpenClaw Telegram posts.
